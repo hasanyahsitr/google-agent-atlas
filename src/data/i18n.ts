@@ -159,13 +159,34 @@ export interface Dictionary {
   footerDisclaimer: string;
   footerDisclaimerShort: string;
   footerMetaPrefix: string;
+  atlasTagline: string;
+  atlasTaglineSub: string;
+  backToFullMap: string;
+  backToStation: (title: string) => string;
+  markAllExplored: (n: number) => string;
+  unmarkAllExplored: (n: number) => string;
+  connectedSectors: string;
+  connectedOrgs: string;
+  stackRingMode: string;
+  stackGridMode: string;
+  stackCenterTitle: string;
+  stackDirectoryFilter: string;
+  stackAllBadge: (n: number) => string;
+  stackSearchPlaceholder: string;
+  contributeTitle: string;
+  contributeBody: string;
+  contributeGhBtn: string;
+  contributeGuideBtn: string;
+  directoryOpenHint: string;
+  reposCountWord: string;
+  stationStatsLine: (repos: number, stars: string) => string;
 }
 
 export const I18N: Record<Locale, Dictionary> = {
   en: {
     skipToContent: "Skip to main content",
     docTitle: {
-      atlas: "Google Agent Atlas — Constellation Map, Showcase & Pulse",
+      atlas: "Google Agent Atlas — Horizon Map, Stack & Pulse",
       stack: "Stack Blueprint & Field Notes — Google Agent Atlas",
       pulse: "Live Momentum Radar — Google Agent Atlas",
     },
@@ -340,11 +361,33 @@ export const I18N: Record<Locale, Dictionary> = {
       "Independent community-curated developer resource. Not affiliated with, sponsored by, or endorsed by Google LLC. Metadata belongs to respective repository owners via public GitHub APIs.",
     footerDisclaimerShort: "Not affiliated with Google LLC",
     footerMetaPrefix: "GitHub API",
+    atlasTagline: "Every Google AI agent repo,",
+    atlasTaglineSub: "mapped across 12 orgs.",
+    backToFullMap: "Back to full map",
+    backToStation: (title) => `Back to ${title}`,
+    markAllExplored: (n) => `Mark all ${n} explored`,
+    unmarkAllExplored: (n) => `Clear ${n} explored`,
+    connectedSectors: "Connected Layers",
+    connectedOrgs: "Connected Orgs",
+    stackRingMode: "Ring",
+    stackGridMode: "Blueprint",
+    stackCenterTitle: "AGENT STACK",
+    stackDirectoryFilter: "Filter repositories...",
+    stackAllBadge: (n) => `All (${n})`,
+    stackSearchPlaceholder: "Filter stack...",
+    contributeTitle: "Open Source & Community",
+    contributeBody:
+      "Google Agent Atlas is an independent MIT-licensed observatory synced daily from GitHub. Propose a repo, report stale telemetry, or support ongoing curation.",
+    contributeGhBtn: "View on GitHub",
+    contributeGuideBtn: "Contributing Guide",
+    directoryOpenHint: "Open checklist",
+    reposCountWord: "official repos",
+    stationStatsLine: (repos, stars) => `${repos} repos · ${stars} stars`,
   },
   tr: {
     skipToContent: "Ana içeriğe geç",
     docTitle: {
-      atlas: "Google Agent Atlas — Takımyıldız Haritası, Vitrin & Pulse",
+      atlas: "Google Agent Atlas — Ufuk Haritası, Yığın & Pulse",
       stack: "Mimari Harita & Saha Notları — Google Agent Atlas",
       pulse: "Canlı İvme Radarı — Google Agent Atlas",
     },
@@ -519,6 +562,28 @@ export const I18N: Record<Locale, Dictionary> = {
       "Bağımsız ve topluluk kürasyonlu geliştirici kaynağıdır. Google LLC ile bağlantılı değildir veya desteklenmemektedir. Depo metaverileri açık GitHub API üzerinden ilgili sahiplerine aittir.",
     footerDisclaimerShort: "Google ile bağlantısızdır",
     footerMetaPrefix: "GitHub API",
+    atlasTagline: "Tüm Google AI ajan repoları,",
+    atlasTaglineSub: "12 organizasyonda tek haritada.",
+    backToFullMap: "Tam haritaya dön",
+    backToStation: (title) => `${title} listesine dön`,
+    markAllExplored: (n) => `${n} reponun tümünü işaretle`,
+    unmarkAllExplored: (n) => `${n} işareti kaldır`,
+    connectedSectors: "Bağlı Katmanlar",
+    connectedOrgs: "Bağlı Organizasyonlar",
+    stackRingMode: "Halka",
+    stackGridMode: "Liste",
+    stackCenterTitle: "AJAN YIĞINI",
+    stackDirectoryFilter: "Repoları filtrele...",
+    stackAllBadge: (n) => `Tümü (${n})`,
+    stackSearchPlaceholder: "Yığında ara...",
+    contributeTitle: "Açık Kaynak & Topluluk",
+    contributeBody:
+      "Google Agent Atlas, GitHub'dan günlük senkronize edilen MIT lisanslı bağımsız bir gözlemevidir. Repo önerin, eksik telemetri bildirin veya kürasyonu destekleyin.",
+    contributeGhBtn: "GitHub'da Gör",
+    contributeGuideBtn: "Katkı Rehberi",
+    directoryOpenHint: "Listeyi aç",
+    reposCountWord: "resmi repo",
+    stationStatsLine: (repos, stars) => `${repos} repo · ${stars} yıldız`,
   },
 };
 

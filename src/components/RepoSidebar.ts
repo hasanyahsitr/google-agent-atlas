@@ -1,13 +1,18 @@
 import { getCuratorNote } from "../data/field-notes";
 import { I18N, formatCompact, formatDelta, formatNumber } from "../data/i18n";
-import { LAYER_MAP } from "../data/layers";
+import { LAYER_MAP, LAYERS } from "../data/layers";
+import { buildLayerStations, buildOrgStations, type ArchStation } from "../lib/arch-math";
 import { foldSearch, safeGithubUrl, type AtlasIndex } from "../lib/atlas-index";
 import { clearChildren, el, svgIcon } from "../lib/dom";
+import type { ArchScope } from "./AtlasView";
 import type { Locale } from "../types/atlas";
 
 export interface RepoSidebarCallbacks {
   onToggleExplored: (fullName: string) => Set<string>;
+  onToggleExploreBatch: (fullNames: string[]) => Set<string>;
   onNavigateRepo: (fullName: string) => void;
+  onSelectStation?: (stationId: string, scope: ArchScope) => void;
+  onOpenStateChange?: (open: boolean, activeRepo: string | null) => void;
   onClose: () => void;
   onAnnounce: (msg: string) => void;
 }
@@ -16,11 +21,21 @@ export interface RepoSidebarRefs {
   scrim: HTMLElement;
   drawer: HTMLElement;
   open: (fullName: string, locale: Locale, explored: Set<string>, pushHistory?: boolean) => void;
+  openStation: (
+    station: ArchStation,
+    scope: ArchScope,
+    locale: Locale,
+    explored: Set<string>
+  ) => void;
   refresh: (locale: Locale, explored: Set<string>) => void;
   close: () => void;
   isOpen: () => boolean;
   currentRepo: () => string | null;
 }
+
+type DrawerEntry =
+  | { kind: "repo"; fullName: string }
+  | { kind: "station"; station: ArchStation; scope: ArchScope };
 
 function getFocusable(container: HTMLElement): HTMLElement[] {
   return Array.from(
@@ -30,23 +45,46 @@ function getFocusable(container: HTMLElement): HTMLElement[] {
   ).filter((node) => !node.hasAttribute("hidden") && node.offsetParent !== null);
 }
 
+function isDesktopViewport(): boolean {
+  return typeof window !== "undefined" && window.innerWidth >= 1024;
+}
+
 export function createRepoSidebar(
   index: AtlasIndex,
   callbacks: RepoSidebarCallbacks
 ): RepoSidebarRefs {
+  const backIcon = () =>
+    svgIcon(
+      "0 0 24 24",
+      [{ d: "m15 18-6-6 6-6", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }],
+      "w-3.5 h-3.5"
+    );
+
+  const backLabelEl = el("span", { class: "truncate max-w-[170px]" }, [I18N.en.backLabel]);
   const backBtn = el(
     "button",
     {
       type: "button",
-      hidden: true,
-      "aria-label": I18N.en.backLabel,
+      id: "sb-back",
       class:
-        "inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer shrink-0",
+        "inline-flex items-center gap-1 px-2 py-1 min-h-[2rem] rounded-lg border border-transparent hover:border-[var(--border)] bg-transparent text-xs font-medium text-[var(--mid)] hover:text-[var(--ink)] cursor-pointer min-w-0 transition-colors",
+    },
+    [backIcon(), backLabelEl]
+  );
+
+  const closeBtn = el(
+    "button",
+    {
+      type: "button",
+      id: "sb-close",
+      "aria-label": I18N.en.closeLabel,
+      class:
+        "inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer shrink-0 transition-colors",
     },
     [
       svgIcon(
         "0 0 24 24",
-        [{ d: "m15 18-6-6 6-6", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }],
+        [{ d: "M18 6 6 18M6 6l12 12", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" }],
         "w-4 h-4"
       ),
     ]
@@ -58,40 +96,24 @@ export function createRepoSidebar(
     name: "sb-search",
     "aria-label": I18N.en.sidebarSearchAria,
     class:
-      "sb-search flex-1 min-w-0 h-8 px-2.5 text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] placeholder:text-[var(--muted)]",
+      "sb-search w-full h-9 px-3 text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] placeholder:text-[var(--muted)]",
     placeholder: I18N.en.sidebarSearchPlaceholder,
     autocomplete: "off",
   }) as HTMLInputElement;
 
-  const closeBtn = el(
-    "button",
-    {
-      type: "button",
-      id: "sb-close",
-      "aria-label": I18N.en.closeLabel,
-      class:
-        "inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer shrink-0",
-    },
-    [
-      svgIcon(
-        "0 0 24 24",
-        [{ d: "M18 6 6 18M6 6l12 12", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" }],
-        "w-4 h-4"
-      ),
-    ]
-  );
-
   const header = el(
     "div",
     {
-      class: "flex items-center gap-2 px-4 py-3 border-b border-[var(--border-subtle)] shrink-0",
+      class: "px-4 pt-3.5 pb-3 border-b border-[var(--border-subtle)] space-y-2.5 shrink-0",
     },
-    [backBtn, searchInput, closeBtn]
+    [
+      el("div", { class: "flex items-center justify-between gap-2" }, [backBtn, closeBtn]),
+      searchInput,
+    ]
   );
 
   const body = el("div", { class: "flex-1 overflow-y-auto px-5 py-5 space-y-5 min-h-0" });
 
-  // Sticky footer keeps Clone + primary GitHub CTA always visible above the fold with upward fade
   const footerWrap = el("div", {
     class:
       "shrink-0 border-t border-[var(--border-subtle)] bg-[var(--panel-solid)] sidebar-footer-fade px-5 py-3.5 space-y-2.5",
@@ -104,7 +126,7 @@ export function createRepoSidebar(
       id: "repo-sidebar",
       class: "sidebar-drawer",
       role: "dialog",
-      "aria-modal": "true",
+      "aria-modal": "false",
       "aria-label": "Repository details",
     },
     [header, body, footerWrap]
@@ -112,17 +134,20 @@ export function createRepoSidebar(
 
   let locale: Locale = "en";
   let explored = new Set<string>();
-  let history: string[] = [];
-  let currentRepoName: string | null = null;
+  let history: DrawerEntry[] = [];
+  let activeEntry: DrawerEntry | null = null;
   let lastTrigger: HTMLElement | null = null;
   let lastTriggerRepo: string | null = null;
   let openState = false;
   let activeCheckBtn: HTMLButtonElement | null = null;
-  let headingEl: HTMLHeadingElement | null = null;
 
-  function setAppInert(value: boolean): void {
+  function syncDockMode(): void {
+    const docked = isDesktopViewport();
+    drawer.classList.toggle("is-docked", docked);
+    scrim.classList.toggle("is-docked", docked);
+    drawer.setAttribute("aria-modal", docked ? "false" : "true");
     const app = document.getElementById("app");
-    if (app) app.inert = value;
+    if (app) app.inert = openState && !docked;
   }
 
   function applyCheckBtnState(btn: HTMLButtonElement, isDone: boolean): void {
@@ -164,7 +189,21 @@ export function createRepoSidebar(
       .catch(fail);
   }
 
-  function renderFooter(fullName: string, safeUrl: string): void {
+  function notifyOpenState(): void {
+    const repoName = activeEntry?.kind === "repo" ? activeEntry.fullName : null;
+    callbacks.onOpenStateChange?.(openState, repoName);
+  }
+
+  function getStationForRepo(fullName: string): { station: ArchStation; scope: ArchScope } | null {
+    const repo = index.repoMap.get(fullName);
+    if (!repo) return null;
+    const layerSt = buildLayerStations(index.dataset.repos, LAYERS, locale).find(
+      (s) => s.id === repo.layer
+    );
+    return layerSt ? { station: layerSt, scope: "layers" } : null;
+  }
+
+  function renderRepoFooter(fullName: string, safeUrl: string): void {
     const t = I18N[locale];
     const cloneCmd = `gh repo clone ${fullName}`;
     const copyBtn = el(
@@ -195,7 +234,7 @@ export function createRepoSidebar(
           target: "_blank",
           rel: "noopener noreferrer",
           class:
-            "w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[10px] text-sm font-medium bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors",
+            "w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[10px] text-sm font-semibold bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors",
         },
         [
           t.rdOpenGh,
@@ -218,9 +257,42 @@ export function createRepoSidebar(
     footerWrap.hidden = false;
   }
 
+  function renderStationFooter(station: ArchStation): void {
+    const t = I18N[locale];
+    const names = station.repos.map((r) => r.full_name);
+    const allDone = names.length > 0 && names.every((n) => explored.has(n));
+
+    const batchBtn = el(
+      "button",
+      {
+        type: "button",
+        id: "sb-mark-all",
+        class: [
+          "w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-[10px] text-sm font-semibold border-0 cursor-pointer transition-colors",
+          allDone
+            ? "bg-[var(--subtle)] text-[var(--ink)] border border-[var(--border)] hover:border-[var(--accent-border)]"
+            : "bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]",
+        ].join(" "),
+      },
+      [allDone ? t.unmarkAllExplored(names.length) : t.markAllExplored(names.length)]
+    );
+    batchBtn.addEventListener("click", () => {
+      explored = callbacks.onToggleExploreBatch(names);
+      renderStation(station, activeEntry?.kind === "station" ? activeEntry.scope : "layers", false);
+      callbacks.onAnnounce(
+        allDone ? t.unmarkAllExplored(names.length) : t.markAllExplored(names.length)
+      );
+    });
+
+    footerWrap.replaceChildren(batchBtn);
+    footerWrap.hidden = false;
+  }
+
   function renderSearchList(query: string): void {
     const q = foldSearch(query.trim());
-    const matches = index.dataset.repos
+    const pool =
+      activeEntry?.kind === "station" ? activeEntry.station.repos : index.dataset.repos;
+    const matches = pool
       .filter(
         (r) =>
           foldSearch(r.full_name).includes(q) ||
@@ -270,19 +342,186 @@ export function createRepoSidebar(
               ]),
               el(
                 "span",
-                { class: "text-[11px] font-mono text-[var(--muted)] tabular-nums shrink-0" },
+                { class: "text-[11px] font-mono text-[var(--accent)] tabular-nums shrink-0" },
                 [formatCompact(r.stars, locale)]
               ),
             ]
           );
           row.addEventListener("click", () => {
             searchInput.value = "";
-            renderRepo(r.full_name, true, true);
+            renderRepo(r.full_name, true, true, true);
           });
           return row;
         })
       )
     );
+  }
+
+  function renderStation(station: ArchStation, scope: ArchScope, focusHeading = false): void {
+    const t = I18N[locale];
+    activeEntry = { kind: "station", station, scope };
+    activeCheckBtn = null;
+
+    backLabelEl.textContent = t.backToFullMap;
+    searchInput.placeholder = t.stackDirectoryFilter;
+    drawer.setAttribute("aria-label", station.title);
+    clearChildren(body);
+    body.scrollTop = 0;
+
+    const doneCount = station.repos.filter((r) => explored.has(r.full_name)).length;
+    const h2 = el(
+      "h2",
+      {
+        tabindex: "-1",
+        class: "text-2xl font-semibold tracking-[-0.03em] text-[var(--ink)] m-0 focus:outline-none",
+      },
+      [station.title]
+    );
+
+    body.appendChild(
+      el("div", { class: "space-y-2" }, [
+        el("div", { class: "text-[11px] font-mono uppercase tracking-[0.08em] text-[var(--accent)]" }, [
+          scope === "layers"
+            ? `${doneCount} / ${station.count} ${t.exploredLabel}`
+            : `${station.count} ${t.reposLabel} · ${doneCount} ${t.exploredLabel}`,
+        ]),
+        h2,
+        el("p", { class: "text-[13px] leading-relaxed text-[var(--mid)] m-0" }, [station.subtitle]),
+        el("div", { class: "text-[11px] font-mono text-[var(--muted)] tabular-nums" }, [
+          t.stationStatsLine(station.count, formatNumber(station.stars, locale)),
+        ]),
+      ])
+    );
+
+    // Interactive checklist rows (circle toggle + drill-in button)
+    const checklist = el(
+      "div",
+      { class: "divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]" },
+      station.repos.map((repo) => {
+        const isDone = explored.has(repo.full_name);
+        const note = getCuratorNote(repo.full_name);
+
+        const circleBtn = el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(isDone),
+            "aria-label": `${repo.name}: ${isDone ? t.exploredDone : t.markExplored}`,
+            class: [
+              "w-5 h-5 rounded-full border flex items-center justify-center shrink-0 cursor-pointer transition-colors text-[10px] font-bold p-0",
+              isDone
+                ? "bg-[var(--accent)] border-[var(--accent)] text-[var(--accent-ink)]"
+                : "bg-transparent border-[var(--border)] text-transparent hover:border-[var(--accent)]",
+            ].join(" "),
+          },
+          ["✓"]
+        );
+        circleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          explored = callbacks.onToggleExplored(repo.full_name);
+          renderStation(station, scope, false);
+        });
+
+        const rowBtn = el(
+          "button",
+          {
+            type: "button",
+            "data-repo": repo.full_name,
+            class:
+              "flex-1 min-w-0 text-left flex items-center justify-between gap-2 bg-transparent border-0 p-0 cursor-pointer group",
+          },
+          [
+            el("div", { class: "min-w-0" }, [
+              el("div", { class: "flex items-center gap-1.5 min-w-0" }, [
+                el(
+                  "span",
+                  {
+                    class:
+                      "text-[13px] font-medium text-[var(--ink)] group-hover:text-[var(--accent)] truncate transition-colors",
+                  },
+                  [repo.name]
+                ),
+                note
+                  ? el("span", {
+                      class: "w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0",
+                      title: t.curatorDotLegend,
+                      "aria-hidden": "true",
+                    })
+                  : null,
+              ]),
+              el("div", { class: "text-[11px] font-mono text-[var(--muted)] truncate" }, [
+                `${repo.org} · ${repo.lang}`,
+              ]),
+            ]),
+            el(
+              "span",
+              { class: "font-mono text-[11px] text-[var(--accent)] tabular-nums shrink-0" },
+              [`${formatCompact(repo.stars, locale)} →`]
+            ),
+          ]
+        );
+        rowBtn.addEventListener("click", () => renderRepo(repo.full_name, true, true, true));
+
+        return el("div", { class: "py-2.5 flex items-center gap-3" }, [circleBtn, rowBtn]);
+      })
+    );
+    body.appendChild(checklist);
+
+    // Connected Layers / Orgs chips computed from ensemble_links
+    const allStations =
+      scope === "layers"
+        ? buildLayerStations(index.dataset.repos, LAYERS, locale)
+        : buildOrgStations(index.dataset.repos, index.allOrgs, locale);
+    const repoToStation = new Map<string, string>();
+    for (const st of allStations) {
+      for (const r of st.repos) repoToStation.set(r.full_name, st.id);
+    }
+    const connectedIds = new Set<string>();
+    for (const r of station.repos) {
+      const peers = index.archAdj.get(r.full_name);
+      if (!peers) continue;
+      for (const p of peers) {
+        const sid = repoToStation.get(p);
+        if (sid && sid !== station.id) connectedIds.add(sid);
+      }
+    }
+    const connected = allStations.filter((st) => connectedIds.has(st.id));
+    if (connected.length > 0) {
+      body.appendChild(
+        el("div", { class: "space-y-2" }, [
+          el(
+            "h3",
+            { class: "text-[11px] font-mono uppercase tracking-[0.09em] text-[var(--muted)] m-0" },
+            [scope === "layers" ? t.connectedSectors : t.connectedOrgs]
+          ),
+          el(
+            "div",
+            { class: "flex flex-wrap gap-1.5" },
+            connected.map((cs) => {
+              const chip = el(
+                "button",
+                {
+                  type: "button",
+                  class:
+                    "px-2.5 py-1 min-h-[1.875rem] rounded-full border border-[var(--border)] bg-[var(--subtle)] text-xs text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
+                },
+                [cs.shortTitle]
+              );
+              chip.addEventListener("click", () => {
+                history.push({ kind: "station", station, scope });
+                callbacks.onSelectStation?.(cs.id, scope);
+                renderStation(cs, scope, true);
+              });
+              return chip;
+            })
+          ),
+        ])
+      );
+    }
+
+    renderStationFooter(station);
+    notifyOpenState();
+    if (focusHeading) h2.focus();
   }
 
   function renderRepo(
@@ -294,22 +533,28 @@ export function createRepoSidebar(
     const repo = index.repoMap.get(fullName);
     if (!repo) return;
 
-    if (pushHistory && currentRepoName && currentRepoName !== fullName) {
-      history.push(currentRepoName);
+    if (pushHistory && activeEntry) {
+      history.push(activeEntry);
     }
-    currentRepoName = fullName;
-    backBtn.hidden = history.length === 0;
+    activeEntry = { kind: "repo", fullName };
     if (notifyNav) callbacks.onNavigateRepo(fullName);
 
     const t = I18N[locale];
     const lDef = LAYER_MAP.get(repo.layer);
     const isDone = explored.has(repo.full_name);
 
+    const prevEntry = history[history.length - 1];
+    backLabelEl.textContent = prevEntry
+      ? prevEntry.kind === "station"
+        ? t.backToStation(prevEntry.station.shortTitle)
+        : t.backLabel
+      : t.backToStation(lDef ? (locale === "tr" ? lDef.short_tr : lDef.short_en) : repo.layer);
+
+    searchInput.placeholder = t.sidebarSearchPlaceholder;
     drawer.setAttribute("aria-label", repo.full_name);
     clearChildren(body);
     body.scrollTop = 0;
 
-    // In-place toggleable Explored button (no DOM tear-down or focus loss)
     const checkBtn = el("button", { type: "button" });
     activeCheckBtn = checkBtn;
     applyCheckBtnState(checkBtn, isDone);
@@ -317,17 +562,15 @@ export function createRepoSidebar(
       explored = callbacks.onToggleExplored(repo.full_name);
       const nowDone = explored.has(repo.full_name);
       applyCheckBtnState(checkBtn, nowDone);
-      callbacks.onAnnounce(
-        `${repo.name}: ${nowDone ? t.exploredDone : t.markExplored}`
-      );
+      callbacks.onAnnounce(`${repo.name}: ${nowDone ? t.exploredDone : t.markExplored}`);
     });
 
-    headingEl = el(
+    const headingEl = el(
       "h2",
       {
         tabindex: "-1",
         class:
-          "text-xl font-medium tracking-[-0.03em] text-[var(--ink)] break-all m-0 focus:outline-none",
+          "text-xl font-semibold tracking-[-0.03em] text-[var(--ink)] break-all m-0 focus:outline-none",
       },
       [repo.full_name]
     );
@@ -471,7 +714,7 @@ export function createRepoSidebar(
                 },
                 [
                   el("span", { class: "text-[var(--ink)] truncate" }, [pr.full_name]),
-                  el("span", { class: "font-mono text-[var(--muted)] shrink-0" }, [
+                  el("span", { class: "font-mono text-[var(--accent)] shrink-0" }, [
                     `${formatCompact(pr.stars, locale)} →`,
                   ]),
                 ]
@@ -513,7 +756,8 @@ export function createRepoSidebar(
       );
     }
 
-    renderFooter(repo.full_name, safeGithubUrl(repo.url));
+    renderRepoFooter(repo.full_name, safeGithubUrl(repo.url));
+    notifyOpenState();
     if (focusHeading) headingEl.focus();
   }
 
@@ -522,11 +766,12 @@ export function createRepoSidebar(
     openState = false;
     scrim.classList.remove("is-open");
     drawer.classList.remove("is-open");
-    setAppInert(false);
+    syncDockMode();
     searchInput.value = "";
     history = [];
-    currentRepoName = null;
+    activeEntry = null;
     activeCheckBtn = null;
+    notifyOpenState();
     callbacks.onClose();
 
     if (lastTrigger && document.body.contains(lastTrigger)) {
@@ -536,7 +781,6 @@ export function createRepoSidebar(
         `[data-repo="${CSS.escape(lastTriggerRepo)}"]`
       );
       if (replacement) replacement.focus();
-      else document.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
     }
     lastTrigger = null;
     lastTriggerRepo = null;
@@ -544,14 +788,35 @@ export function createRepoSidebar(
 
   backBtn.addEventListener("click", () => {
     const prev = history.pop();
-    if (prev) renderRepo(prev, false, true, true);
+    if (prev) {
+      if (prev.kind === "repo") renderRepo(prev.fullName, false, true, true);
+      else renderStation(prev.station, prev.scope, true);
+      return;
+    }
+    if (activeEntry?.kind === "repo") {
+      const st = getStationForRepo(activeEntry.fullName);
+      if (st) {
+        renderStation(st.station, st.scope, true);
+        return;
+      }
+    }
+    close();
   });
   closeBtn.addEventListener("click", close);
   scrim.addEventListener("click", close);
   searchInput.addEventListener("input", () => {
-    if (searchInput.value.trim()) renderSearchList(searchInput.value);
-    else if (currentRepoName) renderRepo(currentRepoName, false, false, false);
+    if (searchInput.value.trim()) {
+      renderSearchList(searchInput.value);
+    } else if (activeEntry?.kind === "repo") {
+      renderRepo(activeEntry.fullName, false, false, false);
+    } else if (activeEntry?.kind === "station") {
+      renderStation(activeEntry.station, activeEntry.scope, false);
+    }
   });
+
+  if (typeof window !== "undefined") {
+    window.addEventListener("resize", () => syncDockMode(), { passive: true });
+  }
 
   document.addEventListener("keydown", (e) => {
     if (!openState) return;
@@ -560,7 +825,10 @@ export function createRepoSidebar(
       if (document.activeElement === searchInput && searchInput.value.trim()) {
         e.preventDefault();
         searchInput.value = "";
-        if (currentRepoName) renderRepo(currentRepoName, false, false, false);
+        if (activeEntry?.kind === "repo") renderRepo(activeEntry.fullName, false, false, false);
+        else if (activeEntry?.kind === "station") {
+          renderStation(activeEntry.station, activeEntry.scope, false);
+        }
         return;
       }
       e.preventDefault();
@@ -568,8 +836,8 @@ export function createRepoSidebar(
       return;
     }
 
-    // Strict Tab / Shift+Tab focus trap inside drawer
-    if (e.key === "Tab") {
+    // Strict Tab trap only in modal mode (<1024px); docked split-view lets user navigate stage freely
+    if (e.key === "Tab" && !isDesktopViewport()) {
       const focusables = getFocusable(drawer);
       if (focusables.length === 0) return;
       const first = focusables[0];
@@ -588,10 +856,10 @@ export function createRepoSidebar(
 
   function syncLabels(): void {
     const t = I18N[locale];
-    searchInput.placeholder = t.sidebarSearchPlaceholder;
+    searchInput.placeholder =
+      activeEntry?.kind === "station" ? t.stackDirectoryFilter : t.sidebarSearchPlaceholder;
     searchInput.setAttribute("aria-label", t.sidebarSearchAria);
     closeBtn.setAttribute("aria-label", t.closeLabel);
-    backBtn.setAttribute("aria-label", t.backLabel);
   }
 
   return {
@@ -610,28 +878,55 @@ export function createRepoSidebar(
         openState = true;
         scrim.classList.add("is-open");
         drawer.classList.add("is-open");
-        setAppInert(true);
+        syncDockMode();
       } else if (!pushHistory) {
-        history = [];
         searchInput.value = "";
       }
       renderRepo(fullName, pushHistory, false, false);
-      closeBtn.focus();
+      if (!isDesktopViewport()) closeBtn.focus();
+    },
+    openStation(station, scope, nextLocale, nextExplored) {
+      locale = nextLocale;
+      explored = nextExplored;
+      syncLabels();
+
+      if (!openState) {
+        lastTrigger = document.activeElement as HTMLElement | null;
+        lastTriggerRepo = null;
+        history = [];
+        openState = true;
+        scrim.classList.add("is-open");
+        drawer.classList.add("is-open");
+        syncDockMode();
+      } else {
+        history = [];
+      }
+      searchInput.value = "";
+      renderStation(station, scope, false);
     },
     refresh(nextLocale, nextExplored) {
       const prevLocale = locale;
       locale = nextLocale;
       explored = nextExplored;
-      if (!openState || !currentRepoName) return;
+      if (!openState || !activeEntry) return;
       syncLabels();
-      if (prevLocale !== nextLocale) {
-        renderRepo(currentRepoName, false, false, false);
-      } else if (activeCheckBtn) {
-        applyCheckBtnState(activeCheckBtn, explored.has(currentRepoName));
+      if (activeEntry.kind === "repo") {
+        if (prevLocale !== nextLocale) {
+          renderRepo(activeEntry.fullName, false, false, false);
+        } else if (activeCheckBtn) {
+          applyCheckBtnState(activeCheckBtn, explored.has(activeEntry.fullName));
+        }
+      } else {
+        const pool =
+          activeEntry.scope === "layers"
+            ? buildLayerStations(index.dataset.repos, LAYERS, nextLocale)
+            : buildOrgStations(index.dataset.repos, index.allOrgs, nextLocale);
+        const match = pool.find((s) => s.id === (activeEntry as { station: ArchStation }).station.id);
+        renderStation(match ?? activeEntry.station, activeEntry.scope, false);
       }
     },
     close,
     isOpen: () => openState,
-    currentRepo: () => currentRepoName,
+    currentRepo: () => (activeEntry?.kind === "repo" ? activeEntry.fullName : null),
   };
 }

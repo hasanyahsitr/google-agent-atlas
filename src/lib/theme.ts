@@ -1,4 +1,4 @@
-const STORAGE_KEY = "atlas-color-scheme";
+const STORAGE_KEY = "atlas-theme-v2";
 
 export type ColorSchemePreference = "light" | "dark";
 
@@ -33,7 +33,7 @@ export function applyMetaScheme(pref: ColorSchemePreference): void {
   if (meta) meta.content = pref;
   const themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
   if (themeMeta) {
-    themeMeta.content = pref === "dark" ? "#060609" : "#f7f5f0";
+    themeMeta.content = pref === "dark" ? "#06060b" : "#f7f5f0";
   }
   invalidateCanvasPalette();
 }
@@ -84,14 +84,14 @@ export function getCanvasPalette(): CanvasPalette {
   cachedScheme = scheme;
   cachedPalette = {
     dark,
-    space: resolveCssColor("--bg", dark ? "#060609" : "#f7f5f0"),
-    panel: resolveCssColor("--panel-solid", dark ? "#0b0b0f" : "#fdfcf9"),
-    ink: resolveCssColor("--ink", dark ? "#f4f4f6" : "#0e0e11"),
-    mid: resolveCssColor("--mid", dark ? "#b8bac4" : "#2d2d34"),
-    muted: resolveCssColor("--muted", dark ? "#888b98" : "#57565e"),
-    accent: resolveCssColor("--accent", dark ? "#f5b47e" : "#a13b0d"),
-    accentHover: resolveCssColor("--accent-hover", dark ? "#ffd0a6" : "#7f2d08"),
-    line: dark ? "rgba(255, 255, 255, 0.11)" : "rgba(14, 14, 17, 0.20)",
+    space: resolveCssColor("--bg", dark ? "#06060b" : "#f7f5f0"),
+    panel: resolveCssColor("--panel-solid", dark ? "#0c0b14" : "#fdfcf9"),
+    ink: resolveCssColor("--ink", dark ? "#f7f6fb" : "#0e0e11"),
+    mid: resolveCssColor("--mid", dark ? "#c0bece" : "#2d2d34"),
+    muted: resolveCssColor("--muted", dark ? "#88869a" : "#57565e"),
+    accent: resolveCssColor("--accent", dark ? "#fb7b84" : "#ad243b"),
+    accentHover: resolveCssColor("--accent-hover", dark ? "#ff9ba2" : "#891a2d"),
+    line: dark ? "rgba(255, 255, 255, 0.13)" : "rgba(14, 14, 17, 0.20)",
   };
   return cachedPalette;
 }

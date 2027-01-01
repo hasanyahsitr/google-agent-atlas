@@ -8,6 +8,8 @@ interface Star {
   alpha: number;
   depth: number;
   tint: string;
+  rgb: [number, number, number];
+  bokeh: boolean;
   bright: boolean;
 }
 
@@ -17,36 +19,50 @@ export interface CosmicBackdropRefs {
   destroy: () => void;
 }
 
-const STAR_TINTS = ["#ffffff", "#f4f5fa", "#dde4f5", "#ffe8cf"];
+const STAR_PALETTES: Array<{ hex: string; rgb: [number, number, number] }> = [
+  { hex: "#ffffff", rgb: [255, 255, 255] },
+  { hex: "#eef0ff", rgb: [238, 240, 255] },
+  { hex: "#dcd4ff", rgb: [220, 212, 255] },
+  { hex: "#ffd9df", rgb: [255, 217, 223] },
+  { hex: "#f5c2cd", rgb: [245, 194, 205] },
+];
 
 function createStars(count: number): Star[] {
-  let seed = 88173;
+  let seed = 91823;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
   return Array.from({ length: count }, (_, i) => {
-    const depth = 0.22 + rand() * 0.88;
+    const depth = 0.2 + rand() * 0.9;
     const r = rand();
-    // Power-law magnitude distribution: ~85% dust, ~12% mid stars, ~3% luminous starlight points
-    const bright = r > 0.97;
-    const size = bright
-      ? 1.3 + rand() * 0.3
-      : r > 0.85
-        ? 0.9 + rand() * 0.3
-        : 0.4 + rand() * 0.4;
-    const alpha = bright
-      ? 0.72 + rand() * 0.22
-      : r > 0.85
-        ? 0.34 + rand() * 0.28
-        : 0.1 + rand() * 0.26;
+    // ~5% soft larger bokeh radial-glow stars, ~14% mid points, ~81% deep cosmic dust
+    const bokeh = r > 0.95;
+    const bright = !bokeh && r > 0.89;
+    const size = bokeh
+      ? 1.55 + rand() * 0.75
+      : bright
+        ? 1.1 + rand() * 0.35
+        : r > 0.7
+          ? 0.75 + rand() * 0.32
+          : 0.38 + rand() * 0.38;
+    const alpha = bokeh
+      ? 0.62 + rand() * 0.26
+      : bright
+        ? 0.56 + rand() * 0.28
+        : r > 0.7
+          ? 0.24 + rand() * 0.24
+          : 0.09 + rand() * 0.22;
+    const pick = STAR_PALETTES[i % STAR_PALETTES.length];
     return {
       x: rand(),
       y: rand(),
       size,
       alpha,
       depth,
-      tint: STAR_TINTS[i % STAR_TINTS.length],
+      tint: pick.hex,
+      rgb: pick.rgb,
+      bokeh,
       bright,
     };
   });
@@ -59,7 +75,7 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
     class: "fixed inset-0 z-0 pointer-events-none w-full h-full",
   }) as HTMLCanvasElement;
 
-  const stars = createStars(360);
+  const stars = createStars(340);
   const motionQuery =
     typeof window !== "undefined"
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -108,15 +124,41 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
       return;
     }
 
+    // Subtle deep violet-obsidian zenith vignette matching aiskilltree.xyz night sky
+    const vig = ctx.createRadialGradient(
+      width * 0.5,
+      height * 0.36,
+      Math.min(width, height) * 0.08,
+      width * 0.5,
+      height * 0.45,
+      Math.max(width, height) * 0.82
+    );
+    vig.addColorStop(0, "rgba(18, 12, 32, 0.34)");
+    vig.addColorStop(0.58, "rgba(11, 8, 22, 0.16)");
+    vig.addColorStop(1, "rgba(6, 6, 11, 0)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, width, height);
+
     for (const s of stars) {
       const sx = s.x * width + px * s.depth;
       const sy = s.y * height + py * s.depth;
 
-      if (s.bright) {
-        ctx.globalAlpha = 0.14;
+      if (s.bokeh) {
+        const haloR = s.size * 5.2;
+        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, haloR);
+        g.addColorStop(0, `rgba(${s.rgb[0]},${s.rgb[1]},${s.rgb[2]},${(s.alpha * 0.42).toFixed(3)})`);
+        g.addColorStop(0.35, `rgba(${s.rgb[0]},${s.rgb[1]},${s.rgb[2]},${(s.alpha * 0.14).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${s.rgb[0]},${s.rgb[1]},${s.rgb[2]},0)`);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(sx, sy, haloR, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (s.bright) {
+        ctx.globalAlpha = s.alpha * 0.18;
         ctx.fillStyle = s.tint;
         ctx.beginPath();
-        ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+        ctx.arc(sx, sy, s.size * 3.2, 0, Math.PI * 2);
         ctx.fill();
       }
 
@@ -145,12 +187,11 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
     }
     const dtFactor = lastTs ? Math.min(50, Math.max(4, now - lastTs)) / 16.667 : 1;
     lastTs = now;
-    const lerp = Math.min(1, 0.09 * dtFactor);
+    const lerp = Math.min(1, 0.085 * dtFactor);
     px += (targetPx - px) * lerp;
     py += (targetPy - py) * lerp;
 
-    const dist = Math.hypot(targetPx - px, targetPy - py);
-    if (dist < 0.05) {
+    if (Math.hypot(targetPx - px, targetPy - py) < 0.05) {
       px = targetPx;
       py = targetPy;
       lastTs = 0;

@@ -26,6 +26,22 @@ export function toggleExplored(fullName: string): Set<string> {
   return next;
 }
 
+export function markExploredBatch(fullNames: string[]): Set<string> {
+  const next = getExploredSet();
+  const allDone = fullNames.length > 0 && fullNames.every((n) => next.has(n));
+  if (allDone) {
+    for (const n of fullNames) next.delete(n);
+  } else {
+    for (const n of fullNames) next.add(n);
+  }
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(next)));
+  } catch {
+    // Ignore storage write errors
+  }
+  return next;
+}
+
 export function clearExplored(): Set<string> {
   try {
     localStorage.removeItem(STORAGE_KEY);

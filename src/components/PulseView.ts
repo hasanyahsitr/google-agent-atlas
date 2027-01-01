@@ -158,6 +158,63 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     tbody
   );
 
+  const contribHeading = el("h2", {
+    class: "text-base sm:text-lg font-semibold tracking-[-0.02em] text-[var(--ink)] m-0",
+  });
+  const contribBody = el("p", {
+    class: "text-xs sm:text-sm text-[var(--mid)] max-w-xl m-0 leading-relaxed",
+  });
+  const contribGhBtn = el(
+    "a",
+    {
+      href: "https://github.com/hasanyahsitr/google-agent-atlas",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class:
+        "inline-flex items-center justify-center px-4 py-2 min-h-[2.25rem] rounded-[9px] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] transition-colors whitespace-nowrap",
+    },
+    [I18N.en.contributeGhBtn]
+  );
+  const contribGuideBtn = el(
+    "a",
+    {
+      href: "https://github.com/hasanyahsitr/google-agent-atlas/blob/main/CONTRIBUTING.md",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class:
+        "inline-flex items-center justify-center px-4 py-2 min-h-[2.25rem] rounded-[9px] text-xs font-medium border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] hover:border-[var(--accent-border)] transition-colors whitespace-nowrap",
+    },
+    [I18N.en.contributeGuideBtn]
+  );
+  const contribSponsorBtn = el(
+    "a",
+    {
+      href: "https://github.com/sponsors/hasanyahsitr",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class:
+        "inline-flex items-center justify-center px-4 py-2 min-h-[2.25rem] rounded-[9px] text-xs font-medium border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90 transition-opacity whitespace-nowrap",
+    },
+    [I18N.en.footerSponsorCta]
+  );
+
+  const contributeCard = el(
+    "section",
+    {
+      id: "pulse-contribute-card",
+      class:
+        "matte-card p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4",
+    },
+    [
+      el("div", { class: "space-y-1.5 min-w-0" }, [contribHeading, contribBody]),
+      el("div", { class: "flex flex-wrap items-center gap-2 shrink-0" }, [
+        contribGhBtn,
+        contribGuideBtn,
+        contribSponsorBtn,
+      ]),
+    ]
+  );
+
   const panel = el(
     "section",
     {
@@ -217,6 +274,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
           ),
           el("div", { class: "overflow-x-auto" }, [tableEl]),
         ]),
+        contributeCard,
       ]),
     ]
   );
@@ -269,14 +327,14 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     const activeIds = new Set(activeRepos.map((r) => r.full_name));
 
     const aura = ctx.createRadialGradient(cx, cy, innerR * 0.15, cx, cy, innerR + maxSpike * 1.15);
-    aura.addColorStop(0, pal.dark ? "rgba(245, 180, 126, 0.11)" : "rgba(163, 70, 20, 0.08)");
+    aura.addColorStop(0, pal.dark ? "rgba(251, 123, 132, 0.13)" : "rgba(173, 36, 59, 0.08)");
     aura.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
     ctx.arc(cx, cy, innerR + maxSpike * 1.15, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle warm radial wedge behind <=7d active cluster
+    // Subtle coral radial wedge behind <=7d active cluster
     const d7Total = ordered.filter(
       (r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7
     ).length;
@@ -288,7 +346,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, innerR + maxSpike * 1.04, startA, endA);
       ctx.closePath();
-      ctx.fillStyle = pal.dark ? "rgba(245, 180, 126, 0.045)" : "rgba(163, 70, 20, 0.045)";
+      ctx.fillStyle = pal.dark ? "rgba(251, 123, 132, 0.055)" : "rgba(173, 36, 59, 0.045)";
       ctx.fill();
       ctx.restore();
     }
@@ -316,8 +374,8 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
       ctx.strokeStyle = major
         ? pal.dark
-          ? "rgba(245, 180, 126, 0.36)"
-          : "rgba(163, 70, 20, 0.36)"
+          ? "rgba(251, 123, 132, 0.42)"
+          : "rgba(173, 36, 59, 0.36)"
         : pal.line;
       ctx.lineWidth = major ? 1.2 : 0.8;
       ctx.stroke();
@@ -744,6 +802,11 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       const t = I18N[state.locale];
       headingEl.textContent = t.pulseHeading;
       subtitleEl.textContent = t.pulseSubtitle;
+      contribHeading.textContent = t.contributeTitle;
+      contribBody.textContent = t.contributeBody;
+      contribGhBtn.textContent = t.contributeGhBtn;
+      contribGuideBtn.textContent = t.contributeGuideBtn;
+      contribSponsorBtn.textContent = t.footerSponsorCta;
       canvas.setAttribute("aria-label", t.pulseDialAria);
       legendD7.textContent = t.pulseDialLegend.d7;
       legendD30.textContent = t.pulseDialLegend.d30;

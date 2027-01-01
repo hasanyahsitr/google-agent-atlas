@@ -1,13 +1,15 @@
 import { getCuratorNote } from "../data/field-notes";
-import { I18N, daysSince, formatCompact, formatDelta, formatNumber } from "../data/i18n";
+import { I18N, daysSince, formatCompact, formatNumber } from "../data/i18n";
 import { LAYERS } from "../data/layers";
-import { safeGithubUrl, type AtlasIndex } from "../lib/atlas-index";
 import {
-  buildConstellationLayout,
-  getFlagshipReposForLayer,
-  type ConstellationGraph,
-  type ConstellationNode,
-} from "../lib/constellation-layout";
+  ZENITH_ANGLE,
+  buildLayerStations,
+  buildOrgStations,
+  modIndex,
+  wrappedDelta,
+  type ArchStation,
+} from "../lib/arch-math";
+import { type AtlasIndex } from "../lib/atlas-index";
 import { clearChildren, el, svgIcon } from "../lib/dom";
 import { getCanvasPalette } from "../lib/theme";
 import type { LayerId, Locale, RepoRecord } from "../types/atlas";
@@ -22,11 +24,14 @@ export interface AtlasViewState {
 
 export interface AtlasViewCallbacks {
   onOpenRepo: (fullName: string) => void;
+  onOpenStation: (station: ArchStation, scope: ArchScope) => void;
   onToggleExplored: (fullName: string) => Set<string>;
   onOpenSearch: () => void;
   onOpenStackLayer: (layer: LayerId) => void;
   onClearExplored: () => void;
   onStationAnnounce: (label: string) => void;
+  onShowTooltip?: (x: number, y: number, content: Node[]) => void;
+  onHideTooltip?: () => void;
 }
 
 export interface AtlasViewRefs {
@@ -34,2709 +39,1428 @@ export interface AtlasViewRefs {
   render: (state: AtlasViewState) => void;
   redraw: () => void;
   pause: () => void;
-  selectRepo: (fullName: string, scrollTop?: boolean) => void;
+  selectRepo: (fullName: string, openDrawer?: boolean) => void;
   filterLayer: (layer: LayerId | "all") => void;
   filterOrg: (org: string) => void;
+  setDrawerState: (open: boolean, activeRepo: string | null) => void;
+  goStep: (delta: number) => void;
+  goEdge: (edge: "first" | "last") => void;
 }
 
-interface ScreenNode {
-  node: ConstellationNode;
+interface BarHit {
+  repo: RepoRecord;
+  stationIdx: number;
   x: number;
   y: number;
-  baseX: number;
-  baseY: number;
-  r: number;
-  hoverW: number;
-  sweepPing: number;
-  filteredIn: boolean;
+  angle: number;
+  radius: number;
+  barCount: number;
 }
 
-interface Shockwave {
-  repoId: string;
-  bornAt: number;
+interface StationHit {
+  idx: number;
+  station: ArchStation;
+  orbX: number;
+  orbY: number;
+  labelX: number;
+  labelY: number;
+  angle: number;
+  isActive: boolean;
 }
 
-interface LabelBox {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
+interface DustPoint {
+  a: number;
+  rNorm: number;
+  s: number;
+  al: number;
 }
 
-const MIN_ZOOM = 0.8;
-const MAX_ZOOM = 2.6;
-const MORPH_DURATION_MS = 240;
-const ARC_DRAW_S = 0.38;
-const SHOCKWAVE_S = 0.62;
-const TOUR_INTERVAL_S = 4.5;
-
-function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
-  return !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
+function createDomeDust(count: number): DustPoint[] {
+  let seed = 42071;
+  const rand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  return Array.from({ length: count }, () => ({
+    a: -Math.PI * 0.98 + rand() * Math.PI * 0.96,
+    rNorm: 0.56 + rand() * 0.43,
+    s: 0.5 + rand() * 1.15,
+    al: 0.06 + rand() * 0.22,
+  }));
 }
 
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
-}
+function buildYearSvg(digits: "20" | "27"): SVGSVGElement {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 218 152");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "w-[clamp(130px,15.5vw,238px)] h-auto overflow-visible");
 
-function evalQuadBezier(
-  p0x: number,
-  p0y: number,
-  cpx: number,
-  cpy: number,
-  p2x: number,
-  p2y: number,
-  t: number
-): [number, number] {
-  const mt = 1 - t;
-  return [
-    mt * mt * p0x + 2 * mt * t * cpx + t * t * p2x,
-    mt * mt * p0y + 2 * mt * t * cpy + t * t * p2y,
+  const gradId = `year-grad-${digits}`;
+  const clipId = `year-clip-${digits}`;
+
+  const defs = document.createElementNS(ns, "defs");
+  const grad = document.createElementNS(ns, "linearGradient");
+  grad.setAttribute("id", gradId);
+  grad.setAttribute("x1", "0%");
+  grad.setAttribute("y1", "0%");
+  grad.setAttribute("x2", "0%");
+  grad.setAttribute("y2", "100%");
+  const stops: [string, string][] = [
+    ["0%", "#ffffff"],
+    ["26%", "#ffe3e6"],
+    ["58%", "#fb7b84"],
+    ["84%", "#db4358"],
+    ["100%", "#8e1c33"],
   ];
+  for (const [offset, color] of stops) {
+    const st = document.createElementNS(ns, "stop");
+    st.setAttribute("offset", offset);
+    st.setAttribute("stop-color", color);
+    grad.appendChild(st);
+  }
+  defs.appendChild(grad);
+
+  const glow = document.createElementNS(ns, "linearGradient");
+  glow.setAttribute("id", `year-rim-${digits}`);
+  glow.setAttribute("x1", "0%");
+  glow.setAttribute("y1", "0%");
+  glow.setAttribute("x2", "100%");
+  glow.setAttribute("y2", "0%");
+  for (const [o, c, a] of [
+    ["0%", "#fb7b84", "0"],
+    ["50%", "#fff0f2", "0.95"],
+    ["100%", "#fb7b84", "0"],
+  ] as [string, string, string][]) {
+    const st = document.createElementNS(ns, "stop");
+    st.setAttribute("offset", o);
+    st.setAttribute("stop-color", c);
+    st.setAttribute("stop-opacity", a);
+    glow.appendChild(st);
+  }
+  defs.appendChild(glow);
+
+  // Subtle geometric silhouette clipping the lower 13% edge like a horizon treeline/ridge
+  const clip = document.createElementNS(ns, "clipPath");
+  clip.setAttribute("id", clipId);
+  const clipText = document.createElementNS(ns, "text");
+  clipText.setAttribute("x", "109");
+  clipText.setAttribute("y", "124");
+  clipText.setAttribute("text-anchor", "middle");
+  clipText.setAttribute("font-family", '"Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif');
+  clipText.setAttribute("font-size", "156");
+  clipText.setAttribute("font-weight", "700");
+  clipText.setAttribute("letter-spacing", "-9");
+  clipText.textContent = digits;
+  clip.appendChild(clipText);
+  defs.appendChild(clip);
+
+  svg.appendChild(defs);
+
+  // Base gradient numeral
+  const text = document.createElementNS(ns, "text");
+  text.setAttribute("x", "109");
+  text.setAttribute("y", "124");
+  text.setAttribute("text-anchor", "middle");
+  text.setAttribute("font-family", '"Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif');
+  text.setAttribute("font-size", "156");
+  text.setAttribute("font-weight", "700");
+  text.setAttribute("letter-spacing", "-9");
+  text.setAttribute("fill", `url(#${gradId})`);
+  text.setAttribute("stroke", "rgba(255,245,246,0.22)");
+  text.setAttribute("stroke-width", "1");
+  text.textContent = digits;
+  svg.appendChild(text);
+
+  // Crisp glowing horizon notch near the foot of the numerals
+  const ridgeGroup = document.createElementNS(ns, "g");
+  ridgeGroup.setAttribute("clip-path", `url(#${clipId})`);
+  const horizonBand = document.createElementNS(ns, "path");
+  horizonBand.setAttribute(
+    "d",
+    digits === "20"
+      ? "M0 116 L24 114 L46 117 L70 112 L94 116 L120 110 L144 115 L172 111 L198 115 L218 113 L218 148 L0 148 Z"
+      : "M0 114 L28 111 L54 116 L84 110 L114 115 L140 112 L166 116 L194 111 L218 115 L218 148 L0 148 Z"
+  );
+  horizonBand.setAttribute("fill", "#6c1428");
+  horizonBand.setAttribute("fill-opacity", "0.78");
+  ridgeGroup.appendChild(horizonBand);
+
+  const rimLine = document.createElementNS(ns, "path");
+  rimLine.setAttribute(
+    "d",
+    digits === "20"
+      ? "M0 116 L24 114 L46 117 L70 112 L94 116 L120 110 L144 115 L172 111 L198 115 L218 113"
+      : "M0 114 L28 111 L54 116 L84 110 L114 115 L140 112 L166 116 L194 111 L218 115"
+  );
+  rimLine.setAttribute("fill", "none");
+  rimLine.setAttribute("stroke", `url(#year-rim-${digits})`);
+  rimLine.setAttribute("stroke-width", "1.4");
+  ridgeGroup.appendChild(rimLine);
+
+  svg.appendChild(ridgeGroup);
+  return svg;
 }
 
-function drawPartialQuadBezier(
+function repoBarCount(stars: number): number {
+  const scaled = 2 + (Math.log10(Math.max(stars, 80)) - 1.9) * 2.8;
+  return Math.max(2, Math.min(11, Math.round(scaled)));
+}
+
+function drawCurvedText(
   ctx: CanvasRenderingContext2D,
-  p0x: number,
-  p0y: number,
-  cpx: number,
-  cpy: number,
-  p2x: number,
-  p2y: number,
-  progress: number
+  text: string,
+  cx: number,
+  cy: number,
+  radius: number,
+  centerAngle: number,
+  trackingPx: number
 ): void {
-  const t = Math.max(0, Math.min(1, progress));
-  if (t <= 0.001) return;
-  ctx.moveTo(p0x, p0y);
-  if (t >= 0.999) {
-    ctx.quadraticCurveTo(cpx, cpy, p2x, p2y);
-    return;
+  if (!text) return;
+  const chars = Array.from(text);
+  const widths = chars.map((ch) => ctx.measureText(ch).width);
+  const totalWidth =
+    widths.reduce((sum, w) => sum + w, 0) + Math.max(0, chars.length - 1) * trackingPx;
+  const totalAngle = totalWidth / Math.max(radius, 1);
+  let cursor = centerAngle - totalAngle / 2;
+
+  for (let i = 0; i < chars.length; i++) {
+    const w = widths[i];
+    const halfA = (w * 0.5) / Math.max(radius, 1);
+    const charA = cursor + halfA;
+    ctx.save();
+    ctx.translate(cx + Math.cos(charA) * radius, cy + Math.sin(charA) * radius);
+    ctx.rotate(charA + Math.PI / 2);
+    ctx.fillText(chars[i], 0, 0);
+    ctx.restore();
+    cursor += (w + trackingPx) / Math.max(radius, 1);
   }
-  // Exact de Casteljau subdivision at t
-  const q0x = p0x + (cpx - p0x) * t;
-  const q0y = p0y + (cpy - p0y) * t;
-  const [ex, ey] = evalQuadBezier(p0x, p0y, cpx, cpy, p2x, p2y, t);
-  ctx.quadraticCurveTo(q0x, q0y, ex, ey);
 }
 
-function trailingAngleDiff(sweep: number, target: number): number {
-  let d = (sweep - target) % (Math.PI * 2);
-  if (d < 0) d += Math.PI * 2;
-  return d;
-}
-
-function copyWithFeedback(
-  cmd: string,
-  btn: HTMLButtonElement,
-  labelNode: HTMLElement | null,
-  locale: Locale,
-  onAnnounce: (msg: string) => void
-): void {
-  const t = I18N[locale];
-  const original = btn.dataset.defaultLabel ?? t.cloneBtn;
-  const setText = (txt: string) => {
-    if (labelNode) labelNode.textContent = txt;
-    else btn.textContent = txt;
-  };
-  const restore = () => setText(original);
-  const fail = () => {
-    setText(t.copyFailed);
-    onAnnounce(t.copyFailed);
-    window.setTimeout(restore, 1600);
-  };
-  if (!navigator.clipboard?.writeText) {
-    fail();
-    return;
-  }
-  navigator.clipboard
-    .writeText(cmd)
-    .then(() => {
-      setText(t.rdCopied);
-      onAnnounce(t.rdCopied);
-      window.setTimeout(restore, 1400);
-    })
-    .catch(fail);
-}
-
-export function createAtlasView(
-  index: AtlasIndex,
-  callbacks: AtlasViewCallbacks
-): AtlasViewRefs {
-  const { dataset } = index;
-  const motionQuery =
-    typeof window !== "undefined"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)")
-      : null;
-  let reducedMotion = motionQuery?.matches ?? false;
-  motionQuery?.addEventListener("change", (e) => {
-    reducedMotion = e.matches;
-    if (reducedMotion) {
-      stopLiveLoop();
-      morphProgress = 1;
-      zoom = targetZoom;
-      panX = targetPanX;
-      panY = targetPanY;
-      parallaxX = 0;
-      parallaxY = 0;
-      ptrNormX = 0;
-      ptrNormY = 0;
-      shockwaves = [];
-      selectStartTime = -10;
-      stopTour();
-      drawConstellation();
-    } else {
-      startLiveLoop();
-    }
-  });
-
-  let currentState: AtlasViewState | null = null;
-  let lastScope: ArchScope | null = null;
-  let lastLocale: Locale | null = null;
-  let activeLayerFilter: LayerId | "all" = "all";
-  let activeOrgFilter: string | "all" = "all";
-  let activeShowcaseLayer: LayerId = "skills";
-
-  let selectedRepoId = index.repoMap.has("google-gemini/gemini-cli")
-    ? "google-gemini/gemini-cli"
-    : (dataset.repos[0]?.full_name ?? "");
-  let hoveredRepoId: string | null = null;
-  let lastInspectorRepoId = "";
-
-  let activeGraph: ConstellationGraph = buildConstellationLayout(dataset, "layers", "en");
-  let prevPositions = new Map<string, { x: number; y: number }>();
-  let morphProgress = 1;
-  let morphStartTs = 0;
-
-  // Smart 60fps living loop state
-  let liveRaf = 0;
-  let lastFrameTs = 0;
-  let simTime = 0;
-  let isInViewport = true;
-  let isPanelActive = true;
-
-  // Spring camera & damped 3D depth parallax
-  let zoom = 1;
-  let targetZoom = 1;
-  let panX = 0;
-  let panY = 0;
-  let targetPanX = 0;
-  let targetPanY = 0;
-  let ptrNormX = 0;
-  let ptrNormY = 0;
-  let parallaxX = 0;
-  let parallaxY = 0;
-
-  // Magnetic hover weights, selection reveal, shockwaves & guided tour
-  const hoverWeights = new Map<string, number>();
-  let nodeIndexMap = new Map<string, number>();
-  let selectStartTime = -10;
-  let shockwaves: Shockwave[] = [];
-  let tourActive = false;
-  let tourElapsed = 0;
-
-  let isPanning = false;
-  let activePointerId: number | null = null;
-  let panStartX = 0;
-  let panStartY = 0;
-  let panOriginX = 0;
-  let panOriginY = 0;
-  let pointerMoved = 0;
-
-  // Canvas cached sizes & hit map
-  let mapW = 0;
-  let mapH = 0;
-  let mapDpr = 1;
-  let screenNodes: ScreenNode[] = [];
-  let showcaseW = 0;
-  let showcaseH = 0;
-  let showcaseDpr = 1;
-
-  // =========================================================================
-  // SECTION 1: KONSEPT A — Interactive Constellation Observatory
-  // =========================================================================
-  const h1El = el(
-    "h1",
-    {
-      class:
-        "text-[15px] sm:text-base font-medium tracking-[-0.025em] text-[var(--ink)] m-0 whitespace-nowrap shrink-0",
-    },
-    [I18N.en.atlasHeroTitle]
-  );
-
-  const stageTelemetryEl = el("span", {
-    class: "font-mono text-[11px] tabular-nums text-[var(--muted)] whitespace-nowrap shrink-0",
-  });
-
-  const filterStripEl = el("div", {
-    id: "constellation-filters",
-    role: "group",
-    "aria-label": I18N.en.layerStripAria,
-    class:
-      "flex items-center gap-1 overflow-x-auto no-scrollbar scroll-fade-x whitespace-nowrap py-0.5 min-w-0",
-  });
-
-  const stageTopBar = el(
-    "div",
-    {
-      class:
-        "relative z-10 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 sm:px-6 pt-3 pb-2 border-b border-[var(--border-subtle)]",
-    },
-    [
-      el("div", { class: "flex items-baseline gap-2.5 min-w-0" }, [h1El, stageTelemetryEl]),
-      filterStripEl,
-    ]
-  );
-
-  const mapCanvas = el("canvas", {
-    id: "constellation-canvas",
+export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks): AtlasViewRefs {
+  const canvas = el("canvas", {
+    id: "horizon-wheel-canvas",
     role: "img",
-    "aria-label": I18N.en.atlasMapAria,
-    class: "w-full h-full block",
+    "aria-label": I18N.en.atlasCanvasAria,
+    class: "absolute inset-0 w-full h-full block",
   }) as HTMLCanvasElement;
 
-  const zoomOutBtn = el(
-    "button",
-    {
-      type: "button",
-      "aria-label": I18N.en.atlasZoomOut,
-      class:
-        "inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] bg-transparent border-0 cursor-pointer transition-colors",
-    },
-    ["−"]
-  );
-  const zoomReadout = el(
-    "span",
-    {
-      class:
-        "font-mono text-[10.5px] tabular-nums text-[var(--muted)] min-w-[38px] text-center select-none",
-    },
-    ["100%"]
-  );
-  const zoomInBtn = el(
-    "button",
-    {
-      type: "button",
-      "aria-label": I18N.en.atlasZoomIn,
-      class:
-        "inline-flex items-center justify-center w-7 h-7 rounded-md text-xs font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] bg-transparent border-0 cursor-pointer transition-colors",
-    },
-    ["+"]
-  );
-  const zoomResetBtn = el(
-    "button",
-    {
-      type: "button",
-      "aria-label": I18N.en.atlasZoomReset,
-      class:
-        "px-2 h-7 rounded-md text-[10.5px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] bg-transparent border-0 border-l border-[var(--border-subtle)] cursor-pointer transition-colors whitespace-nowrap",
-    },
-    ["Reset"]
-  );
-
-  const tourBtn = el(
-    "button",
-    {
-      type: "button",
-      id: "constellation-tour-btn",
-      "aria-pressed": "false",
-      "aria-label": I18N.en.atlasTourStartAria,
-      class:
-        "inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-[10.5px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] bg-transparent border-0 cursor-pointer transition-colors whitespace-nowrap",
-    },
-    [
-      el("span", { "aria-hidden": "true", class: "text-[9px] text-[var(--accent)]" }, ["▶"]),
-      el("span", {}, [I18N.en.atlasTourPlay]),
-    ]
-  );
-  tourBtn.addEventListener("click", () => {
-    if (tourActive) {
-      stopTour();
-    } else {
-      tourActive = true;
-      tourElapsed = 0;
-      renderTourBtn();
-      const order = getTourOrder();
-      if (order.length > 0 && !order.includes(selectedRepoId)) {
-        selectRepoInternal(order[0], false, true);
-      }
-      startLiveLoop();
-    }
-  });
-
-  const zoomControls = el(
+  const yearLeft = el(
     "div",
     {
-      class:
-        "inline-flex items-center gap-0.5 hud-bar p-0.5 absolute bottom-3 left-4 sm:left-6 z-10",
+      class: "year-flank hidden lg:block absolute left-[3.8%] top-[12%] z-10",
+      "aria-hidden": "true",
     },
-    [
-      el("div", { class: "hidden sm:inline-flex items-center gap-0.5" }, [
-        zoomOutBtn,
-        zoomReadout,
-        zoomInBtn,
-        zoomResetBtn,
-      ]),
-      el("span", { class: "hidden sm:inline w-px h-4 bg-[var(--border-subtle)] mx-0.5", "aria-hidden": "true" }),
-      tourBtn,
-    ]
+    [buildYearSvg("20")]
   );
-
-  const mapWrap = el(
+  const yearRight = el(
     "div",
     {
-      id: "constellation-canvas-wrap",
-      class: "relative w-full h-[390px] sm:h-[460px] lg:h-auto lg:absolute lg:inset-0",
+      class: "year-flank hidden lg:block absolute right-[3.8%] top-[12%] z-10",
+      "aria-hidden": "true",
     },
-    [mapCanvas, zoomControls]
+    [buildYearSvg("27")]
   );
 
-  // Floating Right Quick-Inspector (Konsept A)
-  const inspOrgEl = el("span", {
-    class: "text-[11px] font-mono text-[var(--muted)] truncate block",
-  });
-  const inspNameEl = el("h2", {
+  // Upper centered hero station heading, description & dark bordered repo pills
+  const heroTitleBtn = el(
+    "button",
+    {
+      type: "button",
+      id: "horizon-station-trigger",
+      class:
+        "bg-transparent border-0 p-0 cursor-pointer text-center group focus-visible:outline-2",
+    },
+    [
+      el(
+        "h1",
+        {
+          id: "horizon-station-title",
+          class:
+            "font-display text-[clamp(1.95rem,4vw,3.45rem)] text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors m-0 leading-[1.06] tracking-[-0.038em]",
+        },
+        [""]
+      ),
+    ]
+  );
+  const heroTitle = heroTitleBtn.querySelector("h1") as HTMLHeadingElement;
+
+  const heroSubtitle = el("p", {
+    id: "horizon-station-subtitle",
     class:
-      "text-[16px] font-medium tracking-[-0.02em] text-[var(--ink)] truncate m-0 group-hover:text-[var(--accent)] transition-colors",
-  });
-  const inspTitleBtn = el(
-    "button",
-    {
-      type: "button",
-      class:
-        "group text-left bg-transparent border-0 p-0 cursor-pointer min-w-0 flex-1 space-y-0.5",
-    },
-    [inspOrgEl, inspNameEl]
-  );
-  inspTitleBtn.addEventListener("click", () => {
-    if (selectedRepoId) callbacks.onOpenRepo(selectedRepoId);
+      "text-xs sm:text-[15px] leading-[1.45] text-[var(--mid)] max-w-[540px] mx-auto m-0 line-clamp-2",
   });
 
-  const inspExploredBtn = el(
-    "button",
-    {
-      type: "button",
-      id: "inspector-explored-toggle",
-      "aria-pressed": "false",
-      class:
-        "inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors shrink-0 text-sm font-mono",
-    },
-    ["○"]
-  );
-  inspExploredBtn.addEventListener("click", () => {
-    if (!selectedRepoId || !currentState) return;
-    currentState = {
-      ...currentState,
-      explored: callbacks.onToggleExplored(selectedRepoId),
-    };
-    renderInspector();
-    renderHudBar();
-    drawConstellation();
+  const pillsWrap = el("div", {
+    id: "horizon-repo-pills",
+    class: "flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-[740px] mx-auto pt-1.5",
   });
 
-  const inspBody = el("div", {
-    class: "px-4 py-3 space-y-3 overflow-y-auto flex-1 min-h-0",
-  });
-
-  const inspCloneText = el("code", {
-    class: "font-mono text-[11px] text-[var(--mid)] truncate select-all flex-1 min-w-0",
-  });
-  const inspCloneLabel = el("span", { class: "sr-only" }, [I18N.en.rdCopy]);
-  const inspCloneBtn = el(
-    "button",
-    {
-      type: "button",
-      "data-default-label": I18N.en.rdCopy,
-      class:
-        "inline-flex items-center justify-center px-2 h-6 rounded border border-[var(--border-subtle)] bg-[var(--subtle)] text-[10.5px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--border)] cursor-pointer transition-colors shrink-0",
-    },
-    [I18N.en.rdCopy]
-  );
-  inspCloneBtn.addEventListener("click", () => {
-    if (!selectedRepoId || !currentState) return;
-    copyWithFeedback(
-      `gh repo clone ${selectedRepoId}`,
-      inspCloneBtn,
-      null,
-      currentState.locale,
-      callbacks.onStationAnnounce
-    );
-  });
-
-  const inspFullBtn = el(
-    "button",
-    {
-      type: "button",
-      class:
-        "flex-1 inline-flex items-center justify-center px-3 py-1.5 min-h-[2rem] text-xs font-medium rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90 cursor-pointer transition-opacity whitespace-nowrap",
-    },
-    [I18N.en.atlasInspectorFull]
-  );
-  inspFullBtn.addEventListener("click", () => {
-    if (selectedRepoId) callbacks.onOpenRepo(selectedRepoId);
-  });
-
-  const inspGhLink = el(
-    "a",
-    {
-      target: "_blank",
-      rel: "noopener noreferrer",
-      class:
-        "inline-flex items-center justify-center px-3 py-1.5 min-h-[2rem] text-xs font-medium rounded-lg border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] transition-colors whitespace-nowrap",
-    },
-    ["GitHub ↗"]
-  );
-
-  const inspectorCard = el(
-    "aside",
-    {
-      id: "constellation-inspector",
-      "aria-label": "Repository quick inspector",
-      class:
-        "inspector-card relative z-10 mx-4 mb-3 lg:m-0 lg:absolute lg:top-3 lg:right-6 lg:w-[344px] xl:w-[368px] lg:max-h-[calc(100%-24px)] flex flex-col overflow-hidden",
-    },
-    [
-      el(
-        "div",
-        {
-          class:
-            "px-4 pt-3.5 pb-2.5 border-b border-[var(--border-subtle)] flex items-start justify-between gap-2 shrink-0",
-        },
-        [inspTitleBtn, inspExploredBtn]
-      ),
-      inspBody,
-      el(
-        "div",
-        {
-          class:
-            "px-4 py-3 border-t border-[var(--border-subtle)] bg-[var(--panel-solid)] space-y-2 shrink-0",
-        },
-        [
-          el(
-            "div",
-            {
-              class:
-                "flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--subtle)]",
-            },
-            [inspCloneText, inspCloneLabel, inspCloneBtn]
-          ),
-          el("div", { class: "flex items-center gap-2" }, [inspFullBtn, inspGhLink]),
-        ]
-      ),
-    ]
-  );
-
-  const stageMiddle = el(
-    "div",
-    { class: "relative flex-1 flex flex-col lg:block min-h-[390px] sm:min-h-[460px]" },
-    [mapWrap, inspectorCard]
-  );
-
-  // In-stage bottom HUD bar
-  const hudLeft = el("div", { class: "flex flex-wrap items-center gap-x-2.5 gap-y-1" });
-  const hudScrollBtn = el(
-    "button",
-    {
-      type: "button",
-      id: "scroll-to-showcase",
-      class:
-        "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-transparent border border-transparent hover:border-[var(--border-subtle)] text-[11px] font-mono text-[var(--mid)] hover:text-[var(--accent)] cursor-pointer transition-colors whitespace-nowrap",
-    },
-    [
-      el("span", { "aria-hidden": "true" }, ["↓"]),
-      el("span", {}, [I18N.en.atlasScrollShowcase]),
-    ]
-  );
-  hudScrollBtn.addEventListener("click", () => {
-    showcaseSection.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "start",
-    });
-  });
-  const hudRight = el("div", { class: "flex flex-wrap items-center gap-x-2.5 gap-y-1" });
-
-  const stageHudBar = el(
+  const heroWrap = el(
     "div",
     {
       class:
-        "relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-4 sm:px-6 py-2.5 border-t border-[var(--border-subtle)] text-[11px] font-mono text-[var(--muted)]",
+        "relative z-20 pt-[66px] sm:pt-[80px] px-4 sm:px-8 max-w-[820px] mx-auto text-center flex flex-col items-center gap-2 sm:gap-2.5 pointer-events-none",
     },
-    [hudLeft, hudScrollBtn, hudRight]
+    [
+      el("div", { class: "pointer-events-auto flex flex-col items-center gap-1.5 sm:gap-2" }, [
+        heroTitleBtn,
+        heroSubtitle,
+      ]),
+      el("div", { class: "pointer-events-auto w-full" }, [pillsWrap]),
+    ]
   );
 
-  const constellationSection = el(
-    "section",
-    {
-      id: "atlas-constellation",
-      class:
-        "mt-[52px] min-h-[calc(100dvh-52px)] flex flex-col justify-between relative border-b border-[var(--border-subtle)] overflow-x-clip",
-    },
-    [stageTopBar, stageMiddle, stageHudBar]
-  );
-
-  // =========================================================================
-  // SECTION 2: KONSEPT C — Editorial Solar Showcase + 5-Layer Flagship Cards
-  // =========================================================================
-  const showcaseCanvas = el("canvas", {
-    id: "showcase-horizon-canvas",
-    "aria-hidden": "true",
-    class: "absolute inset-0 w-full h-full pointer-events-none block",
-  }) as HTMLCanvasElement;
-
-  const showcaseScrim = el("div", {
-    id: "showcase-scrim",
-    "aria-hidden": "true",
-    class: "absolute inset-0 pointer-events-none",
-  });
-
-  const showcaseHeading = el(
-    "h2",
-    {
-      class:
-        "font-display text-[clamp(2.35rem,1.5rem+3.2vw,4.5rem)] text-[var(--ink)] m-0 max-w-[680px]",
-    },
-    [I18N.en.atlasHeroTitle]
-  );
-  const showcaseSubtitle = el(
-    "p",
-    {
-      class:
-        "text-[15px] sm:text-[17px] leading-[1.55] text-[var(--mid)] m-0 max-w-[540px] text-pretty",
-    },
-    [I18N.en.atlasHeroSubtitle]
-  );
-
-  const showcaseSearchText = el("span", { class: "truncate flex-1 text-left" }, [
-    I18N.en.atlasShowcaseSearchPlaceholder,
-  ]);
-  const showcaseSearchBtn = el(
+  // Subtle flanking wheel stepper buttons (touch & keyboard accessible)
+  const prevBtn = el(
     "button",
     {
       type: "button",
-      id: "showcase-search-btn",
+      id: "horizon-prev",
+      "aria-label": I18N.en.prevStation,
       class:
-        "hud-bar inline-flex items-center gap-2.5 w-full max-w-[460px] px-3.5 py-2.5 text-xs sm:text-[13px] text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
+        "absolute left-3 sm:left-5 top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
     },
     [
       svgIcon(
         "0 0 24 24",
-        [
-          { cx: 11, cy: 11, r: 7, stroke: "currentColor", strokeWidth: 1.8 },
-          { d: "m20 20-3.5-3.5", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" },
-        ],
-        "w-4 h-4 shrink-0 text-[var(--mid)]"
-      ),
-      showcaseSearchText,
-      el(
-        "kbd",
-        {
-          "aria-hidden": "true",
-          class:
-            "font-mono text-[10.5px] px-1.5 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--subtle)] text-[var(--mid)] shrink-0",
-        },
-        ["⌘K"]
+        [{ d: "m15 18-6-6 6-6", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }],
+        "w-4 h-4"
       ),
     ]
   );
-  showcaseSearchBtn.addEventListener("click", callbacks.onOpenSearch);
-
-  const showcaseMetrics = el("div", {
-    class: "font-mono text-xs tabular-nums text-[var(--muted)] flex flex-wrap items-center gap-x-2 gap-y-1",
-  });
-
-  const showcaseHero = el(
-    "div",
+  const nextBtn = el(
+    "button",
     {
-      id: "showcase-hero-wrap",
+      type: "button",
+      id: "horizon-next",
+      "aria-label": I18N.en.nextStation,
       class:
-        "relative overflow-hidden min-h-[340px] sm:min-h-[400px] border-b border-[var(--border-subtle)] flex items-center",
+        "absolute right-3 sm:right-5 top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
     },
     [
-      showcaseCanvas,
-      showcaseScrim,
+      svgIcon(
+        "0 0 24 24",
+        [{ d: "m9 18 6-6-6-6", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }],
+        "w-4 h-4"
+      ),
+    ]
+  );
+
+  // Bare bottom-left tagline + personal credits (no heavy card frame)
+  const taglineLine1 = el("div", { class: "text-[13px] sm:text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-snug" });
+  const taglineLine2 = el("div", { class: "text-[13px] sm:text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-snug" });
+  const creditSponsor = el(
+    "a",
+    {
+      href: "https://github.com/sponsors/hasanyahsitr",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "text-[var(--accent)] hover:underline",
+    },
+    ["Sponsor"]
+  );
+  const creditData = el(
+    "a",
+    {
+      href: "/data/latest.json",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "hover:text-[var(--ink)] transition-colors",
+    },
+    ["Open JSON"]
+  );
+  const creditDisclaimer = el("span", { class: "hidden sm:inline" });
+  const bottomLeft = el(
+    "div",
+    {
+      class:
+        "absolute left-4 sm:left-6 bottom-4 sm:bottom-5 z-20 max-w-[340px] space-y-1.5 pointer-events-auto",
+    },
+    [
+      el("div", {}, [taglineLine1, taglineLine2]),
       el(
         "div",
         {
           class:
-            "relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-5",
+            "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11px] text-[var(--muted)]",
         },
-        [showcaseHeading, showcaseSubtitle, showcaseSearchBtn, showcaseMetrics]
+        [
+          el(
+            "a",
+            {
+              href: "https://github.com/hasanyahsitr",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "text-[var(--mid)] hover:text-[var(--ink)] transition-colors font-medium",
+            },
+            ["@hasanyahsitr"]
+          ),
+          el("span", { "aria-hidden": "true" }, ["·"]),
+          el(
+            "a",
+            {
+              href: "https://github.com/hasanyahsitr/google-agent-atlas",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "hover:text-[var(--ink)] transition-colors",
+            },
+            ["GitHub"]
+          ),
+          el("span", { "aria-hidden": "true" }, ["·"]),
+          el(
+            "a",
+            {
+              href: "https://hasanyahsi.com",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "hidden sm:inline hover:text-[var(--ink)] transition-colors",
+            },
+            ["hasanyahsi.com"]
+          ),
+          el("span", { class: "hidden sm:inline", "aria-hidden": "true" }, ["·"]),
+          creditSponsor,
+          el("span", { "aria-hidden": "true" }, ["·"]),
+          creditData,
+          el("span", { class: "hidden sm:inline", "aria-hidden": "true" }, ["·"]),
+          creditDisclaimer,
+        ]
       ),
     ]
   );
 
-  const showcaseTabsWrap = el("div", {
-    id: "showcase-layer-tabs",
-    role: "tablist",
-    "aria-label": I18N.en.layerStripAria,
-    class:
-      "flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar scroll-fade-x whitespace-nowrap min-w-0",
-  });
+  // Bare bottom-right KPI strip matching aiskilltree.xyz
+  function bareKpi(lblText: string, valText: string) {
+    const lbl = el("div", { class: "text-[10.5px] text-[var(--muted)] lowercase tracking-[0.01em]" }, [lblText]);
+    const val = el("div", { class: "text-[18px] lg:text-[22px] font-medium tabular-nums tracking-[-0.03em] text-[var(--ink)] leading-none" }, [valText]);
+    return { node: el("div", { class: "text-right space-y-1" }, [lbl, val]), lbl, val };
+  }
+  const totalStarsAll = index.dataset.repos.reduce((s, r) => s + r.stars, 0);
+  const kLayers = bareKpi("layers", String(LAYERS.length));
+  const kOrgs = bareKpi("orgs", String(index.allOrgs.length));
+  const kRepos = bareKpi("repos", String(index.dataset.repos.length));
+  const kStars = bareKpi("stars", formatNumber(totalStarsAll, "en"));
 
-  const viewStackBtn = el(
-    "button",
+  const bottomRight = el(
+    "div",
     {
-      type: "button",
-      id: "showcase-view-stack-btn",
       class:
-        "px-2.5 py-1 min-h-[1.875rem] rounded-md bg-transparent border border-transparent hover:border-[var(--border-subtle)] text-xs font-mono text-[var(--accent)] hover:text-[var(--accent-hover)] cursor-pointer transition-colors whitespace-nowrap shrink-0",
+        "hidden sm:flex items-end gap-5 lg:gap-7 absolute right-5 sm:right-6 bottom-4 sm:bottom-5 z-20 pointer-events-none",
     },
-    [I18N.en.atlasViewAllStack]
+    [kLayers.node, kOrgs.node, kRepos.node, kStars.node]
   );
-  viewStackBtn.addEventListener("click", () => callbacks.onOpenStackLayer(activeShowcaseLayer));
 
-  const flagshipGrid = el("div", {
-    id: "showcase-flagship-grid",
-    class: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4",
-  });
-
-  const showcaseSection = el(
-    "section",
+  const stageInner = el(
+    "div",
     {
-      id: "atlas-showcase",
-      class: "relative bg-[var(--bg)] scroll-mt-[52px]",
+      id: "horizon-stage-inner",
+      class: "relative w-full h-full overflow-hidden",
     },
-    [
-      showcaseHero,
-      el("div", { class: "max-w-[1440px] w-full mx-auto px-4 sm:px-6 pt-8 pb-8 space-y-5" }, [
-        el(
-          "div",
-          {
-            class:
-              "flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)]",
-          },
-          [showcaseTabsWrap, viewStackBtn]
-        ),
-        flagshipGrid,
-      ]),
-    ]
+    [canvas, yearLeft, yearRight, heroWrap, prevBtn, nextBtn, bottomLeft, bottomRight]
   );
 
   const panel = el(
-    "div",
+    "section",
     {
       id: "panel-atlas",
       role: "tabpanel",
       "aria-labelledby": "tab-atlas",
-      tabindex: "0",
-      class: "relative",
+      class: "relative w-full h-[100dvh] min-h-[650px] overflow-hidden stage-split-shift",
     },
-    [constellationSection, showcaseSection]
+    [stageInner]
   );
 
-  // =========================================================================
-  // Helpers: Filtering, Morphing, Coordinate Projection
-  // =========================================================================
-  function isRepoFilteredIn(repo: RepoRecord): boolean {
-    if (activeOrgFilter !== "all" && repo.org !== activeOrgFilter) return false;
-    if (activeLayerFilter !== "all" && repo.layer !== activeLayerFilter) return false;
-    return true;
-  }
+  const domeDust = createDomeDust(220);
+  const motionQuery =
+    typeof window !== "undefined"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
 
-  function getDisplayPos(node: ConstellationNode): { x: number; y: number } {
-    if (morphProgress >= 1) return { x: node.x, y: node.y };
-    const prev = prevPositions.get(node.id);
-    if (!prev) return { x: node.x, y: node.y };
-    const e = easeOutCubic(morphProgress);
-    return {
-      x: prev.x + (node.x - prev.x) * e,
-      y: prev.y + (node.y - prev.y) * e,
-    };
-  }
+  let reducedMotion = motionQuery?.matches ?? false;
+  let currentLocale: Locale = "en";
+  let currentScope: ArchScope = "layers";
+  let currentExplored = new Set<string>();
+  let stations: ArchStation[] = buildLayerStations(index.dataset.repos, LAYERS, "en");
+  let stationLinks: Array<{ a: number; b: number; weight: number }> = [];
 
-  function rebuildNodeIndexMap(): void {
-    nodeIndexMap = new Map();
-    activeGraph.nodes.forEach((n, i) => nodeIndexMap.set(n.id, i));
-  }
-  rebuildNodeIndexMap();
+  // Continuous wheel index (e.g. 0..N-1 wrapping)
+  let wheelPos = 0;
+  let targetPos = 0;
+  let velocity = 0;
+  let activeIdx = 0;
+  let drawerOpen = false;
+  let activeRepoName: string | null = null;
+  let hoveredRepoName: string | null = null;
+  let hoveredStationIdx: number | null = null;
 
-  function getTourOrder(): string[] {
-    return activeGraph.nodes
-      .filter((n) => n.isHub && isRepoFilteredIn(n.repo))
-      .sort((a, b) => b.importance - a.importance || b.repo.stars - a.repo.stars)
-      .slice(0, 10)
-      .map((n) => n.id);
-  }
+  let isDragging = false;
+  let dragMoved = false;
+  let dragStartX = 0;
+  let dragLastX = 0;
+  let dragLastTs = 0;
+  let lastWheelSnapAt = 0;
 
-  function renderTourBtn(): void {
-    if (!currentState) return;
-    const t = I18N[currentState.locale];
-    tourBtn.setAttribute("aria-pressed", String(tourActive));
-    tourBtn.setAttribute("aria-label", tourActive ? t.atlasTourStopAria : t.atlasTourStartAria);
-    tourBtn.className = [
-      "inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-[10.5px] font-mono border-0 cursor-pointer transition-colors whitespace-nowrap",
-      tourActive
-        ? "bg-[var(--accent-soft)] text-[var(--accent)] font-medium"
-        : "bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)]",
-    ].join(" ");
-    tourBtn.replaceChildren(
-      el("span", { "aria-hidden": "true", class: "text-[9px] text-[var(--accent)]" }, [
-        tourActive ? "❚❚" : "▶",
-      ]),
-      el("span", {}, [tourActive ? t.atlasTourPause : t.atlasTourPlay])
-    );
-  }
+  let rafId = 0;
+  let lastTs = 0;
+  let phase = 0;
+  let stageW = 0;
+  let stageH = 0;
+  let dpr = 1;
+  let barHits: BarHit[] = [];
+  let stationHits: StationHit[] = [];
 
-  function stopTour(): void {
-    if (!tourActive) return;
-    tourActive = false;
-    tourElapsed = 0;
-    renderTourBtn();
-  }
-
-  function stopLiveLoop(): void {
-    if (liveRaf) {
-      cancelAnimationFrame(liveRaf);
-      liveRaf = 0;
-    }
-    lastFrameTs = 0;
-  }
-
-  function tickLive(now: number): void {
-    liveRaf = 0;
-    if (reducedMotion || !isPanelActive || !isInViewport || document.hidden) {
-      lastFrameTs = 0;
-      return;
-    }
-    const dt = lastFrameTs ? Math.min(0.05, Math.max(0.004, (now - lastFrameTs) / 1000)) : 1 / 60;
-    lastFrameTs = now;
-    simTime += dt;
-
-    // 1) Advance scope morph
-    if (morphProgress < 1) {
-      morphProgress = Math.min(1, (now - morphStartTs) / MORPH_DURATION_MS);
-    }
-
-    // 2) Spring camera zoom & pan
-    const camLerp = 1 - Math.exp(-10 * dt);
-    zoom += (targetZoom - zoom) * camLerp;
-    if (Math.abs(targetZoom - zoom) < 0.0005) zoom = targetZoom;
-    if (!isPanning) {
-      panX += (targetPanX - panX) * camLerp;
-      panY += (targetPanY - panY) * camLerp;
-      if (Math.abs(targetPanX - panX) < 0.08) panX = targetPanX;
-      if (Math.abs(targetPanY - panY) < 0.08) panY = targetPanY;
-    }
-
-    // 3) Damped 3D depth parallax (max ±10px)
-    const pLerp = 1 - Math.exp(-5.5 * dt);
-    parallaxX += (ptrNormX * 10 - parallaxX) * pLerp;
-    parallaxY += (ptrNormY * 8 - parallaxY) * pLerp;
-
-    // 4) Smooth per-node magnetic hover weights
-    const hLerp = 1 - Math.exp(-12 * dt);
-    for (const node of activeGraph.nodes) {
-      const targetW = hoveredRepoId === node.id ? 1 : 0;
-      const curW = hoverWeights.get(node.id) ?? 0;
-      const nextW = curW + (targetW - curW) * hLerp;
-      if (nextW < 0.003 && targetW === 0) {
-        hoverWeights.delete(node.id);
-      } else {
-        hoverWeights.set(node.id, Math.min(1, nextW));
-      }
-    }
-
-    // 5) Prune completed shockwaves
-    if (shockwaves.length > 0) {
-      shockwaves = shockwaves.filter((sw) => simTime - sw.bornAt < SHOCKWAVE_S);
-    }
-
-    // 6) Guided auto-tour advancement
-    if (tourActive) {
-      tourElapsed += dt;
-      if (tourElapsed >= TOUR_INTERVAL_S) {
-        tourElapsed = 0;
-        const order = getTourOrder();
-        if (order.length > 1) {
-          const idx = order.indexOf(selectedRepoId);
-          const nextId = order[(idx + 1) % order.length];
-          selectRepoInternal(nextId, false, true);
-        }
-      }
-    }
-
-    drawConstellation();
-    liveRaf = requestAnimationFrame(tickLive);
-  }
-
-  function startLiveLoop(): void {
-    if (reducedMotion || !isPanelActive || !isInViewport || document.hidden) return;
-    if (!liveRaf) {
-      lastFrameTs = 0;
-      liveRaf = requestAnimationFrame(tickLive);
-    }
-  }
-
-  function startMorph(): void {
-    rebuildNodeIndexMap();
-    if (reducedMotion) {
-      morphProgress = 1;
-      drawConstellation();
-      return;
-    }
-    morphProgress = 0;
-    morphStartTs = performance.now();
-    startLiveLoop();
-  }
-
-  function measureMap(): void {
-    const rect = mapWrap.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    mapW = rect.width;
-    mapH = rect.height;
-    mapDpr = Math.min(window.devicePixelRatio || 1, 2);
-    const nw = Math.round(mapW * mapDpr);
-    const nh = Math.round(mapH * mapDpr);
-    if (mapCanvas.width !== nw || mapCanvas.height !== nh) {
-      mapCanvas.width = nw;
-      mapCanvas.height = nh;
-    }
-  }
-
-  function measureShowcase(): void {
-    const rect = showcaseHero.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    showcaseW = rect.width;
-    showcaseH = rect.height;
-    showcaseDpr = Math.min(window.devicePixelRatio || 1, 2);
-    const nw = Math.round(showcaseW * showcaseDpr);
-    const nh = Math.round(showcaseH * showcaseDpr);
-    if (showcaseCanvas.width !== nw || showcaseCanvas.height !== nh) {
-      showcaseCanvas.width = nw;
-      showcaseCanvas.height = nh;
-    }
-  }
-
-  function clampPan(): void {
-    if (targetZoom <= 1.01) {
-      targetPanX = 0;
-      targetPanY = 0;
-      return;
-    }
-    const maxPan = 280 * (targetZoom - 1);
-    targetPanX = Math.max(-maxPan, Math.min(maxPan, targetPanX));
-    targetPanY = Math.max(-maxPan, Math.min(maxPan, targetPanY));
-  }
-
-  function setZoom(next: number): void {
-    targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(next * 100) / 100));
-    clampPan();
-    zoomReadout.textContent = `${Math.round(targetZoom * 100)}%`;
-    if (reducedMotion) {
-      zoom = targetZoom;
-      panX = targetPanX;
-      panY = targetPanY;
-    }
-    updateCanvasCursor();
-    drawConstellation();
-    startLiveLoop();
-  }
-
-  function updateCanvasCursor(): void {
-    mapCanvas.classList.toggle("is-panning", isPanning);
-    mapCanvas.classList.toggle("is-hovering", !isPanning && hoveredRepoId !== null);
-    if (!isPanning && hoveredRepoId === null) {
-      mapCanvas.style.cursor = targetZoom > 1.01 ? "grab" : "default";
-    } else {
-      mapCanvas.style.cursor = "";
-    }
-  }
-
-  // =========================================================================
-  // Rendering: Living Constellation Canvas (Dark Obsidian + Swiss Light)
-  // =========================================================================
-  function drawConstellation(): void {
-    if (!currentState) return;
-    if (mapW < 10 || mapH < 10) measureMap();
-    if (mapW < 10 || mapH < 10) return;
-
-    const ctx = mapCanvas.getContext("2d");
-    if (!ctx) return;
-
-    ctx.setTransform(mapDpr, 0, 0, mapDpr, 0, 0);
-    ctx.clearRect(0, 0, mapW, mapH);
-
-    const pal = getCanvasPalette();
-    const W = mapW;
-    const H = mapH;
-    const desktop = W >= 1024;
-    const rightReserve = W >= 1280 ? 408 : desktop ? 380 : 0;
-    const availW = W - rightReserve;
-    const baseCx = availW / 2;
-    const baseCy = H * 0.5;
-    const baseR = desktop
-      ? Math.min(availW * 0.37, H * 0.41)
-      : Math.min(W * 0.37, H * 0.38);
-
-    const cx = baseCx + panX;
-    const cy = baseCy + panY;
-    const R = baseR * zoom;
-    const gridOffX = parallaxX * 0.25;
-    const gridOffY = parallaxY * 0.25;
-    const ringCx = cx + parallaxX * 0.5;
-    const ringCy = cy + parallaxY * 0.5;
-    const live = !reducedMotion;
-    const sweepAngle = (simTime * 0.28) % (Math.PI * 2);
-
-    // 1) Crisp coordinate drafting grid (subtle depth parallax)
-    ctx.save();
-    const gridStep = desktop ? 48 : 36;
-    ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.032)" : "rgba(14, 14, 17, 0.052)";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    const startX = ((baseCx + gridOffX) % gridStep) - gridStep;
-    for (let x = startX; x < W + gridStep; x += gridStep) {
-      const gx = Math.round(x) + 0.5;
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, H);
-    }
-    const startY = ((baseCy + gridOffY) % gridStep) - gridStep;
-    for (let y = startY; y < H + gridStep; y += gridStep) {
-      const gy = Math.round(y) + 0.5;
-      ctx.moveTo(0, gy);
-      ctx.lineTo(W, gy);
-    }
-    ctx.stroke();
-
-    // Precision crosshair through astrolabe center
-    ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.06)" : "rgba(14, 14, 17, 0.11)";
-    ctx.beginPath();
-    ctx.moveTo(ringCx - R * 1.12, ringCy);
-    ctx.lineTo(ringCx + R * 1.12, ringCy);
-    ctx.moveTo(ringCx, ringCy - R * 1.12);
-    ctx.lineTo(ringCx, ringCy + R * 1.12);
-    ctx.stroke();
-    ctx.restore();
-
-    // 2) Whisper-soft central nebula (Dark mode only, pure radial gradient)
-    if (pal.dark) {
-      ctx.save();
-      const neb = ctx.createRadialGradient(ringCx, ringCy, 4, ringCx, ringCy, R * 0.65);
-      neb.addColorStop(0, "rgba(245, 180, 126, 0.055)");
-      neb.addColorStop(0.45, "rgba(196, 98, 42, 0.018)");
-      neb.addColorStop(1, "rgba(6, 6, 9, 0)");
-      ctx.fillStyle = neb;
-      ctx.beginPath();
-      ctx.arc(ringCx, ringCy, R * 0.65, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // 3) Subtle bottom-edge solar horizon arc
-    if (desktop || H >= 360) {
-      ctx.save();
-      const arcR = Math.max(780, availW * 1.25);
-      const crestY = H - (desktop ? 22 : 12);
-      const arcCy = crestY + arcR;
-      if (pal.dark) {
-        const glow = ctx.createRadialGradient(
-          baseCx,
-          crestY + 6,
-          4,
-          baseCx,
-          crestY + 6,
-          Math.min(availW * 0.48, 360)
-        );
-        glow.addColorStop(0, "rgba(245, 180, 126, 0.22)");
-        glow.addColorStop(0.35, "rgba(196, 86, 36, 0.08)");
-        glow.addColorStop(1, "rgba(6, 6, 9, 0)");
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, Math.max(0, crestY - 120), W, 140);
-
-        const rim = ctx.createLinearGradient(
-          baseCx - availW * 0.42,
-          crestY,
-          baseCx + availW * 0.42,
-          crestY
-        );
-        rim.addColorStop(0, "rgba(245, 180, 126, 0)");
-        rim.addColorStop(0.5, "rgba(245, 186, 134, 0.62)");
-        rim.addColorStop(1, "rgba(245, 180, 126, 0)");
-        ctx.beginPath();
-        ctx.arc(baseCx, arcCy, arcR, -Math.PI / 2 - 0.52, -Math.PI / 2 + 0.52);
-        ctx.strokeStyle = rim;
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
-      } else {
-        ctx.beginPath();
-        ctx.arc(baseCx, arcCy, arcR, -Math.PI / 2 - 0.46, -Math.PI / 2 + 0.46);
-        ctx.strokeStyle = "rgba(161, 59, 13, 0.5)";
-        ctx.lineWidth = 1.25;
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    // 4) Observatory radar sweep arm (fading angular wedge trail)
-    if (live) {
-      ctx.save();
-      const slices = 4;
-      const wedgeSpan = 0.66; // ~38 deg
-      const sliceSpan = wedgeSpan / slices;
-      for (let s = 0; s < slices; s++) {
-        const a1 = sweepAngle - s * sliceSpan;
-        const a0 = a1 - sliceSpan;
-        const t = 1 - s / slices;
-        ctx.beginPath();
-        ctx.moveTo(ringCx, ringCy);
-        ctx.arc(ringCx, ringCy, R * 0.995, a0, a1);
-        ctx.closePath();
-        ctx.fillStyle = pal.dark
-          ? `rgba(245, 180, 126, ${(0.055 * t * t).toFixed(4)})`
-          : `rgba(161, 59, 13, ${(0.036 * t * t).toFixed(4)})`;
-        ctx.fill();
-      }
-      // Crisp leading hairline
-      ctx.beginPath();
-      ctx.moveTo(ringCx + Math.cos(sweepAngle) * 22, ringCy + Math.sin(sweepAngle) * 22);
-      ctx.lineTo(ringCx + Math.cos(sweepAngle) * R, ringCy + Math.sin(sweepAngle) * R);
-      ctx.strokeStyle = pal.dark
-        ? "rgba(245, 186, 134, 0.28)"
-        : "rgba(161, 59, 13, 0.22)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // 5) Orbital rings, rotating outer astrolabe dial & 72 perimeter degree ticks
-    ctx.save();
-    [0.36, 0.63, 0.87, 1.0].forEach((ratio, idx) => {
-      ctx.beginPath();
-      ctx.arc(ringCx, ringCy, R * ratio, 0, Math.PI * 2);
-      if (idx === 3) {
-        ctx.setLineDash([4, 6]);
-        ctx.lineDashOffset = live ? -simTime * 8 : 0;
-        ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.13)" : "rgba(14, 14, 17, 0.22)";
-      } else {
-        ctx.setLineDash([]);
-        ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.068)" : "rgba(14, 14, 17, 0.105)";
-      }
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    });
-    ctx.setLineDash([]);
-    ctx.lineDashOffset = 0;
-
-    // 72 revolving perimeter degree ticks around 1.0R
-    const tickRot = live ? simTime * 0.025 : 0;
-    ctx.beginPath();
-    for (let k = 0; k < 72; k++) {
-      const a = (k / 72) * Math.PI * 2 + tickRot;
-      const major = k % 6 === 0;
-      const rIn = R - (major ? 8 : 4);
-      const rOut = R + (major ? 3 : 0);
-      ctx.moveTo(ringCx + Math.cos(a) * rIn, ringCy + Math.sin(a) * rIn);
-      ctx.lineTo(ringCx + Math.cos(a) * rOut, ringCy + Math.sin(a) * rOut);
-    }
-    ctx.strokeStyle = pal.dark ? "rgba(245, 180, 126, 0.22)" : "rgba(14, 14, 17, 0.22)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Central astrolabe emblem (tiny calibration rings + 4 counter-rotating ticks)
-    ctx.beginPath();
-    ctx.arc(ringCx, ringCy, 10, 0, Math.PI * 2);
-    ctx.arc(ringCx, ringCy, 22, 0, Math.PI * 2);
-    ctx.strokeStyle = pal.dark ? "rgba(245, 180, 126, 0.18)" : "rgba(14, 14, 17, 0.16)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    const innerRot = live ? -simTime * 0.18 : 0;
-    ctx.beginPath();
-    for (let k = 0; k < 4; k++) {
-      const a = (k * Math.PI) / 2 + innerRot;
-      ctx.moveTo(ringCx + Math.cos(a) * 13, ringCy + Math.sin(a) * 13);
-      ctx.lineTo(ringCx + Math.cos(a) * 20, ringCy + Math.sin(a) * 20);
-    }
-    ctx.strokeStyle = pal.dark ? "rgba(245, 180, 126, 0.36)" : "rgba(161, 59, 13, 0.34)";
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(ringCx, ringCy, 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = pal.accent;
-    ctx.fill();
-
-    // Sector radial guides & outer labels
-    const showSectorLabels = W >= 480;
-    ctx.font = `500 10px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
-    ctx.textBaseline = "middle";
-    for (const sector of activeGraph.sectors) {
-      const isSectorActive =
-        (currentState.scope === "layers" && activeLayerFilter === sector.id) ||
-        (currentState.scope === "orgs" && activeOrgFilter === sector.id);
-
-      const x0 = ringCx + Math.cos(sector.angle) * (R * 0.22);
-      const y0 = ringCy + Math.sin(sector.angle) * (R * 0.22);
-      const x1 = ringCx + Math.cos(sector.angle) * (R * 1.02);
-      const y1 = ringCy + Math.sin(sector.angle) * (R * 1.02);
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(x1, y1);
-      ctx.strokeStyle = isSectorActive
-        ? pal.dark
-          ? "rgba(245, 180, 126, 0.30)"
-          : "rgba(161, 59, 13, 0.36)"
-        : pal.dark
-          ? "rgba(255, 255, 255, 0.045)"
-          : "rgba(14, 14, 17, 0.075)";
-      ctx.lineWidth = isSectorActive ? 1.2 : 1;
-      ctx.stroke();
-
-      if (showSectorLabels) {
-        const lr = R * (currentState.scope === "orgs" ? 1.13 : 1.12);
-        const lx = ringCx + Math.cos(sector.angle) * lr;
-        const ly = ringCy + Math.sin(sector.angle) * lr;
-        if (lx > 12 && lx < W - rightReserve + (desktop ? 10 : -12) && ly > 12 && ly < H - 14) {
-          const cosA = Math.cos(sector.angle);
-          ctx.textAlign = cosA > 0.25 ? "left" : cosA < -0.25 ? "right" : "center";
-          ctx.fillStyle = isSectorActive
-            ? pal.accent
-            : pal.dark
-              ? "rgba(184, 186, 196, 0.58)"
-              : "rgba(45, 45, 52, 0.72)";
-          const lbl = currentState.scope === "orgs" ? sector.label : `${sector.label} · ${sector.count}`;
-          ctx.fillText(lbl, lx, ly);
-        }
-      }
-    }
-    ctx.restore();
-
-    // 6) Compute node screen positions (base coords for anti-flicker culling + organic drift for display)
-    screenNodes = [];
-    const screenMap = new Map<string, ScreenNode>();
-    for (const node of activeGraph.nodes) {
-      const pos = getDisplayPos(node);
-      const nIdx = nodeIndexMap.get(node.id) ?? 0;
-      const hoverW = hoverWeights.get(node.id) ?? 0;
-      const depthScale = node.isHub ? 1.15 : 0.85;
-      const baseX = cx + pos.x * R + parallaxX * depthScale;
-      const baseY = cy + pos.y * R + parallaxY * depthScale;
-
-      let driftX = 0;
-      let driftY = 0;
-      if (live) {
-        const phase = nIdx * 1.618;
-        const amp = (node.isHub ? 2.4 : 3.2) * (1 - hoverW);
-        driftX = Math.cos(simTime * 0.68 + phase) * amp;
-        driftY = Math.sin(simTime * 0.52 + phase * 1.3) * amp * 0.8;
-      }
-
-      const x = baseX + driftX;
-      const y = baseY + driftY;
-      const nodeAngle = Math.atan2(y - ringCy, x - ringCx);
-      const tDiff = live ? trailingAngleDiff(sweepAngle, nodeAngle) : 99;
-      const sweepPing = live && tDiff < 0.42 ? Math.pow(1 - tDiff / 0.42, 2) : 0;
-
-      const baseR = Math.max(4, node.radius * (desktop ? 1 : 0.85) * Math.min(1.18, Math.pow(zoom, 0.25)));
-      const sn: ScreenNode = {
-        node,
-        x,
-        y,
-        baseX,
-        baseY,
-        r: baseR + hoverW * 2.8,
-        hoverW,
-        sweepPing,
-        filteredIn: isRepoFilteredIn(node.repo),
-      };
-      screenNodes.push(sn);
-      screenMap.set(node.id, sn);
-    }
-
-    const focusId = hoveredRepoId ?? selectedRepoId;
-    const focusNeighbors = new Set<string>();
-    if (focusId) {
-      const adj = index.archAdj.get(focusId);
-      if (adj) adj.forEach((n) => focusNeighbors.add(n));
-    }
-
-    // 7) Curved quadratic Bezier ensemble_links + ambient micro-sparks
-    const activeLinks: Array<[ScreenNode, ScreenNode]> = [];
-    const bgLinks: Array<[ScreenNode, ScreenNode]> = [];
-    ctx.save();
-    for (const [aId, bId] of activeGraph.links) {
-      const a = screenMap.get(aId);
-      const b = screenMap.get(bId);
-      if (!a || !b) continue;
-      if (focusId && (aId === focusId || bId === focusId)) {
-        // Orient P0 = focusId, P2 = neighbor so arc-draw & comets flow outward
-        activeLinks.push(aId === focusId ? [a, b] : [b, a]);
-        continue;
-      }
-      bgLinks.push([a, b]);
-      const bothIn = a.filteredIn && b.filteredIn;
-      const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2;
-      const ctrlX = mx + (ringCx - mx) * 0.24;
-      const ctrlY = my + (ringCy - my) * 0.24;
-
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.quadraticCurveTo(ctrlX, ctrlY, b.x, b.y);
-      ctx.strokeStyle = pal.dark
-        ? bothIn
-          ? "rgba(255, 255, 255, 0.095)"
-          : "rgba(255, 255, 255, 0.025)"
-        : bothIn
-          ? "rgba(14, 14, 17, 0.115)"
-          : "rgba(14, 14, 17, 0.03)";
-      ctx.lineWidth = 0.9;
-      ctx.stroke();
-    }
-
-    // 8 quiet ambient ecosystem pulses along background links
-    if (live && bgLinks.length > 0) {
-      const step = Math.max(1, Math.floor(bgLinks.length / 8));
-      let count = 0;
-      for (let i = 0; i < bgLinks.length && count < 8; i += step, count++) {
-        const [a, b] = bgLinks[i];
-        if (!a.filteredIn || !b.filteredIn) continue;
-        const mx = (a.x + b.x) / 2;
-        const my = (a.y + b.y) / 2;
-        const ctrlX = mx + (ringCx - mx) * 0.24;
-        const ctrlY = my + (ringCy - my) * 0.24;
-        const t = (simTime * 0.18 + count * 0.137) % 1;
-        const [px, py] = evalQuadBezier(a.x, a.y, ctrlX, ctrlY, b.x, b.y, t);
-        const fade = Math.sin(t * Math.PI);
-        ctx.beginPath();
-        ctx.arc(px, py, 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = pal.dark
-          ? `rgba(245, 194, 152, ${(0.34 * fade).toFixed(3)})`
-          : `rgba(161, 59, 13, ${(0.28 * fade).toFixed(3)})`;
-        ctx.fill();
-      }
-    }
-
-    // Active arcs: progressive draw reveal + luminous double-pass + staggered flowing comets
-    const drawProgress =
-      live && focusId === selectedRepoId && simTime - selectStartTime < ARC_DRAW_S
-        ? easeOutCubic(Math.max(0, (simTime - selectStartTime) / ARC_DRAW_S))
-        : 1;
-
-    activeLinks.forEach(([a, b], edgeIdx) => {
-      const mx = (a.x + b.x) / 2;
-      const my = (a.y + b.y) / 2;
-      const ctrlX = mx + (ringCx - mx) * 0.24;
-      const ctrlY = my + (ringCy - my) * 0.24;
-
-      if (pal.dark) {
-        ctx.beginPath();
-        drawPartialQuadBezier(ctx, a.x, a.y, ctrlX, ctrlY, b.x, b.y, drawProgress);
-        ctx.strokeStyle = "rgba(245, 180, 126, 0.24)";
-        ctx.lineWidth = 4.6;
-        ctx.stroke();
-      }
-
-      ctx.beginPath();
-      drawPartialQuadBezier(ctx, a.x, a.y, ctrlX, ctrlY, b.x, b.y, drawProgress);
-      ctx.strokeStyle = pal.accent;
-      ctx.lineWidth = 1.65;
-      ctx.stroke();
-
-      // 2 staggered luminous flowing comets traveling outward from focusId -> neighbor
-      if (live && drawProgress > 0.25) {
-        const t1 = (simTime * 0.44 + edgeIdx * 0.19) % 1;
-        const t2 = (t1 + 0.5) % 1;
-        for (const tHead of [t1, t2]) {
-          if (tHead > drawProgress) continue;
-          // 5-step tapering tail
-          for (let s = 5; s >= 1; s--) {
-            const tTail = tHead - s * 0.02;
-            if (tTail < 0) continue;
-            const [tx, ty] = evalQuadBezier(a.x, a.y, ctrlX, ctrlY, b.x, b.y, tTail);
-            const tf = (6 - s) / 6;
-            ctx.beginPath();
-            ctx.arc(tx, ty, 0.9 + tf * 1.15, 0, Math.PI * 2);
-            ctx.fillStyle = pal.dark
-              ? `rgba(245, 180, 126, ${(0.45 * tf).toFixed(3)})`
-              : `rgba(161, 59, 13, ${(0.38 * tf).toFixed(3)})`;
-            ctx.fill();
-          }
-          // Bright comet head
-          const [hx, hy] = evalQuadBezier(a.x, a.y, ctrlX, ctrlY, b.x, b.y, tHead);
-          if (pal.dark) {
-            const cGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 9);
-            cGlow.addColorStop(0, "rgba(255, 250, 240, 0.95)");
-            cGlow.addColorStop(0.35, "rgba(245, 180, 126, 0.5)");
-            cGlow.addColorStop(1, "rgba(245, 180, 126, 0)");
-            ctx.fillStyle = cGlow;
-            ctx.beginPath();
-            ctx.arc(hx, hy, 9, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(hx, hy, 2.3, 0, Math.PI * 2);
-            ctx.fillStyle = "#fff8ee";
-            ctx.fill();
-          } else {
-            ctx.beginPath();
-            ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
-            ctx.fillStyle = "#a13b0d";
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.arc(hx, hy, 1.3, 0, Math.PI * 2);
-            ctx.fillStyle = "#fdfcf9";
-            ctx.fill();
-          }
-        }
+  function rebuildStationLinks(): void {
+    const repoToStations = new Map<string, number[]>();
+    stations.forEach((st, idx) => {
+      for (const r of st.repos) {
+        const list = repoToStations.get(r.full_name) ?? [];
+        list.push(idx);
+        repoToStations.set(r.full_name, list);
       }
     });
-    ctx.restore();
-
-    // 8) Selection shockwaves (expanding concentric rings)
-    if (live && shockwaves.length > 0) {
-      ctx.save();
-      for (const sw of shockwaves) {
-        const sn = screenMap.get(sw.repoId);
-        if (!sn) continue;
-        const p = Math.max(0, Math.min(1, (simTime - sw.bornAt) / SHOCKWAVE_S));
-        const eased = easeOutCubic(p);
-        const rr = sn.r + eased * 52;
-        ctx.beginPath();
-        ctx.arc(sn.x, sn.y, rr, 0, Math.PI * 2);
-        ctx.strokeStyle = pal.accent;
-        ctx.globalAlpha = (1 - p) * (pal.dark ? 0.8 : 0.72);
-        ctx.lineWidth = 1.6 * (1 - p * 0.5);
-        ctx.stroke();
+    const pairWeight = new Map<string, number>();
+    for (const [aName, bName] of index.dataset.ensemble_links) {
+      const aList = repoToStations.get(aName) ?? [];
+      const bList = repoToStations.get(bName) ?? [];
+      for (const ai of aList) {
+        for (const bi of bList) {
+          if (ai === bi) continue;
+          const lo = Math.min(ai, bi);
+          const hi = Math.max(ai, bi);
+          const key = `${lo}:${hi}`;
+          pairWeight.set(key, (pairWeight.get(key) ?? 0) + 1);
+        }
       }
-      ctx.restore();
     }
-
-    // 9) Draw nodes (refined Swiss porcelain Light hubs + starlight Dark hubs + breathing reticle)
-    const explored = currentState.explored;
-    for (const sn of screenNodes) {
-      const { node, x, y, r, hoverW, sweepPing, filteredIn } = sn;
-      const isSelected = node.id === selectedRepoId;
-      const isHovered = node.id === hoveredRepoId;
-      const isNeighbor = focusNeighbors.has(node.id);
-      const isDone = explored.has(node.id);
-      const hasNote = getCuratorNote(node.id) !== null;
-
-      ctx.save();
-      if (!filteredIn && !isSelected && !isHovered && !isNeighbor) {
-        ctx.globalAlpha = 0.16;
-      }
-
-      // Sweep radar glint ring
-      if (sweepPing > 0.04 && (filteredIn || isNeighbor)) {
-        ctx.beginPath();
-        ctx.arc(x, y, r + 6 + (1 - sweepPing) * 8, 0, Math.PI * 2);
-        ctx.strokeStyle = pal.accent;
-        ctx.globalAlpha = sweepPing * (pal.dark ? 0.55 : 0.42);
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        ctx.globalAlpha = !filteredIn && !isSelected && !isHovered && !isNeighbor ? 0.16 : 1;
-      }
-
-      // Selected reticle: rotating dashed circle + 4 cardinal ticks + periodic sonar pulse
-      if (isSelected) {
-        if (pal.dark) {
-          const halo = ctx.createRadialGradient(x, y, r * 0.5, x, y, r + 28);
-          halo.addColorStop(0, "rgba(245, 180, 126, 0.36)");
-          halo.addColorStop(0.5, "rgba(245, 180, 126, 0.1)");
-          halo.addColorStop(1, "rgba(245, 180, 126, 0)");
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(x, y, r + 28, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          const halo = ctx.createRadialGradient(x, y, r * 0.4, x, y, r + 22);
-          halo.addColorStop(0, "rgba(161, 59, 13, 0.16)");
-          halo.addColorStop(1, "rgba(161, 59, 13, 0)");
-          ctx.fillStyle = halo;
-          ctx.beginPath();
-          ctx.arc(x, y, r + 22, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Periodic subtle sonar pulse
-        if (live) {
-          const pulseP = (simTime * 0.42) % 1;
-          ctx.beginPath();
-          ctx.arc(x, y, r + 8 + pulseP * 24, 0, Math.PI * 2);
-          ctx.strokeStyle = pal.accent;
-          ctx.globalAlpha = (1 - pulseP) * (pal.dark ? 0.38 : 0.3);
-          ctx.lineWidth = 1;
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-
-        const retR = r + 11;
-        const retRot = live ? simTime * 0.35 : 0;
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(retRot);
-        ctx.beginPath();
-        ctx.setLineDash([3.5, 4]);
-        ctx.arc(0, 0, retR, 0, Math.PI * 2);
-        ctx.strokeStyle = pal.accent;
-        ctx.globalAlpha = pal.dark ? 0.78 : 0.88;
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.restore();
-
-        ctx.globalAlpha = pal.dark ? 0.92 : 0.95;
-        ctx.beginPath();
-        ctx.moveTo(x - retR - 5, y);
-        ctx.lineTo(x - retR + 2, y);
-        ctx.moveTo(x + retR - 2, y);
-        ctx.lineTo(x + retR + 5, y);
-        ctx.moveTo(x, y - retR - 5);
-        ctx.lineTo(x, y - retR + 2);
-        ctx.moveTo(x, y + retR - 2);
-        ctx.lineTo(x, y + retR + 5);
-        ctx.strokeStyle = pal.accent;
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      } else if (hoverW > 0.05) {
-        // Magnetic hover aura ring
-        ctx.beginPath();
-        ctx.arc(x, y, r + 5 + hoverW * 3, 0, Math.PI * 2);
-        ctx.strokeStyle = pal.accent;
-        ctx.globalAlpha = hoverW * (pal.dark ? 0.48 : 0.42);
-        ctx.lineWidth = 1;
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-      }
-
-      if (pal.dark) {
-        // Dark Mode starlight hubs
-        if (node.isHub && !isSelected) {
-          const hg = ctx.createRadialGradient(x, y, 0, x, y, r + 14);
-          hg.addColorStop(0, "rgba(245, 180, 126, 0.22)");
-          hg.addColorStop(1, "rgba(245, 180, 126, 0)");
-          ctx.fillStyle = hg;
-          ctx.beginPath();
-          ctx.arc(x, y, r + 14, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.beginPath();
-          ctx.arc(x, y, r + 3.5, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(245, 180, 126, 0.22)";
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-        }
-
-        ctx.beginPath();
-        ctx.arc(x, y, isSelected ? r + 1.5 : r, 0, Math.PI * 2);
-        ctx.fillStyle = isSelected ? "#1e140e" : isHovered ? "#1a1a22" : "#0b0b0f";
-        ctx.fill();
-        ctx.strokeStyle =
-          isSelected || isHovered || isNeighbor
-            ? pal.accent
-            : node.isHub || hasNote
-              ? "rgba(245, 180, 126, 0.68)"
-              : "rgba(255, 255, 255, 0.36)";
-        ctx.lineWidth = isSelected ? 2.5 : isHovered || isNeighbor ? 1.9 : node.isHub ? 1.6 : 1.1;
-        ctx.stroke();
-
-        if (isSelected) {
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(2.6, r * 0.34), 0, Math.PI * 2);
-          ctx.fillStyle = "#fff6eb";
-          ctx.fill();
-        } else if (isDone) {
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(2.2, r * 0.34), 0, Math.PI * 2);
-          ctx.fillStyle = pal.accent;
-          ctx.fill();
-        } else if (node.isHub) {
-          ctx.beginPath();
-          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = "#ffe6cc";
-          ctx.fill();
-        }
-      } else {
-        // Light Mode Konsept D Swiss Precision Instrument nodes (porcelain fill, zero heavy black dots!)
-        if (node.isHub && !isSelected) {
-          ctx.beginPath();
-          ctx.arc(x, y, r + 3.5, 0, Math.PI * 2);
-          ctx.strokeStyle = isHovered || isNeighbor
-            ? "rgba(161, 59, 13, 0.34)"
-            : "rgba(14, 14, 17, 0.18)";
-          ctx.lineWidth = 1;
-          ctx.stroke();
-        }
-
-        ctx.beginPath();
-        ctx.arc(x, y, isSelected ? r + 1.5 : r, 0, Math.PI * 2);
-        ctx.fillStyle = "#fdfcf9";
-        ctx.fill();
-        ctx.strokeStyle =
-          isSelected || isHovered || isNeighbor
-            ? pal.accent
-            : node.isHub || hasNote
-              ? "#0e0e11"
-              : "rgba(14, 14, 17, 0.52)";
-        ctx.lineWidth = isSelected ? 2.4 : isHovered || isNeighbor ? 1.9 : node.isHub ? 1.6 : 1.15;
-        ctx.stroke();
-
-        if (isSelected) {
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(2.6, r * 0.34), 0, Math.PI * 2);
-          ctx.fillStyle = pal.accent;
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(x, y, r - 2.6, 0, Math.PI * 2);
-          ctx.strokeStyle = "rgba(161, 59, 13, 0.32)";
-          ctx.lineWidth = 0.9;
-          ctx.stroke();
-        } else if (node.isHub) {
-          ctx.beginPath();
-          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
-          ctx.fillStyle = isDone || isHovered || isNeighbor ? pal.accent : "#0e0e11";
-          ctx.fill();
-        } else if (isDone) {
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(2.2, r * 0.34), 0, Math.PI * 2);
-          ctx.fillStyle = pal.accent;
-          ctx.fill();
-        }
-      }
-      ctx.restore();
-    }
-
-    // 10) Anti-flicker labels (collision culling on base coords, rendered at drifted coords)
-    const placedBoxes: LabelBox[] = [];
-    const labelPriority = (sn: ScreenNode): number => {
-      if (sn.node.id === selectedRepoId) return 0;
-      if (sn.node.id === hoveredRepoId) return 1;
-      if (focusNeighbors.has(sn.node.id)) return 2;
-      if (!sn.filteredIn) return 9;
-      if (sn.node.isHub) return 3;
-      return 4;
-    };
-
-    const sortedForLabels = [...screenNodes].sort(
-      (a, b) => labelPriority(a) - labelPriority(b) || b.node.importance - a.node.importance
-    );
-
-    let hoveredPill: { sn: ScreenNode; text: string; tw: number } | null = null;
-    ctx.save();
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.lineJoin = "round";
-
-    for (const sn of sortedForLabels) {
-      const { node, x, y, baseX, baseY, r, filteredIn } = sn;
-      const isSelected = node.id === selectedRepoId;
-      const isHovered = node.id === hoveredRepoId;
-      const isNeighbor = focusNeighbors.has(node.id);
-      if (!filteredIn && !isSelected && !isHovered && !isNeighbor) continue;
-      if (!desktop && !isSelected && !isHovered && !isNeighbor && !node.isHub) continue;
-
-      if (isHovered && !isSelected) {
-        const t = I18N[currentState.locale];
-        const linkCnt = index.archAdj.get(node.id)?.size ?? 0;
-        const pillText = `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)} · ${t.connectionsCount(linkCnt)}`;
-        ctx.font = `600 11px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
-        hoveredPill = { sn, text: pillText, tw: ctx.measureText(pillText).width };
-        // Reserve hover pill base box so neighboring labels step aside cleanly
-        const pyBase = baseY + r + 10;
-        placedBoxes.push({ x: baseX - hoveredPill.tw / 2 - 10, y: pyBase - 4, w: hoveredPill.tw + 20, h: 24 });
-        continue;
-      }
-
-      const labelText = isSelected
-        ? `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)}`
-        : desktop && node.isHub
-          ? `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)}`
-          : node.repo.name;
-
-      const fontSize = isSelected ? 11.5 : 10.5;
-      ctx.font = `${isSelected ? "600" : "500"} ${fontSize}px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
-      const tw = ctx.measureText(labelText).width;
-      const yOff = r + (isSelected ? 19 : 7);
-      const baseLy = baseY + yOff;
-      const ly = y + yOff;
-
-      const box: LabelBox = { x: baseX - tw / 2 - 4, y: baseLy - 2, w: tw + 8, h: fontSize + 6 };
-      if (box.x < 4 || box.x + box.w > W - rightReserve + (desktop ? 24 : -4) || box.y + box.h > H - 4) {
-        if (!isSelected) continue;
-      }
-      if (!isSelected && placedBoxes.some((b) => boxesOverlap(b, box))) {
-        continue;
-      }
-      placedBoxes.push(box);
-
-      ctx.strokeStyle = pal.dark ? "#060609" : "#f7f5f0";
-      ctx.lineWidth = 4;
-      ctx.strokeText(labelText, x, ly);
-
-      ctx.fillStyle = isSelected
-        ? pal.accent
-        : isNeighbor
-          ? pal.ink
-          : pal.dark
-            ? "rgba(244, 244, 246, 0.8)"
-            : "rgba(14, 14, 17, 0.86)";
-      ctx.fillText(labelText, x, ly);
-    }
-
-    // 11) Live hover telemetry pill (drawn on top of all labels & nodes)
-    if (hoveredPill) {
-      const { sn, text, tw } = hoveredPill;
-      const padX = 8;
-      const pillW = tw + padX * 2;
-      const pillH = 22;
-      const rawPx = sn.x - pillW / 2;
-      const px = Math.max(8, Math.min(W - rightReserve - pillW - 8, rawPx));
-      const py = Math.min(H - pillH - 8, sn.y + sn.r + 9);
-
-      ctx.beginPath();
-      ctx.roundRect(px, py, pillW, pillH, 6);
-      ctx.fillStyle = pal.dark ? "rgba(11, 11, 15, 0.96)" : "rgba(253, 252, 249, 0.98)";
-      ctx.fill();
-      ctx.strokeStyle = pal.accent;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.font = `600 11px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = pal.ink;
-      ctx.fillText(text, px + pillW / 2, py + pillH / 2 + 0.5);
-    }
-    ctx.restore();
+    stationLinks = Array.from(pairWeight.entries()).map(([k, weight]) => {
+      const [a, b] = k.split(":").map(Number);
+      return { a, b, weight };
+    });
   }
 
-  // =========================================================================
-  // Rendering: Showcase Asymmetric Solar-Eclipse Horizon Canvas (Konsept C / D)
-  // =========================================================================
-  function drawShowcaseHorizon(): void {
-    if (showcaseW < 10 || showcaseH < 10) measureShowcase();
-    if (showcaseW < 10 || showcaseH < 10) return;
+  function renderHeroAndPills(): void {
+    const station = stations[activeIdx];
+    if (!station) return;
+    const t = I18N[currentLocale];
 
-    const ctx = showcaseCanvas.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(showcaseDpr, 0, 0, showcaseDpr, 0, 0);
-    ctx.clearRect(0, 0, showcaseW, showcaseH);
+    heroTitle.textContent = station.title;
+    heroTitleBtn.setAttribute("aria-label", `${station.title} — ${t.directoryOpenHint}`);
+    heroSubtitle.textContent = station.subtitle;
 
-    const pal = getCanvasPalette();
-    const W = showcaseW;
-    const H = showcaseH;
-    const tiny = W < 640;
+    const maxVisible = stageW > 0 && stageW < 640 ? 4 : station.repos.length <= 8 ? 8 : 7;
+    const shown = station.repos.slice(0, maxVisible);
+    const overflow = Math.max(0, station.repos.length - shown.length);
 
-    if (!pal.dark) {
-      // Konsept D Swiss editorial schematic horizon (zero blurry fog)
-      showcaseScrim.style.background = "none";
-      ctx.save();
-      const step = 48;
-      ctx.strokeStyle = "rgba(14, 14, 17, 0.055)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      for (let x = W * 0.45; x < W; x += step) {
-        const gx = Math.round(x) + 0.5;
-        ctx.moveTo(gx, 0);
-        ctx.lineTo(gx, H);
-      }
-      for (let y = step; y < H; y += step) {
-        const gy = Math.round(y) + 0.5;
-        ctx.moveTo(W * 0.45, gy);
-        ctx.lineTo(W, gy);
-      }
-      ctx.stroke();
+    clearChildren(pillsWrap);
+    for (const r of shown) {
+      const isSelected = activeRepoName === r.full_name;
+      const isDone = currentExplored.has(r.full_name);
+      const hasNote = Boolean(getCuratorNote(r.full_name));
 
-      const R = Math.max(460, W * 0.62);
-      const cx = tiny ? W * 0.92 : W * 0.86;
-      const cy = H + R * 0.72;
+      const pill = el(
+        "button",
+        {
+          type: "button",
+          "data-repo": r.full_name,
+          class: `repo-pill${isSelected ? " is-active" : ""}`,
+        },
+        [
+          isDone
+            ? el("span", { class: "text-[var(--accent)] text-[10px]", "aria-hidden": "true" }, ["✓"])
+            : null,
+          el("span", { class: "truncate max-w-[165px]" }, [r.name]),
+          el(
+            "span",
+            { class: "font-mono text-[10.5px] text-[var(--accent)] tabular-nums shrink-0" },
+            [formatCompact(r.stars, currentLocale)]
+          ),
+          hasNote
+            ? el("span", {
+                class: "w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0 opacity-85",
+                "aria-hidden": "true",
+                title: t.curatorDotLegend,
+              })
+            : null,
+        ]
+      );
 
-      // Concentric architectural guide arcs
-      [R - 46, R - 96].forEach((rr, idx) => {
-        ctx.beginPath();
-        ctx.arc(cx, cy, rr, -Math.PI * 0.92, -Math.PI * 0.42);
-        ctx.setLineDash(idx === 1 ? [3, 6] : []);
-        ctx.strokeStyle = idx === 0 ? "rgba(14, 14, 17, 0.14)" : "rgba(14, 14, 17, 0.1)";
-        ctx.lineWidth = 1;
-        ctx.stroke();
+      pill.addEventListener("pointerenter", () => {
+        hoveredRepoName = r.full_name;
+        draw();
       });
-      ctx.setLineDash([]);
-
-      // Razor-sharp copper vermilion horizon arc
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, -Math.PI * 0.94, -Math.PI * 0.4);
-      ctx.strokeStyle = "#a13b0d";
-      ctx.lineWidth = 1.6;
-      ctx.stroke();
-
-      // Engraved degree ticks along the entire visible arc
-      ctx.strokeStyle = "rgba(14, 14, 17, 0.34)";
-      ctx.lineWidth = 1;
-      for (let k = 0; k <= 24; k++) {
-        const ang = -Math.PI * 0.94 + k * 0.022;
-        const major = k % 4 === 0;
-        const inner = major ? 12 : 6;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * R, cy + Math.sin(ang) * R);
-        ctx.lineTo(cx + Math.cos(ang) * (R - inner), cy + Math.sin(ang) * (R - inner));
-        ctx.stroke();
-      }
-      ctx.restore();
-      return;
+      pill.addEventListener("pointerleave", () => {
+        if (hoveredRepoName === r.full_name) {
+          hoveredRepoName = null;
+          draw();
+        }
+      });
+      pill.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
+      pillsWrap.appendChild(pill);
     }
 
-    // Dark Mode: Dramatic asymmetric solar-eclipse horizon (Konsept C)
-    showcaseScrim.style.background =
-      "linear-gradient(to right, rgba(6,6,9,0.92) 0%, rgba(6,6,9,0.72) 44%, rgba(6,6,9,0) 76%)";
+    if (overflow > 0) {
+      const overflowUnit =
+        currentLocale === "tr" ? t.reposLabel : overflow === 1 ? "repo" : t.reposLabel;
+      const moreBtn = el(
+        "button",
+        {
+          type: "button",
+          class: "repo-pill border-[var(--accent-border)] text-[var(--accent)]",
+        },
+        [`+${overflow} ${overflowUnit}`]
+      );
+      moreBtn.addEventListener("click", () => callbacks.onOpenStation(station, currentScope));
+      pillsWrap.appendChild(moreBtn);
+    }
+  }
 
-    const R = tiny ? Math.max(420, W * 1.15) : Math.max(700, W * 0.66);
-    const cx = tiny ? W * 0.94 : W * 0.88;
-    const cy = H * 0.95 + R * 0.72;
-    // Flare positioned dramatically along the right upper crest, clear of left headline/search
-    const flareAng = -Math.PI * (tiny ? 0.61 : 0.64);
-    const fx = cx + Math.cos(flareAng) * R;
-    const fy = cy + Math.sin(flareAng) * R;
+  function syncCornerCopy(): void {
+    const t = I18N[currentLocale];
+    canvas.setAttribute("aria-label", t.atlasCanvasAria);
+    prevBtn.setAttribute("aria-label", t.prevStation);
+    nextBtn.setAttribute("aria-label", t.nextStation);
+    taglineLine1.textContent = t.atlasTagline;
+    taglineLine2.textContent = t.atlasTaglineSub;
+    creditSponsor.textContent = t.sponsorShort;
+    creditData.textContent = t.footerDataShort;
+    creditDisclaimer.textContent = t.footerDisclaimerShort;
+    kLayers.lbl.textContent = t.layersUnit;
+    kOrgs.lbl.textContent = t.orgsUnit;
+    kRepos.lbl.textContent = t.reposLabel;
+    kStars.lbl.textContent = t.starsUnit;
+    kStars.val.textContent = formatNumber(totalStarsAll, currentLocale);
+  }
 
-    // 1) Broad warm golden-amber atmospheric corona
-    ctx.save();
-    const coronaR = Math.min(W * 0.58, 680);
-    const corona = ctx.createRadialGradient(fx, fy, 4, fx, fy, coronaR);
-    corona.addColorStop(0, "rgba(255, 250, 238, 0.68)");
-    corona.addColorStop(0.11, "rgba(255, 168, 88, 0.44)");
-    corona.addColorStop(0.3, "rgba(194, 72, 24, 0.22)");
-    corona.addColorStop(0.62, "rgba(74, 30, 18, 0.06)");
-    corona.addColorStop(1, "rgba(6, 6, 9, 0)");
+  function measureCanvas(): void {
+    const rect = stageInner.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stageW = rect.width;
+    stageH = rect.height;
+    const nw = Math.round(stageW * dpr);
+    const nh = Math.round(stageH * dpr);
+    if (canvas.width !== nw || canvas.height !== nh) {
+      canvas.width = nw;
+      canvas.height = nh;
+    }
+  }
+
+  function draw(): void {
+    if (stageW < 10 || stageH < 10) measureCanvas();
+    if (stageW < 10 || stageH < 10) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, stageW, stageH);
+
+    const pal = getCanvasPalette();
+    const dark = pal.dark;
+    const W = stageW;
+    const H = stageH;
+    const count = stations.length;
+    if (count === 0) return;
+
+    const isMobile = W < 640;
+    const stepAngle = currentScope === "layers" ? (isMobile ? 0.62 : 0.49) : isMobile ? 0.5 : 0.36;
+    const R = isMobile
+      ? Math.max(300, Math.min(W * 0.94, H * 0.56))
+      : Math.max(410, Math.min(W * 0.46, H * 0.72, 640));
+    const horizonTop = isMobile
+      ? Math.max(320, Math.min(H * 0.54, H - 290))
+      : Math.max(296, Math.min(H * 0.435, H - 375));
+    const cx = W * 0.5;
+    const cy = horizonTop + R;
+
+    // 1. Coral-rose atmospheric corona rising above the horizon rim (no ctx.filter!)
+    const corona = ctx.createRadialGradient(
+      cx,
+      horizonTop + 26,
+      R * 0.04,
+      cx,
+      horizonTop + 34,
+      R * 0.72
+    );
+    if (dark) {
+      corona.addColorStop(0, "rgba(255, 168, 178, 0.30)");
+      corona.addColorStop(0.24, "rgba(251, 123, 132, 0.22)");
+      corona.addColorStop(0.55, "rgba(164, 42, 64, 0.08)");
+      corona.addColorStop(1, "rgba(6, 6, 11, 0)");
+    } else {
+      corona.addColorStop(0, "rgba(173, 36, 59, 0.14)");
+      corona.addColorStop(0.35, "rgba(173, 36, 59, 0.06)");
+      corona.addColorStop(1, "rgba(247, 245, 240, 0)");
+    }
     ctx.fillStyle = corona;
     ctx.fillRect(0, 0, W, H);
-    ctx.restore();
 
-    // 2) Opaque obsidian planetary body
+    // Subtle concentric upper halo arcs
+    for (const [lw, al] of (dark
+      ? [
+          [26, 0.09],
+          [11, 0.2],
+        ]
+      : [
+          [18, 0.06],
+          [8, 0.1],
+        ]) as [number, number][]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 2, ZENITH_ANGLE - 1.18, ZENITH_ANGLE + 1.18);
+      ctx.strokeStyle = dark ? `rgba(251, 123, 132, ${al})` : `rgba(173, 36, 59, ${al})`;
+      ctx.lineWidth = lw;
+      ctx.stroke();
+    }
+
+    // 2. Opaque cosmic dome interior clipped to wheel circle
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    const bodyGrad = ctx.createLinearGradient(cx - R * 0.4, fy, cx, H);
-    bodyGrad.addColorStop(0, "#0b090c");
-    bodyGrad.addColorStop(0.32, "#050507");
-    bodyGrad.addColorStop(1, "#030305");
-    ctx.fillStyle = bodyGrad;
-    ctx.fill();
-    ctx.restore();
+    ctx.clip();
 
-    // 3) Safari-safe multi-pass luminous solar rim
-    ctx.save();
-    const startA = -Math.PI * 0.94;
-    const endA = -Math.PI * 0.42;
-    const passes = [
-      { w: 34, a: 0.14 },
-      { w: 16, a: 0.26 },
-      { w: 7, a: 0.52 },
-      { w: 2.4, a: 0.98 },
-    ];
-    for (const p of passes) {
-      const grad = ctx.createLinearGradient(W * 0.3, H, fx + 240, Math.max(0, fy - 50));
-      grad.addColorStop(0, "rgba(176, 62, 22, 0)");
-      grad.addColorStop(0.36, `rgba(222, 102, 42, ${(0.44 * p.a).toFixed(3)})`);
-      grad.addColorStop(0.74, `rgba(248, 198, 148, ${(0.98 * p.a).toFixed(3)})`);
-      grad.addColorStop(1, "rgba(255, 250, 240, 0)");
-      ctx.beginPath();
-      ctx.arc(cx, cy, R, startA, endA);
-      ctx.strokeStyle = grad;
-      ctx.lineWidth = p.w;
-      ctx.stroke();
+    const domeGrad = ctx.createRadialGradient(cx, horizonTop + 18, 0, cx, cy, R * 1.05);
+    if (dark) {
+      domeGrad.addColorStop(0, "#24111b");
+      domeGrad.addColorStop(0.18, "#100c18");
+      domeGrad.addColorStop(0.45, "#07070d");
+      domeGrad.addColorStop(1, "#040408");
+    } else {
+      domeGrad.addColorStop(0, "#fdf6f4");
+      domeGrad.addColorStop(0.28, "#f4f1ea");
+      domeGrad.addColorStop(1, "#eae5db");
+    }
+    ctx.fillStyle = domeGrad;
+    ctx.fillRect(cx - R - 2, horizonTop - 2, R * 2 + 4, H - horizonTop + R);
+
+    // Fine dome interior star dust texture
+    for (const p of domeDust) {
+      const dr = p.rNorm * R;
+      const dx = cx + Math.cos(p.a) * dr;
+      const dy = cy + Math.sin(p.a) * dr;
+      if (dy < horizonTop || dy > H + 10) continue;
+      ctx.fillStyle = dark ? "#f7e8ee" : "#5a4d50";
+      ctx.globalAlpha = dark ? p.al * 0.45 : p.al * 0.14;
+      ctx.fillRect(dx, dy, p.s, p.s);
+    }
+    ctx.globalAlpha = 1;
+
+    // Precompute visible station geometry
+    const labelR = R - (isMobile ? 20 : 25);
+    const numR = R - (isMobile ? 48 : 62);
+    const barOuterR = R - (isMobile ? 70 : 90);
+    const orbR = R - (isMobile ? 166 : Math.min(208, Math.max(170, R * 0.36)));
+    const barStep = isMobile ? 4.4 : 5.6;
+    const barThick = isMobile ? 2.1 : 2.5;
+    const barHalfW = isMobile ? 2.9 : 4.2;
+
+    const visibleMap = new Map<
+      number,
+      { angle: number; d: number; orbX: number; orbY: number; activeAmt: number }
+    >();
+    const activeNearest = modIndex(Math.round(wheelPos), count);
+
+    stationHits = [];
+    barHits = [];
+
+    for (let i = 0; i < count; i++) {
+      const d = wrappedDelta(i, wheelPos, count);
+      const angle = ZENITH_ANGLE + d * stepAngle;
+      if (Math.abs(angle - ZENITH_ANGLE) > 1.16) continue;
+      const orbX = cx + Math.cos(angle) * orbR;
+      const orbY = cy + Math.sin(angle) * orbR;
+      const activeAmt = Math.max(0, 1 - Math.abs(d) / 0.52);
+      visibleMap.set(i, { angle, d, orbX, orbY, activeAmt });
+      stationHits.push({
+        idx: i,
+        station: stations[i],
+        orbX,
+        orbY,
+        labelX: cx + Math.cos(angle) * (labelR + 6),
+        labelY: cy + Math.sin(angle) * (labelR + 6),
+        angle,
+        isActive: i === activeNearest,
+      });
     }
 
-    // Incandescent inner rim filament
+    // Subtle circular orbital guide under the focal orbs
     ctx.beginPath();
-    ctx.arc(cx, cy, R, flareAng - 0.24, flareAng + 0.18);
-    ctx.strokeStyle = "rgba(255, 252, 246, 0.98)";
-    ctx.lineWidth = 1.35;
+    ctx.arc(cx, cy, orbR, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
+    ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.06)" : "rgba(14, 14, 17, 0.08)";
+    ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.restore();
 
-    // 4) Crisp 4-point optical diffraction cross-flare
-    ctx.save();
-    const hLen = tiny ? 120 : 240;
-    const hGrad = ctx.createLinearGradient(fx - hLen, fy, fx + hLen, fy);
-    hGrad.addColorStop(0, "rgba(255, 242, 224, 0)");
-    hGrad.addColorStop(0.34, "rgba(248, 194, 142, 0.46)");
-    hGrad.addColorStop(0.5, "rgba(255, 255, 255, 1)");
-    hGrad.addColorStop(0.66, "rgba(248, 194, 142, 0.46)");
-    hGrad.addColorStop(1, "rgba(255, 242, 224, 0)");
-    ctx.fillStyle = hGrad;
-    ctx.fillRect(fx - hLen, fy - 1, hLen * 2, 2);
+    // 3. Cross-sector root web filaments (ensemble_links) with live coral photon pulses
+    const pullY = Math.min(H + 140, horizonTop + R * 0.72);
+    for (const link of stationLinks) {
+      const pa = visibleMap.get(link.a);
+      const pb = visibleMap.get(link.b);
+      if (!pa || !pb) continue;
+      const touchesActive = link.a === activeNearest || link.b === activeNearest;
+      const cpx = (pa.orbX + pb.orbX) * 0.5;
+      const cpy = (pa.orbY + pb.orbY) * 0.42 + pullY * 0.58;
 
-    const vLen = tiny ? 95 : 190;
-    const vGrad = ctx.createLinearGradient(fx, fy - vLen, fx, fy + vLen * 0.65);
-    vGrad.addColorStop(0, "rgba(224, 236, 255, 0)");
-    vGrad.addColorStop(0.44, "rgba(238, 245, 255, 0.5)");
-    vGrad.addColorStop(0.6, "rgba(255, 255, 255, 1)");
-    vGrad.addColorStop(0.8, "rgba(245, 194, 152, 0.3)");
-    vGrad.addColorStop(1, "rgba(245, 194, 152, 0)");
-    ctx.fillStyle = vGrad;
-    ctx.fillRect(fx - 1, fy - vLen, 2, vLen * 1.65);
+      ctx.beginPath();
+      ctx.moveTo(pa.orbX, pa.orbY);
+      ctx.quadraticCurveTo(cpx, cpy, pb.orbX, pb.orbY);
+      if (touchesActive) {
+        ctx.strokeStyle = dark
+          ? `rgba(251, 123, 132, ${(0.24 + Math.min(0.24, link.weight * 0.05)).toFixed(3)})`
+          : `rgba(173, 36, 59, ${(0.28 + Math.min(0.22, link.weight * 0.05)).toFixed(3)})`;
+        ctx.lineWidth = 1.05 + Math.min(0.8, link.weight * 0.14);
+      } else {
+        ctx.strokeStyle = dark ? "rgba(200, 196, 224, 0.075)" : "rgba(14, 14, 17, 0.08)";
+        ctx.lineWidth = 0.85;
+      }
+      ctx.stroke();
 
-    const core = ctx.createRadialGradient(fx, fy, 0, fx, fy, 34);
-    core.addColorStop(0, "rgba(255, 255, 255, 1)");
-    core.addColorStop(0.28, "rgba(255, 236, 210, 0.68)");
-    core.addColorStop(1, "rgba(245, 174, 118, 0)");
-    ctx.fillStyle = core;
-    ctx.beginPath();
-    ctx.arc(fx, fy, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-  }
-
-  // =========================================================================
-  // DOM Sync Functions: Filters, Inspector, HUD Bar, Showcase
-  // =========================================================================
-  function renderFilters(): void {
-    if (!currentState) return;
-    const t = I18N[currentState.locale];
-    clearChildren(filterStripEl);
-
-    if (currentState.scope === "layers") {
-      const btnCls = (active: boolean) =>
-        [
-          "px-2 py-1 min-h-[1.75rem] rounded-md text-[11px] font-mono border cursor-pointer shrink-0 transition-colors",
-          active
-            ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)] font-medium"
-            : "bg-transparent text-[var(--muted)] border-transparent hover:text-[var(--ink)] hover:bg-[var(--subtle)]",
-        ].join(" ");
-
-      const allBtn = el(
-        "button",
-        {
-          type: "button",
-          "aria-pressed": String(activeLayerFilter === "all"),
-          class: btnCls(activeLayerFilter === "all"),
-        },
-        [t.allLayers]
-      );
-      allBtn.addEventListener("click", () => {
-        stopTour();
-        activeLayerFilter = "all";
-        renderFilters();
-        renderTelemetry();
-        drawConstellation();
-      });
-      filterStripEl.appendChild(allBtn);
-
-      LAYERS.forEach((layer, idx) => {
-        const active = activeLayerFilter === layer.id;
-        const short = currentState!.locale === "tr" ? layer.short_tr : layer.short_en;
-        const btn = el(
-          "button",
-          {
-            type: "button",
-            "aria-pressed": String(active),
-            class: btnCls(active),
-          },
-          [`0${idx + 1} ${short}`]
-        );
-        btn.addEventListener("click", () => {
-          stopTour();
-          activeLayerFilter = active ? "all" : layer.id;
-          activeOrgFilter = "all";
-          renderFilters();
-          renderTelemetry();
-          drawConstellation();
-        });
-        filterStripEl.appendChild(btn);
-      });
-    } else {
-      const allOrgsBtn = el(
-        "button",
-        {
-          type: "button",
-          "aria-pressed": String(activeOrgFilter === "all"),
-          class: [
-            "px-2 py-1 min-h-[1.75rem] rounded-md text-[11px] font-mono border cursor-pointer shrink-0 transition-colors",
-            activeOrgFilter === "all"
-              ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)] font-medium"
-              : "bg-transparent text-[var(--muted)] border-transparent hover:text-[var(--ink)]",
-          ].join(" "),
-        },
-        [t.atlasAllOrgs]
-      );
-      allOrgsBtn.addEventListener("click", () => {
-        stopTour();
-        activeOrgFilter = "all";
-        renderFilters();
-        renderTelemetry();
-        drawConstellation();
-      });
-      filterStripEl.appendChild(allOrgsBtn);
-
-      if (activeOrgFilter !== "all") {
-        const clearOrgBtn = el(
-          "button",
-          {
-            type: "button",
-            "aria-label": t.clearOrgFilter,
-            class:
-              "inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[1.75rem] rounded-md text-[11px] font-mono border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] cursor-pointer shrink-0",
-          },
-          [activeOrgFilter, el("span", { "aria-hidden": "true" }, ["×"])]
-        );
-        clearOrgBtn.addEventListener("click", () => {
-          stopTour();
-          activeOrgFilter = "all";
-          renderFilters();
-          renderTelemetry();
-          drawConstellation();
-        });
-        filterStripEl.appendChild(clearOrgBtn);
+      // Gentle travelling photon dot along active sector links
+      if (touchesActive && !reducedMotion && dark) {
+        const speed = 0.16 + ((link.a * 7 + link.b * 3) % 5) * 0.03;
+        const tRaw = (phase * speed + link.a * 0.31 + link.b * 0.17) % 1;
+        const t = link.a === activeNearest ? tRaw : 1 - tRaw;
+        const inv = 1 - t;
+        const qx = inv * inv * pa.orbX + 2 * inv * t * cpx + t * t * pb.orbX;
+        const qy = inv * inv * pa.orbY + 2 * inv * t * cpy + t * t * pb.orbY;
+        const pulseA = Math.sin(t * Math.PI);
+        ctx.fillStyle = "#ffc4c9";
+        ctx.globalAlpha = 0.72 * pulseA;
+        ctx.beginPath();
+        ctx.arc(qx, qy, 1.85, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
       }
     }
-  }
 
-  function renderTelemetry(): void {
-    if (!currentState) return;
-    const t = I18N[currentState.locale];
-    const shownCount = dataset.repos.filter(isRepoFilteredIn).length;
-    stageTelemetryEl.textContent = `${t.repoCount(shownCount)} · ${t.connectionsCount(activeGraph.links.length)}`;
-  }
+    // 4. Curved uppercase sector labels + 5. bold star totals + 6. segmented radial LED bars
+    for (const [i, v] of visibleMap.entries()) {
+      const station = stations[i];
+      const angleDiff = Math.abs(v.angle - ZENITH_ANGLE);
+      const distNorm = Math.min(1, angleDiff / 1.25);
+      const edgeFade = Math.max(0, 1 - Math.max(0, angleDiff - 0.9) / 0.25);
+      const alpha = Math.max(0.24, 1 - distNorm * 0.68) * edgeFade;
+      const isHoveredSt = hoveredStationIdx === i;
+      const isActiveSt = i === activeNearest;
+      const blend = Math.max(v.activeAmt, isHoveredSt ? 0.65 : 0);
 
-  function renderInspector(): void {
-    if (!currentState) return;
-    const t = I18N[currentState.locale];
-    const repo = index.repoMap.get(selectedRepoId) ?? dataset.repos[0];
-    if (!repo) return;
-    selectedRepoId = repo.full_name;
+      // Curved sector title
+      ctx.save();
+      ctx.font = `600 ${isMobile ? 9 : 10.5}px "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const labelStr = station.shortTitle.toLocaleUpperCase(currentLocale === "tr" ? "tr-TR" : "en-US");
+      ctx.fillStyle = isActiveSt || isHoveredSt
+        ? dark
+          ? `rgba(251, 123, 132, ${Math.min(1, alpha + 0.14).toFixed(3)})`
+          : pal.accent
+        : dark
+          ? `rgba(232, 230, 242, ${(alpha * 0.76).toFixed(3)})`
+          : `rgba(45, 45, 52, ${(alpha * 0.8).toFixed(3)})`;
+      drawCurvedText(ctx, labelStr, cx, cy, labelR, v.angle, isMobile ? 1.0 : 1.55);
+      ctx.restore();
 
-    const isDone = currentState.explored.has(repo.full_name);
-    const desc = currentState.locale === "tr" ? repo.desc_tr : repo.desc_en;
-    const note = getCuratorNote(repo.full_name);
-    const d = daysSince(repo.pushed_at, dataset.snapshot_date);
-    const neighbors = Array.from(index.archAdj.get(repo.full_name) ?? [])
-      .map((id) => index.repoMap.get(id))
-      .filter((r): r is RepoRecord => Boolean(r))
-      .sort((a, b) => b.stars - a.stars);
+      // Big bold star count curved just inside label
+      ctx.save();
+      const numSize = isMobile ? 17 : Math.round(Math.min(28, Math.max(21, R * 0.044)));
+      ctx.font = `600 ${numSize}px "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const numStr = isMobile
+        ? formatCompact(station.stars, currentLocale)
+        : formatNumber(station.stars, currentLocale);
+      ctx.fillStyle = isActiveSt
+        ? dark
+          ? "#fb7b84"
+          : pal.accent
+        : dark
+          ? `rgba(247, 246, 251, ${(alpha * 0.92).toFixed(3)})`
+          : `rgba(14, 14, 17, ${(alpha * 0.9).toFixed(3)})`;
+      drawCurvedText(ctx, numStr, cx, cy, numR, v.angle, -0.35);
+      ctx.restore();
 
-    inspOrgEl.textContent = `${repo.org} /`;
-    inspNameEl.textContent = repo.name;
-    inspTitleBtn.setAttribute("data-repo", repo.full_name);
-    inspExploredBtn.textContent = isDone ? "✓" : "○";
-    inspExploredBtn.setAttribute("aria-pressed", String(isDone));
-    inspExploredBtn.setAttribute("aria-label", isDone ? t.exploredDone : t.markExplored);
-    inspExploredBtn.title = isDone ? t.exploredDone : t.markExplored;
-    inspExploredBtn.className = [
-      "inline-flex items-center justify-center w-8 h-8 rounded-lg border cursor-pointer transition-colors shrink-0 text-sm font-mono",
-      isDone
-        ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
-        : "border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--accent-border)]",
-    ].join(" ");
+      // Segmented radial LED-bar equalizer columns (1 column per repo)
+      const repos = station.repos;
+      const colCount = repos.length;
+      const colArcSpan = Math.min(stepAngle * 0.64, Math.max(0.06, (colCount - 1) * (isMobile ? 0.044 : 0.033)));
 
-    inspCloneText.textContent = `gh repo clone ${repo.full_name}`;
-    inspCloneBtn.dataset.defaultLabel = t.rdCopy;
-    inspCloneBtn.textContent = t.rdCopy;
-    inspCloneBtn.setAttribute("aria-label", t.copyCloneAria(repo.full_name));
-    inspFullBtn.textContent = t.atlasInspectorFull;
-    inspGhLink.href = safeGithubUrl(repo.url);
+      for (let ri = 0; ri < colCount; ri++) {
+        const repo = repos[ri];
+        const frac = colCount <= 1 ? 0 : ri / (colCount - 1) - 0.5;
+        const colAngle = v.angle + frac * colArcSpan;
+        const bars = repoBarCount(repo.stars);
+        const isRepoHi = hoveredRepoName === repo.full_name || activeRepoName === repo.full_name;
 
-    clearChildren(inspBody);
-    if (lastInspectorRepoId && lastInspectorRepoId !== repo.full_name && !reducedMotion) {
-      inspBody.classList.remove("inspector-swap");
-      void inspBody.offsetWidth;
-      inspBody.classList.add("inspector-swap");
-    }
-    lastInspectorRepoId = repo.full_name;
-
-    // Telemetry strip
-    const deltaOk = typeof repo.delta_stars_7d === "number" && repo.delta_stars_7d > 0;
-    inspBody.appendChild(
-      el("div", { class: "flex flex-wrap items-baseline justify-between gap-2" }, [
-        el("div", { class: "flex items-baseline gap-1.5" }, [
-          el(
-            "span",
-            { class: "font-mono text-[20px] font-medium tabular-nums text-[var(--ink)]" },
-            [formatNumber(repo.stars, currentState.locale)]
-          ),
-          el("span", { class: "text-[var(--accent)] text-sm", "aria-hidden": "true" }, ["★"]),
-          deltaOk
-            ? el("span", { class: "font-mono text-[11px] tabular-nums text-[var(--accent)] ml-1" }, [
-                formatDelta(repo.delta_stars_7d, currentState.locale),
-              ])
-            : null,
-        ]),
-        el("div", { class: "flex items-center gap-2.5 text-[11px] font-mono tabular-nums text-[var(--muted)]" }, [
-          el("span", {}, [`⑂ ${formatCompact(repo.forks, currentState.locale)}`]),
-          el("span", {}, [t.daysAgo(d)]),
-        ]),
-      ])
-    );
-
-    if (repo.latest_release?.tag) {
-      inspBody.appendChild(
-        el("div", { class: "flex items-center gap-2 text-[11px] font-mono" }, [
-          el(
-            "span",
-            {
-              class:
-                "px-1.5 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--subtle)] text-[var(--mid)] max-w-[180px] truncate",
-            },
-            [repo.latest_release.tag]
-          ),
-          el("span", { class: "text-[var(--muted)]" }, [repo.lang]),
-        ])
-      );
-    } else {
-      inspBody.appendChild(
-        el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [
-          `${repo.lang} · ${repo.license || "OSI"}`,
-        ])
-      );
-    }
-
-    // Curator's Field Note (or description fallback)
-    if (note) {
-      inspBody.appendChild(
-        el(
-          "div",
-          { class: "border-l-2 border-[var(--accent)] pl-3 py-0.5 space-y-1" },
-          [
-            el("div", { class: "flex items-center justify-between gap-2 text-[10.5px] font-mono" }, [
-              el("span", { class: "text-[var(--accent)]" }, [t.rdNoteHeading]),
-              el("span", { class: "text-[var(--muted)] truncate" }, [
-                currentState.locale === "tr" ? note.tag_tr : note.tag_en,
-              ]),
-            ]),
-            el("p", { class: "text-xs leading-relaxed text-[var(--mid)] m-0" }, [
-              currentState.locale === "tr" ? note.note_tr : note.note_en,
-            ]),
-          ]
-        )
-      );
-    } else {
-      inspBody.appendChild(
-        el("p", { class: "text-xs leading-relaxed text-[var(--mid)] m-0" }, [desc])
-      );
-    }
-
-    // Connections (N)
-    const connWrap = el("div", { class: "space-y-1.5 pt-1" }, [
-      el(
-        "div",
-        {
-          class:
-            "font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--muted)]",
-        },
-        [t.atlasSelectedConnections(neighbors.length)]
-      ),
-    ]);
-
-    if (neighbors.length === 0) {
-      connWrap.appendChild(
-        el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.atlasNoConnections])
-      );
-    } else {
-      const list = el("ul", { class: "list-none p-0 m-0 space-y-0.5" });
-      for (const n of neighbors) {
-        const liBtn = el(
-          "button",
-          {
-            type: "button",
-            "data-repo": n.full_name,
-            class:
-              "w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-md bg-transparent border-0 text-left hover:bg-[var(--subtle)] cursor-pointer transition-colors group",
-          },
-          [
-            el("span", { class: "flex items-center gap-2 min-w-0" }, [
-              el("span", {
-                class: "w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0",
-                "aria-hidden": "true",
-              }),
-              el(
-                "span",
-                {
-                  class:
-                    "text-xs font-mono text-[var(--mid)] group-hover:text-[var(--ink)] truncate",
-                },
-                [n.name]
-              ),
-            ]),
-            el(
-              "span",
-              { class: "text-[11px] font-mono tabular-nums text-[var(--muted)] shrink-0" },
-              [formatCompact(n.stars, currentState.locale)]
-            ),
-          ]
-        );
-        liBtn.addEventListener("click", () => {
-          selectRepoInternal(n.full_name, false);
-        });
-        list.appendChild(el("li", {}, [liBtn]));
-      }
-      connWrap.appendChild(list);
-    }
-    inspBody.appendChild(connWrap);
-  }
-
-  function renderHudBar(): void {
-    if (!currentState) return;
-    const t = I18N[currentState.locale];
-    const totalStars = dataset.repos.reduce((s, r) => s + r.stars, 0);
-    const exploredCount = dataset.repos.filter((r) => currentState!.explored.has(r.full_name)).length;
-
-    hudLeft.replaceChildren(
-      el(
-        "a",
-        {
-          href: "https://github.com/hasanyahsitr",
-          target: "_blank",
-          rel: "noopener noreferrer",
-          class: "text-[var(--mid)] hover:text-[var(--ink)] transition-colors whitespace-nowrap",
-        },
-        ["@hasanyahsitr"]
-      ),
-      el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-      el(
-        "a",
-        {
-          href: "https://hasanyahsi.com",
-          target: "_blank",
-          rel: "noopener noreferrer",
-          class: "hover:text-[var(--ink)] transition-colors whitespace-nowrap",
-        },
-        ["hasanyahsi.com"]
-      ),
-      el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-      el(
-        "a",
-        {
-          href: "/data/latest.json",
-          target: "_blank",
-          rel: "noopener noreferrer",
-          class: "hover:text-[var(--ink)] transition-colors whitespace-nowrap",
-        },
-        [t.footerDataShort]
-      )
-    );
-
-    const scrollText = hudScrollBtn.querySelector("span:last-child");
-    if (scrollText) scrollText.textContent = t.atlasScrollShowcase;
-
-    const rightItems: Node[] = [
-      el("span", { class: "whitespace-nowrap" }, [`5 ${t.layersUnit}`]),
-      el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-      el("span", { class: "whitespace-nowrap" }, [`${index.allOrgs.length} ${t.orgsUnit}`]),
-      el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-      el("span", { class: "whitespace-nowrap" }, [t.repoCount(dataset.repos.length)]),
-      el("span", { "aria-hidden": "true", class: "hidden md:inline opacity-40" }, ["·"]),
-      el("span", { class: "hidden md:inline whitespace-nowrap tabular-nums text-[var(--ink)]" }, [
-        `${formatNumber(totalStars, currentState.locale)} ${t.starsUnit}`,
-      ]),
-    ];
-
-    if (exploredCount > 0) {
-      const resetBtn = el(
-        "button",
-        {
-          type: "button",
-          "aria-label": t.resetExploredAria,
-          class:
-            "px-1.5 py-0.5 text-[10.5px] font-mono rounded border border-[var(--border-subtle)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--border)] cursor-pointer transition-colors",
-        },
-        [t.resetExplored]
-      );
-      resetBtn.addEventListener("click", callbacks.onClearExplored);
-      rightItems.push(
-        el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-        el("span", { class: "text-[var(--accent)] tabular-nums whitespace-nowrap" }, [
-          `${exploredCount}/${dataset.repos.length} ${t.exploredLabel}`,
-        ]),
-        resetBtn
-      );
-    }
-
-    hudRight.replaceChildren(...rightItems);
-  }
-
-  function renderShowcase(): void {
-    if (!currentState) return;
-    const t = I18N[currentState.locale];
-    const totalStars = dataset.repos.reduce((s, r) => s + r.stars, 0);
-
-    showcaseHeading.textContent = t.atlasHeroTitle;
-    showcaseSubtitle.textContent = t.atlasHeroSubtitle;
-    showcaseSearchText.textContent = t.atlasShowcaseSearchPlaceholder;
-    viewStackBtn.textContent = t.atlasViewAllStack;
-
-    showcaseMetrics.replaceChildren(
-      el("span", { class: "text-[var(--accent)]" }, ["5"]),
-      el("span", {}, [t.layersUnit]),
-      el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-      el("span", { class: "text-[var(--accent)]" }, [String(index.allOrgs.length)]),
-      el("span", {}, [t.orgsUnit]),
-      el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-      el("span", { class: "text-[var(--accent)]" }, [String(dataset.repos.length)]),
-      el("span", {}, [t.reposLabel]),
-      el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-      el("span", { class: "text-[var(--accent)]" }, [formatCompact(totalStars, currentState.locale)]),
-      el("span", {}, [t.starsUnit])
-    );
-
-    // 5-Layer Showcase horizontal tabs (with roving tabindex + ArrowLeft/Right/Home/End)
-    clearChildren(showcaseTabsWrap);
-    const selectShowcaseTab = (nextIdx: number, focusNext: boolean) => {
-      const clamped = (nextIdx + LAYERS.length) % LAYERS.length;
-      activeShowcaseLayer = LAYERS[clamped].id;
-      renderShowcase();
-      if (focusNext) {
-        const tabs = showcaseTabsWrap.querySelectorAll<HTMLButtonElement>('[role="tab"]');
-        tabs[clamped]?.focus();
-      }
-    };
-    LAYERS.forEach((layer, idx) => {
-      const active = activeShowcaseLayer === layer.id;
-      const short = currentState!.locale === "tr" ? layer.short_tr : layer.short_en;
-      const tab = el(
-        "button",
-        {
-          type: "button",
-          role: "tab",
-          "aria-selected": String(active),
-          tabindex: active ? "0" : "-1",
-          class:
-            "showcase-tab py-2.5 px-1 text-xs font-mono text-[var(--muted)] hover:text-[var(--ink)] bg-transparent border-0 cursor-pointer shrink-0 whitespace-nowrap",
-        },
-        [`0${idx + 1} ${short}`]
-      );
-      tab.addEventListener("click", () => selectShowcaseTab(idx, false));
-      tab.addEventListener("keydown", (e) => {
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          selectShowcaseTab(idx + 1, true);
-        } else if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          selectShowcaseTab(idx - 1, true);
-        } else if (e.key === "Home") {
-          e.preventDefault();
-          selectShowcaseTab(0, true);
-        } else if (e.key === "End") {
-          e.preventDefault();
-          selectShowcaseTab(LAYERS.length - 1, true);
+        // Inner converging filament connecting active station bars into glowing focal orb
+        const innerMostR = barOuterR - (bars - 1) * barStep - 6;
+        if (blend > 0.15) {
+          const sx = cx + Math.cos(colAngle) * innerMostR;
+          const sy = cy + Math.sin(colAngle) * innerMostR;
+          const midR = (innerMostR + orbR) * 0.52;
+          const pullA = colAngle * 0.68 + v.angle * 0.32;
+          const fcx = cx + Math.cos(pullA) * midR;
+          const fcy = cy + Math.sin(pullA) * midR;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(fcx, fcy, v.orbX, v.orbY);
+          ctx.strokeStyle = isRepoHi
+            ? dark
+              ? "rgba(255, 224, 228, 0.85)"
+              : pal.accent
+            : dark
+              ? `rgba(251, 123, 132, ${(0.22 * blend).toFixed(3)})`
+              : `rgba(173, 36, 59, ${(0.24 * blend).toFixed(3)})`;
+          ctx.lineWidth = isRepoHi ? 1.4 : 0.8;
+          ctx.stroke();
         }
-      });
-      showcaseTabsWrap.appendChild(tab);
-    });
 
-    // 4 flagship cards for the selected layer
-    const flagship = getFlagshipReposForLayer(dataset.repos, activeShowcaseLayer, 4);
-    clearChildren(flagshipGrid);
+        // Draw segmented rounded bars radially inward
+        for (let bi = 0; bi < bars; bi++) {
+          const br = barOuterR - bi * barStep;
+          const bx = cx + Math.cos(colAngle) * br;
+          const by = cy + Math.sin(colAngle) * br;
+          const barFalloff = 1 - (bi / Math.max(1, bars)) * 0.48;
 
-    for (const repo of flagship) {
-      const d = daysSince(repo.pushed_at, dataset.snapshot_date);
-      const note = getCuratorNote(repo.full_name);
-      const desc = currentState.locale === "tr" ? repo.desc_tr : repo.desc_en;
-      const cloneCmd = `gh repo clone ${repo.full_name}`;
-      const isLive = d <= 7;
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(colAngle + Math.PI / 2);
 
-      const openCardBtn = el(
-        "button",
-        {
-          type: "button",
-          "data-repo": repo.full_name,
-          class: "text-left flex-1 flex flex-col gap-2.5 bg-transparent border-0 p-0 cursor-pointer min-w-0",
-        },
-        [
-          el("div", { class: "flex items-start justify-between gap-2 w-full" }, [
-            el("div", { class: "min-w-0 space-y-0.5" }, [
-              el("span", { class: "block text-[10.5px] font-mono text-[var(--muted)] truncate" }, [
-                `${repo.org} /`,
-              ]),
-              el(
-                "h3",
-                { class: "text-[15px] font-medium tracking-[-0.015em] text-[var(--ink)] truncate m-0" },
-                [repo.name]
-              ),
-            ]),
-            el(
-              "span",
-              { class: "inline-flex items-center gap-1 text-xs font-mono tabular-nums text-[var(--mid)] shrink-0 pt-0.5" },
-              [
-                el("span", { class: "text-[var(--accent)]", "aria-hidden": "true" }, ["★"]),
-                formatCompact(repo.stars, currentState.locale),
-              ]
-            ),
-          ]),
-          el("div", { class: "flex items-center gap-1.5 text-[11px] font-mono text-[var(--muted)]" }, [
-            el("span", {}, [isLive ? t.atlasLivePush : t.rdPush]),
-            el("span", { "aria-hidden": "true", class: "opacity-40" }, ["·"]),
-            el("span", {
-              class: `w-1.5 h-1.5 rounded-full shrink-0 ${isLive ? "bg-[var(--accent)]" : "bg-[var(--muted)] opacity-55"}`,
-              "aria-hidden": "true",
-            }),
-            el("span", {}, [t.daysAgo(d)]),
-          ]),
-          note
-            ? el("div", { class: "border-l-2 border-[var(--accent)] pl-3 py-0.5 space-y-0.5 w-full mt-1" }, [
-                el("div", { class: "text-[10.5px] font-mono text-[var(--accent)]" }, [
-                  "@hasanyahsitr:",
-                ]),
-                el("p", { class: "text-xs leading-snug text-[var(--mid)] line-clamp-3 m-0" }, [
-                  currentState.locale === "tr" ? note.note_tr : note.note_en,
-                ]),
-              ])
-            : el("div", { class: "space-y-2 mt-1 w-full" }, [
-                el("p", { class: "text-xs leading-snug text-[var(--mid)] line-clamp-3 m-0" }, [desc]),
-                repo.latest_release?.tag
-                  ? el(
-                      "span",
-                      {
-                        class:
-                          "inline-block px-1.5 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--subtle)] text-[10.5px] font-mono text-[var(--muted)] max-w-[160px] truncate",
-                      },
-                      [repo.latest_release.tag]
-                    )
-                  : null,
-              ]),
-        ]
-      );
-      openCardBtn.addEventListener("click", () => callbacks.onOpenRepo(repo.full_name));
+          if (isRepoHi) {
+            ctx.fillStyle = dark ? "#fff0f2" : pal.accent;
+            ctx.globalAlpha = 1;
+          } else if (isActiveSt) {
+            const gAlpha = Math.max(0.45, alpha * barFalloff);
+            ctx.fillStyle = dark
+              ? bi < 2
+                ? "#ffa6ad"
+                : bi < 5
+                  ? "#fb7b84"
+                  : "#d95066"
+              : pal.accent;
+            ctx.globalAlpha = gAlpha;
+          } else {
+            ctx.fillStyle = dark ? "#e5e3f2" : "#2f2f38";
+            ctx.globalAlpha = alpha * 0.62 * barFalloff;
+          }
 
-      const cloneBtn = el(
-        "button",
-        {
-          type: "button",
-          "data-default-label": t.cloneBtn,
-          "aria-label": t.copyCloneAria(repo.full_name),
-          title: cloneCmd,
-          class:
-            "px-2.5 py-1 min-h-[1.75rem] text-[11px] font-mono rounded-md border border-[var(--border-subtle)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--border)] cursor-pointer transition-colors shrink-0",
-        },
-        [t.cloneBtn]
-      );
-      cloneBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        copyWithFeedback(cloneCmd, cloneBtn, null, currentState!.locale, callbacks.onStationAnnounce);
-      });
+          ctx.beginPath();
+          const w = isRepoHi ? barHalfW * 1.18 : barHalfW;
+          ctx.roundRect(-w, -barThick * 0.5, w * 2, barThick, 1.2);
+          ctx.fill();
+          ctx.restore();
+        }
 
-      const locateBtn = el(
-        "button",
-        {
-          type: "button",
-          class:
-            "inline-flex items-center gap-1 px-2.5 py-1 min-h-[1.75rem] text-[11px] font-mono rounded-md border border-transparent bg-transparent text-[var(--accent)] hover:bg-[var(--accent-soft)] cursor-pointer transition-colors shrink-0",
-        },
-        [t.atlasLocateOnMap, el("span", { "aria-hidden": "true" }, ["⌖"])]
-      );
-      locateBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        activeLayerFilter = "all";
-        activeOrgFilter = "all";
-        selectRepoInternal(repo.full_name, true);
-      });
+        if (isActiveSt || isHoveredSt) {
+          const midBarR = barOuterR - ((bars - 1) * barStep) * 0.5;
+          barHits.push({
+            repo,
+            stationIdx: i,
+            x: cx + Math.cos(colAngle) * midBarR,
+            y: cy + Math.sin(colAngle) * midBarR,
+            angle: colAngle,
+            radius: midBarR,
+            barCount: bars,
+          });
+        }
+      }
 
-      flagshipGrid.appendChild(
-        el("article", { class: "spec-card p-4 flex flex-col justify-between gap-4 min-w-0" }, [
-          openCardBtn,
-          el(
-            "div",
-            { class: "flex items-center justify-between gap-2 pt-2.5 border-t border-[var(--border-subtle)]" },
-            [cloneBtn, locateBtn]
-          ),
-        ])
-      );
-    }
-  }
+      // 7. Focal orb node per visible sector
+      if (isActiveSt) {
+        const pulse = reducedMotion ? 1 : 0.94 + Math.sin(phase * 2.2) * 0.08;
+        const glowR = 26 * pulse;
+        const og = ctx.createRadialGradient(v.orbX, v.orbY, 1, v.orbX, v.orbY, glowR);
+        og.addColorStop(0, dark ? "rgba(255, 224, 228, 0.92)" : "rgba(173, 36, 59, 0.42)");
+        og.addColorStop(0.32, dark ? "rgba(251, 123, 132, 0.46)" : "rgba(173, 36, 59, 0.16)");
+        og.addColorStop(1, "rgba(251, 123, 132, 0)");
+        ctx.fillStyle = og;
+        ctx.beginPath();
+        ctx.arc(v.orbX, v.orbY, glowR, 0, Math.PI * 2);
+        ctx.fill();
 
-  function selectRepoInternal(fullName: string, scrollTop: boolean, fromTour = false): void {
-    const repo = index.repoMap.get(fullName);
-    if (!repo) return;
-    if (!fromTour) stopTour();
-    const changed = selectedRepoId !== fullName;
-    selectedRepoId = fullName;
-    if (changed || fromTour) {
-      selectStartTime = simTime;
-      if (!reducedMotion) {
-        shockwaves.push({ repoId: fullName, bornAt: simTime });
-        if (shockwaves.length > 4) shockwaves.shift();
+        ctx.fillStyle = dark ? "#ff929b" : pal.accent;
+        ctx.beginPath();
+        ctx.arc(v.orbX, v.orbY, isMobile ? 6.2 : 7.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = dark ? "#fff5f6" : "#ffffff";
+        ctx.beginPath();
+        ctx.arc(v.orbX, v.orbY, isMobile ? 2.4 : 2.9, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        const orbGlow = ctx.createRadialGradient(v.orbX, v.orbY, 0, v.orbX, v.orbY, 11);
+        orbGlow.addColorStop(0, dark ? "rgba(247, 246, 251, 0.42)" : "rgba(14, 14, 17, 0.12)");
+        orbGlow.addColorStop(1, "rgba(247, 246, 251, 0)");
+        ctx.fillStyle = orbGlow;
+        ctx.beginPath();
+        ctx.arc(v.orbX, v.orbY, 11, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = dark
+          ? `rgba(247, 246, 251, ${(Math.max(0.5, alpha)).toFixed(3)})`
+          : `rgba(45, 45, 52, ${(Math.max(0.5, alpha)).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(v.orbX, v.orbY, isMobile ? 3.5 : 4.5, 0, Math.PI * 2);
+        ctx.fill();
       }
     }
-    if (scrollTop) {
-      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+
+    ctx.restore(); // end dome clip
+
+    // 8. Multi-pass glowing coral-rose horizon rim
+    const rimGrad = ctx.createLinearGradient(cx - R * 0.9, horizonTop, cx + R * 0.9, horizonTop);
+    if (dark) {
+      rimGrad.addColorStop(0, "rgba(160, 42, 64, 0.08)");
+      rimGrad.addColorStop(0.22, "rgba(251, 123, 132, 0.42)");
+      rimGrad.addColorStop(0.5, "rgba(255, 242, 244, 0.98)");
+      rimGrad.addColorStop(0.78, "rgba(251, 123, 132, 0.42)");
+      rimGrad.addColorStop(1, "rgba(160, 42, 64, 0.08)");
+    } else {
+      rimGrad.addColorStop(0, "rgba(173, 36, 59, 0.06)");
+      rimGrad.addColorStop(0.26, "rgba(173, 36, 59, 0.34)");
+      rimGrad.addColorStop(0.5, "rgba(173, 36, 59, 0.85)");
+      rimGrad.addColorStop(0.74, "rgba(173, 36, 59, 0.34)");
+      rimGrad.addColorStop(1, "rgba(173, 36, 59, 0.06)");
     }
-    renderFilters();
-    renderTelemetry();
-    renderInspector();
-    drawConstellation();
-    startLiveLoop();
-    callbacks.onStationAnnounce(`${repo.full_name}`);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
+    ctx.strokeStyle = dark ? "rgba(251, 123, 132, 0.28)" : "rgba(173, 36, 59, 0.14)";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = 1.65;
+    ctx.stroke();
+
+    // 4-point celestial zenith star flare sitting directly on the crest
+    const breathe = reducedMotion ? 1 : 0.94 + Math.sin(phase * 1.9) * 0.07;
+    const fx = cx;
+    const fy = horizonTop;
+    const horizSpan = (isMobile ? 68 : 124) * breathe;
+    const vertSpan = (isMobile ? 28 : 46) * breathe;
+
+    const flareHalo = ctx.createRadialGradient(fx, fy, 0, fx, fy, isMobile ? 34 : 58);
+    if (dark) {
+      flareHalo.addColorStop(0, "rgba(255, 250, 251, 0.95)");
+      flareHalo.addColorStop(0.18, "rgba(255, 178, 186, 0.56)");
+      flareHalo.addColorStop(0.52, "rgba(251, 123, 132, 0.16)");
+      flareHalo.addColorStop(1, "rgba(251, 123, 132, 0)");
+    } else {
+      flareHalo.addColorStop(0, "rgba(173, 36, 59, 0.45)");
+      flareHalo.addColorStop(0.45, "rgba(173, 36, 59, 0.10)");
+      flareHalo.addColorStop(1, "rgba(173, 36, 59, 0)");
+    }
+    ctx.fillStyle = flareHalo;
+    ctx.beginPath();
+    ctx.arc(fx, fy, isMobile ? 34 : 58, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Horizontal flare spike
+    const hg = ctx.createLinearGradient(fx - horizSpan, fy, fx + horizSpan, fy);
+    hg.addColorStop(0, dark ? "rgba(255, 210, 216, 0)" : "rgba(173, 36, 59, 0)");
+    hg.addColorStop(0.35, dark ? "rgba(255, 178, 186, 0.46)" : "rgba(173, 36, 59, 0.25)");
+    hg.addColorStop(0.5, dark ? "rgba(255, 255, 255, 0.98)" : "rgba(173, 36, 59, 0.8)");
+    hg.addColorStop(0.65, dark ? "rgba(255, 178, 186, 0.46)" : "rgba(173, 36, 59, 0.25)");
+    hg.addColorStop(1, dark ? "rgba(255, 210, 216, 0)" : "rgba(173, 36, 59, 0)");
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.moveTo(fx - horizSpan, fy);
+    ctx.quadraticCurveTo(fx, fy - 2.6, fx + horizSpan, fy);
+    ctx.quadraticCurveTo(fx, fy + 2.6, fx - horizSpan, fy);
+    ctx.fill();
+
+    // Vertical flare spike
+    const vg = ctx.createLinearGradient(fx, fy - vertSpan, fx, fy + vertSpan * 0.85);
+    vg.addColorStop(0, dark ? "rgba(255, 210, 216, 0)" : "rgba(173, 36, 59, 0)");
+    vg.addColorStop(0.45, dark ? "rgba(255, 240, 242, 0.85)" : "rgba(173, 36, 59, 0.65)");
+    vg.addColorStop(0.55, dark ? "rgba(255, 255, 255, 0.98)" : "rgba(173, 36, 59, 0.8)");
+    vg.addColorStop(1, dark ? "rgba(255, 178, 186, 0)" : "rgba(173, 36, 59, 0)");
+    ctx.fillStyle = vg;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy - vertSpan);
+    ctx.quadraticCurveTo(fx + 2.2, fy, fx, fy + vertSpan * 0.85);
+    ctx.quadraticCurveTo(fx - 2.2, fy, fx, fy - vertSpan);
+    ctx.fill();
+
+    ctx.restore();
   }
 
-  // =========================================================================
-  // Canvas Pointer / Wheel / Zoom Events
-  // =========================================================================
-  function hitTestNode(clientX: number, clientY: number): ScreenNode | null {
-    const rect = mapCanvas.getBoundingClientRect();
-    const px = clientX - rect.left;
-    const py = clientY - rect.top;
-    let best: ScreenNode | null = null;
-    let bestDist = Infinity;
-    for (const sn of screenNodes) {
-      const d = Math.hypot(px - sn.x, py - sn.y);
-      const hitR = Math.max(14, sn.r + 8);
-      if (d <= hitR && d < bestDist) {
-        best = sn;
+  function step(now: number): void {
+    rafId = 0;
+    if (document.hidden || panel.hidden) {
+      lastTs = 0;
+      return;
+    }
+    const dt = lastTs ? Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000)) : 0.016;
+    lastTs = now;
+    if (!reducedMotion) {
+      phase += dt;
+    }
+
+    if (!isDragging) {
+      // Smooth spring snap toward targetPos + gentle momentum decay
+      const diff = targetPos - wheelPos;
+      if (Math.abs(velocity) > 0.02) {
+        wheelPos += velocity * dt;
+        velocity *= Math.pow(0.08, dt);
+        if (Math.abs(velocity) <= 0.14) {
+          velocity = 0;
+          targetPos = Math.round(wheelPos);
+        }
+      } else if (Math.abs(diff) > 0.001) {
+        const lerp = reducedMotion ? 1 : 1 - Math.exp(-10 * dt);
+        wheelPos += diff * lerp;
+        if (Math.abs(targetPos - wheelPos) <= 0.001) wheelPos = targetPos;
+      }
+    }
+
+    const nextActive = modIndex(Math.round(wheelPos), stations.length);
+    if (nextActive !== activeIdx) {
+      activeIdx = nextActive;
+      renderHeroAndPills();
+    }
+
+    draw();
+
+    const animating =
+      !reducedMotion ||
+      isDragging ||
+      Math.abs(targetPos - wheelPos) > 0.001 ||
+      Math.abs(velocity) > 0.01;
+    if (animating) {
+      rafId = requestAnimationFrame(step);
+    } else {
+      lastTs = 0;
+    }
+  }
+
+  function ensureLoop(): void {
+    if (rafId || document.hidden || panel.hidden) return;
+    lastTs = 0;
+    rafId = requestAnimationFrame(step);
+  }
+
+  function stopLoop(): void {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+    lastTs = 0;
+  }
+
+  function snapToStation(idx: number, announceMove = false): void {
+    const count = stations.length;
+    if (count === 0) return;
+    const norm = modIndex(idx, count);
+    const delta = wrappedDelta(norm, wheelPos, count);
+    targetPos = wheelPos + delta;
+    velocity = 0;
+    if (reducedMotion) {
+      wheelPos = targetPos;
+      activeIdx = norm;
+      renderHeroAndPills();
+      draw();
+    } else {
+      ensureLoop();
+    }
+    if (announceMove) {
+      callbacks.onStationAnnounce(stations[norm].title);
+    }
+  }
+
+  function hitBar(mx: number, my: number): BarHit | null {
+    let best: BarHit | null = null;
+    let bestDist = 26;
+    for (const h of barHits) {
+      const d = Math.hypot(mx - h.x, my - h.y);
+      if (d < bestDist) {
         bestDist = d;
+        best = h;
       }
     }
     return best;
   }
 
-  mapCanvas.addEventListener("pointermove", (e) => {
-    const rect = mapCanvas.getBoundingClientRect();
-    if (rect.width > 10 && rect.height > 10) {
-      ptrNormX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-      ptrNormY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+  function hitStation(mx: number, my: number): StationHit | null {
+    for (const sh of stationHits) {
+      if (Math.hypot(mx - sh.orbX, my - sh.orbY) < (sh.isActive ? 26 : 20)) {
+        return sh;
+      }
     }
+    for (const sh of stationHits) {
+      if (Math.hypot(mx - sh.labelX, my - sh.labelY) < 42) {
+        return sh;
+      }
+    }
+    return null;
+  }
 
-    if (isPanning && activePointerId === e.pointerId) {
-      const dx = e.clientX - panStartX;
-      const dy = e.clientY - panStartY;
-      pointerMoved = Math.max(pointerMoved, Math.hypot(dx, dy));
-      targetPanX = panOriginX + dx;
-      targetPanY = panOriginY + dy;
-      clampPan();
-      panX = targetPanX;
-      panY = targetPanY;
-      if (reducedMotion) drawConstellation();
+  // Event bindings
+  heroTitleBtn.addEventListener("click", () => {
+    const st = stations[activeIdx];
+    if (st) callbacks.onOpenStation(st, currentScope);
+  });
+
+  prevBtn.addEventListener("click", () => snapToStation(activeIdx - 1, true));
+  nextBtn.addEventListener("click", () => snapToStation(activeIdx + 1, true));
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    isDragging = true;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragLastX = e.clientX;
+    dragLastTs = performance.now();
+    velocity = 0;
+    canvas.classList.add("is-dragging");
+    canvas.setPointerCapture(e.pointerId);
+    ensureLoop();
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    if (isDragging) {
+      const dx = e.clientX - dragLastX;
+      if (Math.abs(e.clientX - dragStartX) > 6) dragMoved = true;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - dragLastTs) / 1000);
+      const pxPerSector = Math.max(115, Math.min(240, rect.width * 0.19));
+      const dIdx = -dx / pxPerSector;
+      wheelPos += dIdx;
+      targetPos = wheelPos;
+      velocity = dIdx / dt;
+      dragLastX = e.clientX;
+      dragLastTs = now;
+      callbacks.onHideTooltip?.();
+      draw();
       return;
     }
 
-    const hit = hitTestNode(e.clientX, e.clientY);
-    const nextHover = hit?.node.id ?? null;
-    if (nextHover !== hoveredRepoId) {
-      hoveredRepoId = nextHover;
-      updateCanvasCursor();
-      if (reducedMotion) drawConstellation();
+    const bar = hitBar(mx, my);
+    if (bar) {
+      hoveredRepoName = bar.repo.full_name;
+      hoveredStationIdx = null;
+      canvas.classList.add("is-hovering");
+      const t = I18N[currentLocale];
+      const dAgo = daysSince(bar.repo.pushed_at, index.dataset.snapshot_date);
+      callbacks.onShowTooltip?.(e.clientX, e.clientY, [
+        el("div", { class: "font-medium" }, [bar.repo.full_name]),
+        el("div", { class: "font-mono text-[11px] text-[var(--accent)] tabular-nums mt-0.5" }, [
+          `${formatNumber(bar.repo.stars, currentLocale)} ${t.starsUnit} · ${t.daysAgo(dAgo)}`,
+        ]),
+      ]);
+      draw();
+      return;
     }
-  });
 
-  mapCanvas.addEventListener("pointerleave", () => {
-    ptrNormX = 0;
-    ptrNormY = 0;
-    if (hoveredRepoId !== null) {
-      hoveredRepoId = null;
-      updateCanvasCursor();
-      if (reducedMotion) drawConstellation();
+    const sh = hitStation(mx, my);
+    if (hoveredRepoName !== null || hoveredStationIdx !== (sh?.idx ?? null)) {
+      hoveredRepoName = null;
+      hoveredStationIdx = sh?.idx ?? null;
+      draw();
     }
-  });
-
-  mapCanvas.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    pointerMoved = 0;
-    if (targetZoom > 1.01) {
-      isPanning = true;
-      activePointerId = e.pointerId;
-      panStartX = e.clientX;
-      panStartY = e.clientY;
-      panOriginX = targetPanX;
-      panOriginY = targetPanY;
-      try {
-        mapCanvas.setPointerCapture(e.pointerId);
-      } catch {
-        // Ignore capture failure
+    if (sh) {
+      canvas.classList.add("is-hovering");
+      if (sh.isActive) {
+        const t = I18N[currentLocale];
+        callbacks.onShowTooltip?.(e.clientX, e.clientY, [
+          el("div", { class: "font-medium" }, [sh.station.title]),
+          el("div", { class: "text-[11px] text-[var(--accent)] mt-0.5" }, [
+            `${t.directoryOpenHint} →`,
+          ]),
+        ]);
+      } else {
+        callbacks.onHideTooltip?.();
       }
-      updateCanvasCursor();
+    } else {
+      canvas.classList.remove("is-hovering");
+      callbacks.onHideTooltip?.();
     }
   });
 
-  const endPan = (e: PointerEvent) => {
-    if (activePointerId !== e.pointerId) return;
-    isPanning = false;
-    activePointerId = null;
-    try {
-      mapCanvas.releasePointerCapture(e.pointerId);
-    } catch {
-      // Ignore release failure
+  function finishDrag(e: PointerEvent): void {
+    if (!isDragging) return;
+    isDragging = false;
+    canvas.classList.remove("is-dragging");
+    if (canvas.hasPointerCapture(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
     }
-    updateCanvasCursor();
-  };
-  mapCanvas.addEventListener("pointerup", endPan);
-  mapCanvas.addEventListener("pointercancel", endPan);
 
-  mapCanvas.addEventListener("click", (e) => {
-    if (pointerMoved > 6) return;
-    const hit = hitTestNode(e.clientX, e.clientY);
-    if (hit) {
-      selectRepoInternal(hit.node.id, false);
+    if (!dragMoved) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const bar = hitBar(mx, my);
+      if (bar) {
+        callbacks.onOpenRepo(bar.repo.full_name);
+        return;
+      }
+      const sh = hitStation(mx, my);
+      if (sh) {
+        if (sh.isActive) callbacks.onOpenStation(sh.station, currentScope);
+        else snapToStation(sh.idx, true);
+        return;
+      }
+      // Also allow clicking safe URL edge fallback
+      return;
     }
+
+    if (Math.abs(velocity) < 0.3) {
+      velocity = 0;
+      targetPos = Math.round(wheelPos);
+    } else {
+      velocity = Math.max(-4.5, Math.min(4.5, velocity));
+    }
+    ensureLoop();
+  }
+
+  canvas.addEventListener("pointerup", finishDrag);
+  canvas.addEventListener("pointercancel", finishDrag);
+  canvas.addEventListener("pointerleave", () => {
+    hoveredRepoName = null;
+    hoveredStationIdx = null;
+    canvas.classList.remove("is-hovering");
+    callbacks.onHideTooltip?.();
+    draw();
   });
 
-  mapCanvas.addEventListener("dblclick", (e) => {
-    const hit = hitTestNode(e.clientX, e.clientY);
-    if (hit) {
-      selectRepoInternal(hit.node.id, false);
-      callbacks.onOpenRepo(hit.node.id);
-    }
-  });
-
-  // Zoom ONLY when Ctrl/Cmd is held — normal scroll passes freely to Section 2!
-  mapCanvas.addEventListener(
+  canvas.addEventListener(
     "wheel",
     (e) => {
-      if (!e.ctrlKey && !e.metaKey) return;
+      if (panel.hidden) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+      if (absX < 4 && absY < 4) return;
+      const now = performance.now();
+      if (now - lastWheelSnapAt < 180) {
+        e.preventDefault();
+        return;
+      }
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.14 : 0.88;
-      setZoom(targetZoom * factor);
+      lastWheelSnapAt = now;
+      const delta = absX > absY ? e.deltaX : e.deltaY;
+      snapToStation(activeIdx + (delta > 0 ? 1 : -1), false);
     },
     { passive: false }
   );
 
-  zoomInBtn.addEventListener("click", () => setZoom(targetZoom + 0.25));
-  zoomOutBtn.addEventListener("click", () => setZoom(targetZoom - 0.25));
-  zoomResetBtn.addEventListener("click", () => {
-    targetPanX = 0;
-    targetPanY = 0;
-    setZoom(1);
-  });
-
-  // Responsive canvas observation & battery-friendly visibility gating
-  if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(() => {
-      measureMap();
-      measureShowcase();
-      drawConstellation();
-      drawShowcaseHorizon();
+  // Subtle resize observer keeps wheel centered when drawer docks/undocks or viewport changes
+  let ro: ResizeObserver | null = null;
+  if (typeof window !== "undefined" && "ResizeObserver" in window) {
+    ro = new ResizeObserver(() => {
+      measureCanvas();
+      renderHeroAndPills();
+      draw();
     });
-    ro.observe(mapWrap);
-    ro.observe(showcaseHero);
-  }
-
-  if (typeof IntersectionObserver !== "undefined") {
-    const io = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        isInViewport = entry.isIntersecting;
-        if (isInViewport) startLiveLoop();
-        else stopLiveLoop();
-      },
-      { threshold: 0.02 }
-    );
-    io.observe(constellationSection);
+    ro.observe(stageInner);
   }
 
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopLiveLoop();
-    else startLiveLoop();
+    if (document.hidden) stopLoop();
+    else if (!panel.hidden) ensureLoop();
   });
+
+  motionQuery?.addEventListener("change", (e) => {
+    reducedMotion = e.matches;
+    if (reducedMotion) {
+      stopLoop();
+      draw();
+    } else if (!panel.hidden) {
+      ensureLoop();
+    }
+  });
+
+  function applyDrawerChrome(): void {
+    panel.classList.toggle("has-drawer", drawerOpen);
+    yearLeft.classList.toggle("is-hidden", drawerOpen);
+    yearRight.classList.toggle("is-hidden", drawerOpen);
+  }
+
+  function rebuildStations(nextScope: ArchScope, nextLocale: Locale, preserveId?: string): void {
+    const prevId = preserveId ?? stations[activeIdx]?.id;
+    currentScope = nextScope;
+    currentLocale = nextLocale;
+    stations =
+      nextScope === "layers"
+        ? buildLayerStations(index.dataset.repos, LAYERS, nextLocale)
+        : buildOrgStations(index.dataset.repos, index.allOrgs, nextLocale);
+    rebuildStationLinks();
+
+    let nextIdx = prevId ? stations.findIndex((s) => s.id === prevId) : 0;
+    if (nextIdx < 0) nextIdx = 0;
+    activeIdx = nextIdx;
+    wheelPos = nextIdx;
+    targetPos = nextIdx;
+    velocity = 0;
+  }
+
+  rebuildStationLinks();
+  syncCornerCopy();
 
   return {
     panel,
     render(state) {
-      const t = I18N[state.locale];
-      const scopeChanged = lastScope !== null && lastScope !== state.scope;
-      const localeChanged = lastLocale !== state.locale;
-      currentState = state;
-      isPanelActive = true;
+      const scopeChanged = state.scope !== currentScope;
+      const localeChanged = state.locale !== currentLocale;
+      currentExplored = state.explored;
 
-      h1El.textContent = t.atlasHeroTitle;
-      mapCanvas.setAttribute("aria-label", t.atlasMapAria);
-      filterStripEl.setAttribute("aria-label", t.layerStripAria);
-      showcaseTabsWrap.setAttribute("aria-label", t.layerStripAria);
-      zoomInBtn.setAttribute("aria-label", t.atlasZoomIn);
-      zoomOutBtn.setAttribute("aria-label", t.atlasZoomOut);
-      zoomResetBtn.setAttribute("aria-label", t.atlasZoomReset);
-      zoomResetBtn.textContent = t.resetExplored;
-      renderTourBtn();
-
-      if (scopeChanged) {
-        stopTour();
-        prevPositions = new Map();
-        for (const node of activeGraph.nodes) {
-          prevPositions.set(node.id, getDisplayPos(node));
-        }
-        activeLayerFilter = "all";
-        activeOrgFilter = "all";
-        activeGraph = buildConstellationLayout(dataset, state.scope, state.locale);
-        rebuildNodeIndexMap();
-        lastScope = state.scope;
-        lastLocale = state.locale;
-        selectStartTime = simTime;
-        if (!reducedMotion && selectedRepoId) {
-          shockwaves.push({ repoId: selectedRepoId, bornAt: simTime });
-        }
-        renderFilters();
-        renderTelemetry();
-        renderInspector();
-        renderHudBar();
-        renderShowcase();
-        startMorph();
-        drawShowcaseHorizon();
-        return;
+      if (scopeChanged || localeChanged) {
+        rebuildStations(state.scope, state.locale, scopeChanged ? undefined : stations[activeIdx]?.id);
       }
 
-      if (lastScope === null || localeChanged) {
-        activeGraph = buildConstellationLayout(dataset, state.scope, state.locale);
-        rebuildNodeIndexMap();
-        lastScope = state.scope;
-        lastLocale = state.locale;
-      }
-
-      renderFilters();
-      renderTelemetry();
-      renderInspector();
-      renderHudBar();
-      renderShowcase();
-      measureMap();
-      measureShowcase();
-      drawConstellation();
-      drawShowcaseHorizon();
-      startLiveLoop();
+      syncCornerCopy();
+      measureCanvas();
+      renderHeroAndPills();
+      applyDrawerChrome();
+      draw();
+      if (!reducedMotion) ensureLoop();
     },
     redraw() {
-      measureMap();
-      measureShowcase();
-      drawConstellation();
-      drawShowcaseHorizon();
+      measureCanvas();
+      renderHeroAndPills();
+      draw();
     },
     pause() {
-      isPanelActive = false;
-      stopLiveLoop();
-      morphProgress = 1;
+      stopLoop();
+      callbacks.onHideTooltip?.();
     },
-    selectRepo(fullName, scrollTop = true) {
-      activeLayerFilter = "all";
-      activeOrgFilter = "all";
-      selectRepoInternal(fullName, scrollTop);
+    selectRepo(fullName, openDrawer = false) {
+      const repo = index.repoMap.get(fullName);
+      if (!repo) return;
+      const targetId = currentScope === "layers" ? repo.layer : repo.org;
+      const idx = stations.findIndex((s) => s.id === targetId);
+      if (idx >= 0) snapToStation(idx, false);
+      activeRepoName = fullName;
+      hoveredRepoName = fullName;
+      renderHeroAndPills();
+      draw();
+      if (openDrawer) callbacks.onOpenRepo(fullName);
     },
     filterLayer(layer) {
-      stopTour();
-      activeLayerFilter = layer;
-      activeOrgFilter = "all";
-      if (layer !== "all") {
-        const cur = index.repoMap.get(selectedRepoId);
-        if (!cur || cur.layer !== layer) {
-          const top = dataset.repos
-            .filter((r) => r.layer === layer)
-            .sort((a, b) => b.stars - a.stars)[0];
-          if (top) {
-            selectedRepoId = top.full_name;
-            selectStartTime = simTime;
-            if (!reducedMotion) shockwaves.push({ repoId: selectedRepoId, bornAt: simTime });
-          }
-        }
-      }
-      renderFilters();
-      renderTelemetry();
-      renderInspector();
-      drawConstellation();
-      startLiveLoop();
+      if (layer === "all") return;
+      if (currentScope !== "layers") rebuildStations("layers", currentLocale, layer);
+      const idx = stations.findIndex((s) => s.id === layer);
+      if (idx >= 0) snapToStation(idx, true);
     },
     filterOrg(org) {
-      stopTour();
-      activeOrgFilter = org;
-      activeLayerFilter = "all";
-      const cur = index.repoMap.get(selectedRepoId);
-      if (!cur || cur.org !== org) {
-        const top = dataset.repos
-          .filter((r) => r.org === org)
-          .sort((a, b) => b.stars - a.stars)[0];
-        if (top) {
-          selectedRepoId = top.full_name;
-          selectStartTime = simTime;
-          if (!reducedMotion) shockwaves.push({ repoId: selectedRepoId, bornAt: simTime });
-        }
-      }
-      renderFilters();
-      renderTelemetry();
-      renderInspector();
-      drawConstellation();
-      startLiveLoop();
+      if (currentScope !== "orgs") rebuildStations("orgs", currentLocale, org);
+      const idx = stations.findIndex((s) => s.id === org);
+      if (idx >= 0) snapToStation(idx, true);
+    },
+    setDrawerState(open, activeRepo) {
+      drawerOpen = open;
+      activeRepoName = activeRepo;
+      applyDrawerChrome();
+      renderHeroAndPills();
+      draw();
+    },
+    goStep(delta) {
+      snapToStation(activeIdx + delta, true);
+    },
+    goEdge(edge) {
+      snapToStation(edge === "first" ? 0 : stations.length - 1, true);
     },
   };
 }

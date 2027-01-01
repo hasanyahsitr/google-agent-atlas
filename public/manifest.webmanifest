@@ -4,8 +4,8 @@
   "description": "Independent live horizon atlas, 5-layer stack blueprint, and daily momentum radar for Google's AI agent ecosystem.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#060609",
-  "theme_color": "#060609",
+  "background_color": "#06060b",
+  "theme_color": "#06060b",
   "icons": [
     {
       "src": "/favicon.svg",
