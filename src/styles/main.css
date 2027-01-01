@@ -10,13 +10,13 @@
 
   --in-oklab: ;
 
-  /* Obsidian cosmic palette — neutral carbon dark + single warm solar-amber accent (no purple cast) */
-  --space-dark: #07070a;
-  --panel-dark: rgba(13, 13, 17, 0.84);
-  --panel-solid-dark: #0c0c10;
-  --card-dark: rgba(17, 17, 22, 0.78);
-  --card-hover-dark: rgba(25, 25, 32, 0.92);
-  --subtle-dark: rgba(255, 255, 255, 0.038);
+  /* Obsidian cosmic palette — true carbon dark + single warm solar-amber accent */
+  --space-dark: #060609;
+  --panel-dark: rgba(12, 12, 16, 0.88);
+  --panel-solid-dark: #0b0b0f;
+  --card-dark: rgba(16, 16, 21, 0.82);
+  --card-hover-dark: rgba(24, 24, 31, 0.94);
+  --subtle-dark: rgba(255, 255, 255, 0.04);
   --ink-dark: #f4f4f6;
   --mid-dark: #b8bac4;
   --muted-dark: #888b98;
@@ -25,36 +25,36 @@
   --line-highlight-dark: rgba(255, 255, 255, 0.14);
   --accent-dark: #f5b47e;
   --accent-hover-dark: #ffd0a6;
-  --accent-soft-dark: rgba(245, 180, 126, 0.10);
-  --accent-border-dark: rgba(245, 180, 126, 0.34);
-  --accent-ink-dark: #0d0c10;
+  --accent-soft-dark: rgba(245, 180, 126, 0.11);
+  --accent-border-dark: rgba(245, 180, 126, 0.36);
+  --accent-ink-dark: #0c0b0f;
   --scrim-dark: rgba(2, 2, 5, 0.62);
   --backdrop-dark: rgba(2, 2, 5, 0.76);
-  --drawer-shadow-dark: -24px 0 64px rgba(0, 0, 0, 0.52);
-  --hud-shadow-dark: 0 6px 24px rgba(0, 0, 0, 0.22);
+  --drawer-shadow-dark: -24px 0 64px rgba(0, 0, 0, 0.56);
+  --hud-shadow-dark: 0 6px 24px rgba(0, 0, 0, 0.24);
 
-  /* Archival Swiss Paper / Copperplate light theme */
-  --space-light: #f6f3ed;
-  --panel-light: rgba(252, 250, 245, 0.88);
-  --panel-solid-light: #fcfaf5;
-  --card-light: rgba(255, 254, 250, 0.86);
+  /* Konsept D Swiss editorial light theme — razor-sharp archival paper, jet ink & copper vermilion */
+  --space-light: #f7f5f0;
+  --panel-light: rgba(247, 245, 240, 0.94);
+  --panel-solid-light: #fdfcf9;
+  --card-light: #fdfcf9;
   --card-hover-light: #ffffff;
-  --subtle-light: rgba(20, 18, 22, 0.04);
-  --ink-light: #141317;
-  --mid-light: #3f3d46;
-  --muted-light: #625f6a;
-  --line-light: rgba(20, 18, 22, 0.13);
-  --line-soft-light: rgba(20, 18, 22, 0.075);
-  --line-highlight-light: rgba(255, 255, 255, 0.85);
-  --accent-light: #a34614;
-  --accent-hover-light: #82350c;
-  --accent-soft-light: rgba(163, 70, 20, 0.085);
-  --accent-border-light: rgba(163, 70, 20, 0.32);
+  --subtle-light: rgba(14, 14, 17, 0.045);
+  --ink-light: #0e0e11;
+  --mid-light: #2d2d34;
+  --muted-light: #57565e;
+  --line-light: rgba(14, 14, 17, 0.22);
+  --line-soft-light: rgba(14, 14, 17, 0.13);
+  --line-highlight-light: rgba(255, 255, 255, 0.92);
+  --accent-light: #b54512;
+  --accent-hover-light: #8f340b;
+  --accent-soft-light: rgba(181, 69, 18, 0.10);
+  --accent-border-light: rgba(181, 69, 18, 0.45);
   --accent-ink-light: #fffbf6;
-  --scrim-light: rgba(20, 18, 22, 0.24);
-  --backdrop-light: rgba(20, 18, 22, 0.30);
-  --drawer-shadow-light: -16px 0 48px rgba(20, 18, 22, 0.14);
-  --hud-shadow-light: 0 4px 18px rgba(20, 18, 22, 0.06);
+  --scrim-light: rgba(14, 14, 17, 0.28);
+  --backdrop-light: rgba(14, 14, 17, 0.34);
+  --drawer-shadow-light: -16px 0 48px rgba(14, 14, 17, 0.14);
+  --hud-shadow-light: 0 4px 18px rgba(14, 14, 17, 0.05);
 
   /* Active bindings (default dark) */
   --bg: var(--space-dark);
@@ -79,7 +79,7 @@
   --drawer-shadow: var(--drawer-shadow-dark);
   --hud-shadow: var(--hud-shadow-dark);
 
-  --scrollbar-track: #07070a;
+  --scrollbar-track: #060609;
   --scrollbar-thumb: #2c2d36;
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -106,8 +106,8 @@
     --drawer-shadow: var(--drawer-shadow-light);
     --hud-shadow: var(--hud-shadow-light);
 
-    --scrollbar-track: #ebe6dc;
-    --scrollbar-thumb: #959086;
+    --scrollbar-track: #ebe8e1;
+    --scrollbar-thumb: #8d8a83;
   }
 
   accent-color: var(--accent);
@@ -169,7 +169,7 @@ body::after {
   background-size: 220px 220px;
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) body::after {
-  opacity: 0.022;
+  opacity: 0.015;
 }
 
 /* Skip to main content link */
@@ -212,10 +212,8 @@ body::after {
 }
 
 .header-docked {
-  background: linear-gradient(to bottom var(--in-oklab), var(--panel), var(--panel));
+  background-color: var(--bg);
   border-bottom: 1px solid var(--border-subtle);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 .matte-card {
@@ -227,7 +225,7 @@ body::after {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Single-level Stack Blueprint card (zero over-nesting) */
+/* Single-level Stack Blueprint & Flagship card (zero over-nesting) */
 .spec-card {
   background-color: var(--card);
   border: 1px solid var(--border-subtle);
@@ -245,43 +243,44 @@ body::after {
   }
 }
 
-/* Focused repo chip on the Atlas horizon stage */
-.skill-chip {
-  background-color: var(--card);
+/* Focused Quick-Inspector surface (Konsept A) */
+.inspector-card {
+  background-color: var(--panel-solid);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  box-shadow: inset 0 1px 0 var(--line-highlight);
-  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
-}
-.skill-chip:hover {
-  background-color: var(--card-hover);
-  border-color: var(--accent-border);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .skill-chip:hover {
-    transform: translateY(-1px);
-  }
-}
-.skill-chip-noted {
-  border-color: color-mix(in oklab, var(--border) 72%, var(--accent) 28%);
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 var(--line-highlight), var(--hud-shadow);
 }
 
-/* Atlas bottom corner HUD: document flow on mobile/short screens so it never overlaps controls */
-.atlas-hud {
+/* Showcase horizontal layer tab active indicator (Konsept C) */
+.showcase-tab {
   position: relative;
-  z-index: 20;
-  padding: 12px 16px 16px;
-  background: transparent;
+  transition: color 0.14s ease;
 }
-@media (min-width: 640px) and (min-height: 700px) {
-  .atlas-hud {
-    position: fixed;
-    left: 24px;
-    right: 24px;
-    bottom: 14px;
-    padding: 0;
-    pointer-events: none;
+.showcase-tab[aria-selected="true"] {
+  color: var(--ink);
+}
+.showcase-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  border-block-end: 2px solid var(--accent);
+}
+@media (forced-colors: active) {
+  .showcase-tab[aria-selected="true"]::after {
+    border-block-end-color: Highlight;
   }
+}
+
+/* Constellation canvas cursors */
+#constellation-canvas {
+  cursor: default;
+  touch-action: pan-y;
+}
+#constellation-canvas.is-hovering {
+  cursor: pointer;
+}
+#constellation-canvas.is-panning {
+  cursor: grabbing;
 }
 
 /* Focus indicators — WCAG 2.1 AA */
@@ -496,17 +495,6 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   @starting-style {
     background-color: rgba(0, 0, 0, 0);
   }
-}
-
-#arch-stage {
-  touch-action: pan-y;
-  cursor: grab;
-}
-#arch-stage.is-dragging {
-  cursor: grabbing;
-}
-#arch-stage.is-hovering {
-  cursor: pointer;
 }
 
 #viz-tooltip {

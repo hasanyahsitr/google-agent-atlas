@@ -33,7 +33,7 @@ export function applyMetaScheme(pref: ColorSchemePreference): void {
   if (meta) meta.content = pref;
   const themeMeta = document.querySelector('meta[name="theme-color"]') as HTMLMetaElement | null;
   if (themeMeta) {
-    themeMeta.content = pref === "dark" ? "#07070a" : "#f6f3ed";
+    themeMeta.content = pref === "dark" ? "#060609" : "#f7f5f0";
   }
   invalidateCanvasPalette();
 }
@@ -84,14 +84,14 @@ export function getCanvasPalette(): CanvasPalette {
   cachedScheme = scheme;
   cachedPalette = {
     dark,
-    space: resolveCssColor("--bg", dark ? "#07070a" : "#f6f3ed"),
-    panel: resolveCssColor("--panel-solid", dark ? "#0c0c10" : "#fcfaf5"),
-    ink: resolveCssColor("--ink", dark ? "#f4f4f6" : "#141317"),
-    mid: resolveCssColor("--mid", dark ? "#b8bac4" : "#3f3d46"),
-    muted: resolveCssColor("--muted", dark ? "#888b98" : "#625f6a"),
-    accent: resolveCssColor("--accent", dark ? "#f5b47e" : "#a34614"),
-    accentHover: resolveCssColor("--accent-hover", dark ? "#ffd0a6" : "#82350c"),
-    line: dark ? "rgba(255, 255, 255, 0.11)" : "rgba(20, 18, 22, 0.13)",
+    space: resolveCssColor("--bg", dark ? "#060609" : "#f7f5f0"),
+    panel: resolveCssColor("--panel-solid", dark ? "#0b0b0f" : "#fdfcf9"),
+    ink: resolveCssColor("--ink", dark ? "#f4f4f6" : "#0e0e11"),
+    mid: resolveCssColor("--mid", dark ? "#b8bac4" : "#2d2d34"),
+    muted: resolveCssColor("--muted", dark ? "#888b98" : "#57565e"),
+    accent: resolveCssColor("--accent", dark ? "#f5b47e" : "#b54512"),
+    accentHover: resolveCssColor("--accent-hover", dark ? "#ffd0a6" : "#8f340b"),
+    line: dark ? "rgba(255, 255, 255, 0.11)" : "rgba(14, 14, 17, 0.20)",
   };
   return cachedPalette;
 }

@@ -154,7 +154,6 @@ function hideTooltip(): void {
 const repoSidebar = createRepoSidebar(index, {
   onToggleExplored(fullName) {
     state.explored = toggleExplored(fullName);
-    // Re-render background UI without tearing down the drawer or dropping focus
     renderChromeAndView();
     return state.explored;
   },
@@ -179,7 +178,7 @@ function openRepo(fullName: string, urlMode: "push" | "replace" = "push"): void 
 const searchModal = createSearchModal(index, {
   onSelectRepo(fullName) {
     if (state.view === "atlas") {
-      atlasView.selectStationForRepo(fullName);
+      atlasView.selectRepo(fullName, true);
     }
     openRepo(fullName, "push");
   },
@@ -187,7 +186,7 @@ const searchModal = createSearchModal(index, {
     if (state.view === "atlas") {
       state.scope = "orgs";
       renderChromeAndView();
-      atlasView.selectStationById(org);
+      atlasView.filterOrg(org);
     } else {
       state.org = org;
       renderChromeAndView();
@@ -198,7 +197,7 @@ const searchModal = createSearchModal(index, {
     if (state.view === "atlas") {
       state.scope = "layers";
       renderChromeAndView();
-      atlasView.selectStationById(layer);
+      atlasView.filterLayer(layer);
     } else {
       state.layer = layer;
       renderChromeAndView();
@@ -207,7 +206,7 @@ const searchModal = createSearchModal(index, {
   onSelectBuilder(login) {
     const b = index.builderMap.get(login);
     if (b && b.repos[0]) {
-      if (state.view === "atlas") atlasView.selectStationForRepo(b.repos[0]);
+      if (state.view === "atlas") atlasView.selectRepo(b.repos[0], true);
       openRepo(b.repos[0], "push");
     }
   },
@@ -257,8 +256,29 @@ const layerStrip = createLayerStrip(
   }
 );
 
-const atlasView = createAtlasView(dataset, {
+const atlasView = createAtlasView(index, {
   onOpenRepo: (name) => openRepo(name, "push"),
+  onToggleExplored(fullName) {
+    state.explored = toggleExplored(fullName);
+    renderChromeAndView();
+    return state.explored;
+  },
+  onOpenSearch() {
+    if (repoSidebar.isOpen()) repoSidebar.close();
+    searchModal.open(state.locale);
+  },
+  onOpenStackLayer(layer) {
+    state.layer = layer;
+    state.org = "all";
+    switchView("stack");
+  },
+  onClearExplored() {
+    state.explored = clearExplored();
+    state.onlyExplored = false;
+    renderChromeAndView();
+    repoSidebar.refresh(state.locale, state.explored);
+    announce(I18N[state.locale].resetExploredAria);
+  },
   onStationAnnounce: announce,
 });
 
@@ -352,19 +372,29 @@ const contentShell = el(
   "div",
   {
     id: "content-shell",
-    class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-10 space-y-3 relative z-10 flex-1",
+    class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-2 space-y-3 relative z-10 flex-1",
   },
-  [layerStrip.root, stackView.panel, pulseView.panel, footer.root]
+  [layerStrip.root, stackView.panel, pulseView.panel]
+);
+
+const footerShell = el(
+  "div",
+  {
+    id: "footer-shell",
+    class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pb-10 pt-2 relative z-10",
+  },
+  [footer.root]
 );
 
 const mainEl = el("main", { id: "main-content", class: "relative z-10 min-w-0 flex-1 flex flex-col" }, [
   atlasView.panel,
   contentShell,
+  footerShell,
 ]);
 
 const appRoot = document.getElementById("app");
 if (appRoot) {
-  appRoot.replaceChildren(skipLink, cosmicBackdrop.canvas, header.root, mainEl, footer.atlasHud, liveRegion);
+  appRoot.replaceChildren(skipLink, cosmicBackdrop.canvas, header.root, mainEl, liveRegion);
 }
 document.body.append(tooltip, searchModal.dialog, repoSidebar.scrim, repoSidebar.drawer);
 
@@ -384,7 +414,7 @@ function switchView(nextView: ViewId, urlMode: "push" | "replace" = "push"): voi
   if (nextView !== "atlas") atlasView.pause();
   syncUrlState(nextView, state.openRepo, urlMode);
   renderChromeAndView();
-  if (nextView !== "atlas") window.scrollTo({ top: 0 });
+  window.scrollTo({ top: 0 });
 }
 
 function renderChromeAndView(): void {
@@ -399,10 +429,9 @@ function renderChromeAndView(): void {
   const filtered = filterRepos(dataset.repos, state.layer, state.org);
 
   // Keep contentShell in flow without display:none so hidden="until-found" works on inactive panels
-  contentShell.style.display = isAtlas ? "" : "";
   contentShell.className = isAtlas
     ? "max-w-[1440px] w-full mx-auto px-3 sm:px-6 h-0 overflow-hidden relative z-10"
-    : "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[68px] sm:pt-[76px] pb-10 space-y-3 relative z-10 flex-1";
+    : "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[68px] sm:pt-[76px] pb-2 space-y-3 relative z-10 flex-1";
   layerStrip.root.hidden = isAtlas;
 
   header.update({
@@ -436,7 +465,6 @@ function renderChromeAndView(): void {
     locale: state.locale,
     view: state.view,
     snapshotDate: dataset.snapshot_date,
-    orgCount: index.allOrgs.length,
     exploredCount: getValidExploredCount(),
     kpis: computeKpis(isAtlas ? dataset.repos : filtered, dataset.snapshot_date),
   });
@@ -460,11 +488,10 @@ window.addEventListener("popstate", () => {
   }
 });
 
-// Keyboard shortcuts: Cmd/Ctrl+K, F, /, and Atlas ArrowLeft/ArrowRight/Home/End
+// Keyboard shortcuts: Cmd/Ctrl+K, F, /
 document.addEventListener("keydown", (e) => {
   const active = document.activeElement;
   const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(active?.tagName ?? "");
-  const inTablist = Boolean(active?.closest('[role="tablist"]'));
 
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
@@ -482,23 +509,6 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "/" || (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey)) {
     e.preventDefault();
     searchModal.open(state.locale);
-    return;
-  }
-
-  if (state.view === "atlas" && !inTablist) {
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      atlasView.goStep(-1);
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault();
-      atlasView.goStep(1);
-    } else if (e.key === "Home") {
-      e.preventDefault();
-      atlasView.goEdge("first");
-    } else if (e.key === "End") {
-      e.preventDefault();
-      atlasView.goEdge("last");
-    }
   }
 });
 

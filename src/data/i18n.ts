@@ -30,6 +30,23 @@ export interface Dictionary {
   sidebarSearchPlaceholder: string;
   sidebarSearchAria: string;
   atlasCanvasAria: string;
+  atlasHeroTitle: string;
+  atlasHeroSubtitle: string;
+  atlasMapAria: string;
+  atlasScrollShowcase: string;
+  atlasInspectorFull: string;
+  atlasLocateOnMap: string;
+  atlasViewAllStack: string;
+  atlasLivePush: string;
+  atlasZoomIn: string;
+  atlasZoomOut: string;
+  atlasZoomReset: string;
+  atlasMapScale: string;
+  atlasSelectedConnections: (n: number) => string;
+  atlasNoConnections: string;
+  atlasShowcaseSearchPlaceholder: string;
+  atlasAllOrgs: string;
+  captionAtlas: string;
   eyebrowLayer: (idx: number, total: number) => string;
   eyebrowOrg: (idx: number, total: number) => string;
   navHint: (idx: number, total: number) => string;
@@ -144,7 +161,7 @@ export const I18N: Record<Locale, Dictionary> = {
   en: {
     skipToContent: "Skip to main content",
     docTitle: {
-      atlas: "Google Agent Atlas — Live Horizon Map, Stack & Pulse",
+      atlas: "Google Agent Atlas — Constellation Map, Showcase & Pulse",
       stack: "Stack Blueprint & Field Notes — Google Agent Atlas",
       pulse: "Live Momentum Radar — Google Agent Atlas",
     },
@@ -152,7 +169,7 @@ export const I18N: Record<Locale, Dictionary> = {
     tabs: { atlas: "Atlas", stack: "Stack", pulse: "Pulse" },
     scopeLayers: "Layers",
     scopeOrgs: "Orgs",
-    scopeAria: "Horizon grouping",
+    scopeAria: "Constellation grouping",
     allLayers: "All Layers",
     allLangs: "All Languages",
     notesFilter: "Curator's Notes",
@@ -175,7 +192,27 @@ export const I18N: Record<Locale, Dictionary> = {
     sidebarSearchPlaceholder: "Search inside drawer...",
     sidebarSearchAria: "Filter repositories",
     atlasCanvasAria:
-      "Interactive warm solar-eclipse horizon wheel showing Google agent layers and organizations. Drag horizontally, scroll, or use arrow keys to navigate.",
+      "Interactive orbital constellation map of official Google AI agent repositories and their ecosystem connections.",
+    atlasHeroTitle: "Google Agent Atlas",
+    atlasHeroSubtitle:
+      "44 official repos across 12 Google organizations — mapped on one open horizon with daily GitHub telemetry.",
+    atlasMapAria:
+      "Interactive constellation node graph connecting 44 Google agent repositories across 5 layers and 12 organizations. Click a node to inspect links, double-click for full details.",
+    atlasScrollShowcase: "Explore Flagship Showcase",
+    atlasInspectorFull: "Full details",
+    atlasLocateOnMap: "Locate",
+    atlasViewAllStack: "View full Stack →",
+    atlasLivePush: "Live push",
+    atlasZoomIn: "Zoom in",
+    atlasZoomOut: "Zoom out",
+    atlasZoomReset: "Reset zoom",
+    atlasMapScale: "Scale",
+    atlasSelectedConnections: (n) => `Connections (${n})`,
+    atlasNoConnections: "Standalone repository in this snapshot.",
+    atlasShowcaseSearchPlaceholder: "Search repos, orgs, or @hasanyahsitr notes...",
+    atlasAllOrgs: "All Orgs",
+    captionAtlas:
+      "Interactive constellation map and curated showcase mapping official Google AI agent repositories across 12 GitHub organizations with open JSON telemetry under data/.",
     eyebrowLayer: (idx, total) =>
       `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Architectural Layer`,
     eyebrowOrg: (idx, total) =>
@@ -299,7 +336,7 @@ export const I18N: Record<Locale, Dictionary> = {
   tr: {
     skipToContent: "Ana içeriğe geç",
     docTitle: {
-      atlas: "Google Agent Atlas — Canlı Ufuk Haritası, Stack & Pulse",
+      atlas: "Google Agent Atlas — Takımyıldız Haritası, Vitrin & Pulse",
       stack: "Mimari Harita & Saha Notları — Google Agent Atlas",
       pulse: "Canlı İvme Radarı — Google Agent Atlas",
     },
@@ -307,7 +344,7 @@ export const I18N: Record<Locale, Dictionary> = {
     tabs: { atlas: "Atlas", stack: "Stack", pulse: "Pulse" },
     scopeLayers: "Katman",
     scopeOrgs: "Org",
-    scopeAria: "Ufuk gruplaması",
+    scopeAria: "Takımyıldız gruplaması",
     allLayers: "Tüm Katmanlar",
     allLangs: "Tüm Diller",
     notesFilter: "Küratör Notları",
@@ -330,7 +367,27 @@ export const I18N: Record<Locale, Dictionary> = {
     sidebarSearchPlaceholder: "Repolar içinde ara...",
     sidebarSearchAria: "Repoları filtrele",
     atlasCanvasAria:
-      "Google ajan katmanlarını ve organizasyonlarını gösteren etkileşimli solar-eclipse ufuk çarkı. Gezinmek için yatay sürükleyin, kaydırın veya ok tuşlarını kullanın.",
+      "Resmi Google AI ajan repolarını ve ekosistem bağlantılarını gösteren etkileşimli yörünge takımyıldız haritası.",
+    atlasHeroTitle: "Google Agent Atlas",
+    atlasHeroSubtitle:
+      "12 resmi Google organizasyonundaki 44 repo — günlük GitHub telemetrisiyle tek açık haritada.",
+    atlasMapAria:
+      "5 katman ve 12 organizasyondaki 44 Google ajan reposunu bağlayan etkileşimli takımyıldız grafiği. Bağlantıları incelemek için bir düğüme tıklayın, tam detay için çift tıklayın.",
+    atlasScrollShowcase: "Öne Çıkanları Keşfet",
+    atlasInspectorFull: "Tüm detaylar",
+    atlasLocateOnMap: "Haritada bul",
+    atlasViewAllStack: "Tüm Stack'i Gör →",
+    atlasLivePush: "Son push",
+    atlasZoomIn: "Yakınlaştır",
+    atlasZoomOut: "Uzaklaştır",
+    atlasZoomReset: "Yakınlaştırmayı sıfırla",
+    atlasMapScale: "Ölçek",
+    atlasSelectedConnections: (n) => `Bağlantılar (${n})`,
+    atlasNoConnections: "Bu anlık görüntüde bağımsız repo.",
+    atlasShowcaseSearchPlaceholder: "Repo, org veya @hasanyahsitr notlarında ara...",
+    atlasAllOrgs: "Tüm Org'lar",
+    captionAtlas:
+      "12 GitHub organizasyonundaki resmi Google AI ajan repolarını data/ altındaki açık JSON telemetrisiyle haritalayan etkileşimli takımyıldız ve küratörlü vitrin.",
     eyebrowLayer: (idx, total) =>
       `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Mimari Katman`,
     eyebrowOrg: (idx, total) =>

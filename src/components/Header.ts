@@ -47,7 +47,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "view-tablist",
       role: "tablist",
       "aria-label": I18N.en.tabLabel,
-      class: "pointer-events-auto hud-bar px-0.5 sm:px-1 flex items-center whitespace-nowrap",
+      class: "pointer-events-auto px-0.5 sm:px-1 flex items-center whitespace-nowrap",
     },
     tabs
   );
@@ -238,7 +238,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
 
   const rightBar = el(
     "div",
-    { class: "pointer-events-auto hud-bar px-0.5 sm:px-1 py-0.5 flex items-center gap-0.5 min-w-0" },
+    { class: "pointer-events-auto px-0.5 sm:px-1 py-0.5 flex items-center gap-0.5 min-w-0" },
     [scopeGroup, findBtn, langBtn, themeBtn, ghLink, sponsorLink]
   );
 
@@ -246,7 +246,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
     "header",
     {
       class:
-        "fixed top-3 inset-x-2 sm:inset-x-6 z-30 pointer-events-none flex items-center justify-between gap-1.5 sm:gap-2 transition-colors duration-200",
+        "fixed top-0 inset-x-0 px-2 sm:px-6 py-2 z-30 pointer-events-auto header-docked flex items-center justify-between gap-1.5 sm:gap-2",
     },
     [
       tablist,
@@ -272,16 +272,6 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
     update({ locale, view, scope }) {
       const t = I18N[locale];
       const isAtlas = view === "atlas";
-
-      root.className = isAtlas
-        ? "fixed top-3 inset-x-2 sm:inset-x-6 z-30 pointer-events-none flex items-center justify-between gap-1.5 sm:gap-2"
-        : "fixed top-0 inset-x-0 px-2 sm:px-6 py-2 z-30 pointer-events-auto header-docked flex items-center justify-between gap-1.5 sm:gap-2";
-      tablist.className = isAtlas
-        ? "pointer-events-auto hud-bar px-0.5 sm:px-1 flex items-center whitespace-nowrap"
-        : "pointer-events-auto px-0.5 sm:px-1 flex items-center whitespace-nowrap";
-      rightBar.className = isAtlas
-        ? "pointer-events-auto hud-bar px-0.5 sm:px-1 py-0.5 flex items-center gap-0.5 min-w-0"
-        : "pointer-events-auto px-0.5 sm:px-1 py-0.5 flex items-center gap-0.5 min-w-0";
 
       tablist.setAttribute("aria-label", t.tabLabel);
       tabs.forEach((tab) => {
