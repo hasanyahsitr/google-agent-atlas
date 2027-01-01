@@ -5,15 +5,98 @@ import type { Locale, ViewId } from "../types/atlas";
 
 export interface FooterRefs {
   root: HTMLElement;
+  atlasHud: HTMLElement;
   update: (state: {
     locale: Locale;
     view: ViewId;
     snapshotDate: string;
+    orgCount: number;
     kpis: KpiSummary;
   }) => void;
 }
 
 export function createFooter(): FooterRefs {
+  // === Compact Floating Corner Glass HUD (Atlas View) ===
+  const blName = el("span", { class: "font-medium text-[var(--ink)]" }, ["@hasanyahsitr"]);
+  const blData = el("a", {
+    href: "/data/latest.json",
+    target: "_blank",
+    rel: "noopener noreferrer",
+    class: "hover:text-[var(--primary)] transition-colors",
+  });
+  const blDisclaimer = el("span", { class: "hidden md:inline text-[var(--muted)]" });
+  const hudBl = el(
+    "div",
+    {
+      class:
+        "pointer-events-auto glass-hud rounded-2xl px-3.5 py-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--muted)]",
+    },
+    [
+      el(
+        "a",
+        {
+          href: "https://github.com/hasanyahsitr",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          class: "hover:underline",
+        },
+        [blName]
+      ),
+      el("span", { class: "opacity-40" }, ["·"]),
+      el(
+        "a",
+        {
+          href: "https://hasanyahsi.com",
+          target: "_blank",
+          rel: "noopener noreferrer",
+          class: "hover:text-[var(--primary)] transition-colors",
+        },
+        ["hasanyahsi.com"]
+      ),
+      el("span", { class: "opacity-40" }, ["·"]),
+      blData,
+      el("span", { class: "hidden md:inline opacity-40" }, ["·"]),
+      blDisclaimer,
+    ]
+  );
+
+  function hudStat() {
+    const val = el("span", { class: "font-mono text-sm font-semibold tabular-nums text-[var(--ink)]" });
+    const lbl = el("span", { class: "text-[11px] text-[var(--muted)]" });
+    return { node: el("div", { class: "flex items-baseline gap-1.5 whitespace-nowrap" }, [val, lbl]), val, lbl };
+  }
+  const hRepos = hudStat();
+  const hOrgs = hudStat();
+  const hStars = hudStat();
+  const hActive = hudStat();
+
+  const hudBr = el(
+    "div",
+    {
+      class:
+        "pointer-events-auto glass-hud rounded-2xl px-3.5 py-2 flex items-center gap-3 overflow-x-auto no-scrollbar",
+    },
+    [
+      hRepos.node,
+      el("span", { class: "w-px h-3.5 bg-[var(--border)]" }),
+      hOrgs.node,
+      el("span", { class: "w-px h-3.5 bg-[var(--border)]" }),
+      hStars.node,
+      el("span", { class: "hidden sm:inline w-px h-3.5 bg-[var(--border)]" }),
+      el("div", { class: "hidden sm:block" }, [hActive.node]),
+    ]
+  );
+
+  const atlasHud = el(
+    "div",
+    {
+      class:
+        "sm:fixed sm:bottom-4 sm:inset-x-5 z-20 pointer-events-none flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-3 sm:px-0 pb-4 sm:pb-0",
+    },
+    [hudBl, hudBr]
+  );
+
+  // === Full Editorial Glass Footer (Stack & Pulse Views) ===
   const captionEl = el("p", {
     id: "footer-caption",
     class: "text-xs leading-relaxed text-[var(--muted)] m-0",
@@ -65,7 +148,7 @@ export function createFooter(): FooterRefs {
       target: "_blank",
       rel: "noopener noreferrer",
       class:
-        "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md border border-[var(--sponsor-border)] bg-[var(--sponsor-bg)] text-[var(--sponsor)] hover:opacity-90 transition-opacity whitespace-nowrap",
+        "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[var(--sponsor-border)] bg-[var(--sponsor-bg)] text-[var(--sponsor)] hover:opacity-90 transition-opacity whitespace-nowrap",
     },
     [
       svgIcon(
@@ -88,7 +171,7 @@ export function createFooter(): FooterRefs {
 
   const root = el(
     "footer",
-    { class: "pt-4 mt-auto border-t border-[var(--border)] space-y-4" },
+    { class: "glass-card rounded-2xl p-4 sm:p-5 space-y-4 mt-4" },
     [
       el(
         "div",
@@ -135,10 +218,27 @@ export function createFooter(): FooterRefs {
 
   return {
     root,
-    update({ locale, view, snapshotDate, kpis }) {
+    atlasHud,
+    update({ locale, view, snapshotDate, orgCount, kpis }) {
       const t = I18N[locale];
-      captionEl.textContent =
-        view === "atlas" ? t.captionAtlas : view === "stack" ? t.captionStack : t.captionPulse;
+      const isAtlas = view === "atlas";
+      atlasHud.hidden = !isAtlas;
+      root.hidden = isAtlas;
+
+      // Floating Atlas HUD
+      blData.textContent = t.footerData;
+      blDisclaimer.textContent = locale === "tr" ? "Bağımsız · Google ile bağlantısız" : "Independent · Not Google LLC";
+      hRepos.val.textContent = formatNumber(kpis.repos, locale);
+      hRepos.lbl.textContent = t.kpiRepos.toLowerCase();
+      hOrgs.val.textContent = String(orgCount);
+      hOrgs.lbl.textContent = locale === "tr" ? "org" : "orgs";
+      hStars.val.textContent = formatNumber(kpis.stars, locale);
+      hStars.lbl.textContent = t.kpiStars.toLowerCase();
+      hActive.val.textContent = `${kpis.active30Pct}%`;
+      hActive.lbl.textContent = locale === "tr" ? "aktif" : "active 30d";
+
+      // Full Footer for Stack & Pulse
+      captionEl.textContent = view === "stack" ? t.captionStack : t.captionPulse;
       metaEl.textContent = `${t.footerMetaPrefix} · ${snapshotDate} · MIT / Apache-2.0`;
 
       kRepos.val.textContent = formatNumber(kpis.repos, locale);

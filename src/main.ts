@@ -1,6 +1,7 @@
 import "./styles/main.css";
 import latestData from "../data/latest.json";
 import { createAtlasView } from "./components/AtlasView";
+import { createCosmicBackdrop } from "./components/CosmicBackdrop";
 import { createFooter } from "./components/Footer";
 import { createHeader } from "./components/Header";
 import { createLayerStrip } from "./components/LayerStrip";
@@ -88,13 +89,15 @@ const state: {
   openRepo: null,
 };
 
+const cosmicBackdrop = createCosmicBackdrop();
+
 // Floating tooltip element
 const tooltip = el("div", {
   id: "viz-tooltip",
   role: "tooltip",
   hidden: true,
   class:
-    "fixed z-40 max-w-[270px] rounded-lg px-3 py-2 text-xs bg-[var(--card)] border border-[var(--border)] shadow-lg text-[var(--ink)]",
+    "fixed z-40 max-w-[270px] rounded-xl px-3 py-2 text-xs glass-hud text-[var(--ink)] shadow-2xl",
 });
 
 function showTooltip(clientX: number, clientY: number, content: Node[]): void {
@@ -151,9 +154,16 @@ const searchModal = createSearchModal(index, {
 
 const header = createHeader({
   onSelectView: (view) => switchView(view),
+  onResetHome() {
+    state.layer = "all";
+    state.org = "all";
+    state.pinnedBuilder = null;
+    switchView("atlas");
+  },
   onToggleTheme() {
     toggleColorScheme();
     requestAnimationFrame(() => {
+      cosmicBackdrop.redraw();
       atlasView.redraw();
       pulseView.redraw();
     });
@@ -176,6 +186,10 @@ const layerStrip = createLayerStrip((layer) => {
 });
 
 const atlasView = createAtlasView(index, {
+  onSelectLayer(layer) {
+    state.layer = layer;
+    renderAll();
+  },
   onOpenRepo: openRepo,
   onPinBuilder(login) {
     state.pinnedBuilder = login;
@@ -266,21 +280,21 @@ function renderPulse(): void {
   });
 }
 
-const mainEl = el("main", { class: "min-w-0 flex-1" }, [
-  atlasView.panel,
-  stackView.panel,
-  pulseView.panel,
-]);
-
-const shell = el(
+// Secondary views live inside a padded frosted container below the floating HUD
+const contentShell = el(
   "div",
-  { class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-3 pb-6 flex flex-col gap-3 flex-1 min-w-0" },
-  [header.root, layerStrip.root, mainEl, footer.root]
+  { class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-16 pb-8 space-y-3 relative z-10 flex-1" },
+  [layerStrip.root, stackView.panel, pulseView.panel, footer.root]
 );
+
+const mainEl = el("main", { class: "relative z-10 min-w-0 flex-1 flex flex-col" }, [
+  atlasView.panel,
+  contentShell,
+]);
 
 const appRoot = document.getElementById("app");
 if (appRoot) {
-  appRoot.replaceChildren(shell);
+  appRoot.replaceChildren(cosmicBackdrop.canvas, header.root, mainEl, footer.atlasHud);
 }
 document.body.append(tooltip, searchModal.dialog, repoModal.dialog);
 
@@ -300,12 +314,19 @@ function switchView(nextView: ViewId): void {
   tabsController.updateDom(nextView);
   syncUrlState(nextView, state.openRepo);
   renderAll();
+  if (nextView !== "atlas") {
+    window.scrollTo({ top: 0 });
+  }
 }
 
 function renderAll(): void {
   document.documentElement.lang = state.locale;
-  const orgFiltered = state.org === "all" ? dataset.repos : dataset.repos.filter((r) => r.org === state.org);
+  const isAtlas = state.view === "atlas";
+  const orgFiltered =
+    state.org === "all" ? dataset.repos : dataset.repos.filter((r) => r.org === state.org);
   const filtered = filterRepos(dataset.repos, state.layer, state.org);
+
+  contentShell.hidden = isAtlas;
 
   header.update({
     locale: state.locale,
@@ -323,7 +344,7 @@ function renderAll(): void {
 
   tabsController.updateDom(state.view);
 
-  if (state.view === "atlas") {
+  if (isAtlas) {
     atlasView.render({
       locale: state.locale,
       layer: state.layer,
@@ -341,6 +362,7 @@ function renderAll(): void {
     locale: state.locale,
     view: state.view,
     snapshotDate: dataset.snapshot_date,
+    orgCount: index.allOrgs.length,
     kpis: computeKpis(filtered, dataset.snapshot_date),
   });
 }
@@ -370,9 +392,10 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// React to OS color-scheme changes & cross-tab toggles
+// React to cross-tab theme changes
 subscribeThemeChanges(() => {
   requestAnimationFrame(() => {
+    cosmicBackdrop.redraw();
     atlasView.redraw();
     pulseView.redraw();
   });

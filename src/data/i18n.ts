@@ -23,6 +23,11 @@ export interface Dictionary {
   layerStripAria: string;
   closeLabel: string;
   ensembleHint: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  rotateLeftLabel: string;
+  rotateRightLabel: string;
+  dragHint: string;
   legendLeft: string;
   legendRight: string;
   chordModes: { both: string; arch: string; contrib: string };
@@ -130,8 +135,14 @@ export const I18N: Record<Locale, Dictionary> = {
     orgFilterAria: "Filter by Google GitHub organization",
     layerStripAria: "Filter by architectural layer",
     closeLabel: "Close",
-    ensembleHint: "Hover nodes to trace chords · Click a builder to pin · Click a repo to inspect",
-    legendLeft: "Top Builders (Left Arc)",
+    ensembleHint: "Drag the glowing horizon to orbit · Click a repo to inspect · Click a builder to pin",
+    heroTitle: "Google Agent Atlas",
+    heroSubtitle:
+      "Every official Gemini, Antigravity, ADK, A2A, Genkit, MCP, Firebase, and Workspace repo across 12 Google orgs — mapped on one open horizon.",
+    rotateLeftLabel: "Rotate arch left",
+    rotateRightLabel: "Rotate arch right",
+    dragHint: "Drag to orbit",
+    legendLeft: "Top Builders (Inner Arc)",
     legendRight: "Official Repos (Right Arc)",
     chordModes: {
       both: "Stack + Builders",
@@ -245,8 +256,14 @@ export const I18N: Record<Locale, Dictionary> = {
     orgFilterAria: "Google GitHub organizasyonuna göre filtrele",
     layerStripAria: "Mimari katmana göre filtrele",
     closeLabel: "Kapat",
-    ensembleHint: "Bağlantıları görmek için düğüme gel · Katkıcıya tıklayarak sabitle · Repoya tıklayarak incele",
-    legendLeft: "Öne Çıkan Katkıcılar (Sol Yay)",
+    ensembleHint: "Yörüngeyi döndürmek için sürükle · Repoya tıkla incele · Katkıcıya tıkla sabitle",
+    heroTitle: "Google Agent Atlas",
+    heroSubtitle:
+      "12 Google organizasyonundaki resmi Gemini, Antigravity, ADK, A2A, Genkit, MCP, Firebase ve Workspace depolarının tek açık ufuk haritası.",
+    rotateLeftLabel: "Yayı sola döndür",
+    rotateRightLabel: "Yayı sağa döndür",
+    dragHint: "Sürükleyerek döndür",
+    legendLeft: "Öne Çıkan Katkıcılar (İç Yay)",
     legendRight: "Resmi Repolar (Sağ Yay)",
     chordModes: {
       both: "Katman + Katkıcı",

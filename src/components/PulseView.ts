@@ -63,7 +63,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     "div",
     {
       id: "pulse-canvas-wrap",
-      class: "relative w-full h-[300px] sm:h-[400px] atlas-canvas-surface",
+      class: "relative w-full h-[300px] sm:h-[400px]",
     },
     [canvas]
   );
@@ -108,7 +108,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         // Top Radar Card
         el(
           "div",
-          { class: "bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden" },
+          { class: "glass-card rounded-2xl overflow-hidden" },
           [
             el(
               "div",
@@ -126,7 +126,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         // Sortable Momentum Ledger
         el(
           "div",
-          { class: "bg-[var(--card)] border border-[var(--border)] rounded-xl overflow-hidden" },
+          { class: "glass-card rounded-2xl overflow-hidden" },
           [
             el(
               "div",
@@ -179,6 +179,15 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     const pal = getCanvasPalette();
 
     ctx.clearRect(0, 0, W, H);
+
+    // Soft cosmic center aura
+    const aura = ctx.createRadialGradient(cx, cy, innerR * 0.2, cx, cy, innerR + maxSpike * 1.1);
+    aura.addColorStop(0, pal.dark ? "rgba(124, 179, 255, 0.16)" : "rgba(11, 87, 208, 0.08)");
+    aura.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(cx, cy, innerR + maxSpike * 1.1, 0, Math.PI * 2);
+    ctx.fill();
 
     [innerR, innerR + maxSpike * 0.5, innerR + maxSpike].forEach((r, i) => {
       ctx.beginPath();
@@ -435,7 +444,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
 
     const risingCard = el(
       "section",
-      { class: "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0" },
+      { class: "glass-card rounded-2xl p-4 space-y-3 min-w-0" },
       [
         el("div", { class: "flex items-center justify-between gap-2" }, [
           el("h2", { class: "text-xs font-semibold uppercase tracking-wider text-[var(--muted)] m-0" }, [
@@ -452,7 +461,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     const releases = (pulse?.latest_releases ?? []).filter((r) => allowedRepos.has(r.full_name)).slice(0, 6);
     const releasesCard = el(
       "section",
-      { class: "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0" },
+      { class: "glass-card rounded-2xl p-4 space-y-3 min-w-0" },
       [
         el("h2", { class: "text-xs font-semibold uppercase tracking-wider text-[var(--muted)] m-0" }, [
           t.pulseReleasesTitle,
@@ -606,7 +615,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
 
     const pushCard = el(
       "section",
-      { class: "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3 min-w-0" },
+      { class: "glass-card rounded-2xl p-4 space-y-3 min-w-0" },
       [
         el("div", { class: "flex flex-wrap items-center justify-between gap-2" }, [
           el("h2", { class: "text-xs font-semibold uppercase tracking-wider text-[var(--muted)] m-0" }, [

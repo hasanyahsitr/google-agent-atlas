@@ -62,7 +62,7 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
           "div",
           {
             class:
-              "flex flex-wrap items-center justify-between gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 sm:px-4 py-2.5 text-xs",
+              "flex flex-wrap items-center justify-between gap-2 glass-card rounded-2xl px-3 sm:px-4 py-2.5 text-xs",
           },
           [
             langFiltersWrap,
@@ -185,7 +185,7 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
             {
               role: "status",
               class:
-                "bg-[var(--card)] border border-[var(--border)] rounded-xl p-10 text-center space-y-3",
+                "glass-card rounded-2xl p-10 text-center space-y-3",
             },
             [el("p", { class: "text-sm text-[var(--muted)] m-0" }, [t.emptyFilterTitle]), resetBtn]
           )
@@ -350,7 +350,7 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
             "section",
             {
               class:
-                "bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3",
+                "glass-card rounded-2xl p-4 space-y-3",
             },
             [header, grid]
           )

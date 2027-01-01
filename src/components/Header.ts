@@ -4,6 +4,7 @@ import type { Locale, ViewId } from "../types/atlas";
 
 export interface HeaderCallbacks {
   onSelectView: (view: ViewId) => void;
+  onResetHome: () => void;
   onToggleTheme: () => void;
   onToggleLang: () => void;
   onOpenSearch: () => void;
@@ -26,6 +27,18 @@ const SPARKLE_PATH =
   "M12 1.5C12.7 7.6 16.4 11.3 22.5 12C16.4 12.7 12.7 16.4 12 22.5C11.3 16.4 7.6 12.7 1.5 12C7.6 11.3 11.3 7.6 12 1.5Z";
 
 export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
+  const brandBtn = el(
+    "button",
+    {
+      type: "button",
+      "aria-label": "Google Agent Atlas home",
+      class:
+        "inline-flex items-center justify-center w-8 h-8 rounded-lg text-[var(--primary)] hover:bg-[var(--subtle)] cursor-pointer bg-transparent border-0 transition-colors shrink-0",
+    },
+    [svgIcon("0 0 24 24", [{ d: SPARKLE_PATH, fill: "currentColor" }], "w-4 h-4")]
+  );
+  brandBtn.addEventListener("click", callbacks.onResetHome);
+
   const tabDefs: ViewId[] = ["atlas", "stack", "pulse"];
   const tabs: HTMLButtonElement[] = tabDefs.map((id) =>
     el(
@@ -38,7 +51,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
         "aria-selected": String(id === "atlas"),
         tabindex: id === "atlas" ? "0" : "-1",
         class:
-          "px-2.5 py-2 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer bg-transparent border-0 shrink-0",
+          "px-2.5 sm:px-3 py-1.5 text-xs font-medium text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer bg-transparent border-0 shrink-0",
       },
       [id.charAt(0).toUpperCase() + id.slice(1)]
     )
@@ -50,45 +63,21 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "view-tablist",
       role: "tablist",
       "aria-label": I18N.en.tabLabel,
-      class: "flex items-center gap-0.5 overflow-x-auto no-scrollbar whitespace-nowrap order-2 lg:order-1",
+      class: "flex items-center whitespace-nowrap",
     },
     tabs
   );
 
-  const bylineLink = el(
-    "a",
-    {
-      href: "https://github.com/hasanyahsitr",
-      target: "_blank",
-      rel: "noopener noreferrer",
-      class:
-        "hidden sm:inline text-xs font-mono text-[var(--muted)] hover:text-[var(--primary)] transition-colors whitespace-nowrap",
-    },
-    [I18N.en.byline]
-  );
-
-  const masthead = el(
+  // Floating Top-Left Glass Island
+  const leftIsland = el(
     "div",
-    { class: "flex items-center gap-2 order-1 lg:order-2 min-w-0" },
-    [
-      svgIcon(
-        "0 0 24 24",
-        [{ d: SPARKLE_PATH, fill: "currentColor" }],
-        "w-4 h-4 shrink-0 text-[var(--primary)]"
-      ),
-      el(
-        "h1",
-        {
-          class:
-            "font-editorial text-sm sm:text-base font-semibold tracking-wider text-[var(--ink)] truncate m-0",
-        },
-        [I18N.en.siteTitle]
-      ),
-      bylineLink,
-    ]
+    {
+      class: "pointer-events-auto glass-hud rounded-2xl px-1.5 py-1 flex items-center gap-0.5",
+    },
+    [brandBtn, el("span", { class: "w-px h-4 bg-[var(--border)] mx-0.5" }), tablist]
   );
 
-  // Theme toggle — both icons live in DOM, CSS switches visibility cleanly from meta/prefers-color-scheme
+  // Theme toggle
   const moonLabel = el("span", { class: "sr-only" }, [I18N.en.themeSwitchToDark]);
   const sunLabel = el("span", { class: "sr-only" }, [I18N.en.themeSwitchToLight]);
   const themeBtn = el(
@@ -97,7 +86,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       type: "button",
       id: "theme-toggle",
       class:
-        "inline-flex items-center justify-center w-8 h-8 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--primary)] cursor-pointer transition-colors shrink-0",
+        "inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-[var(--border)] hover:bg-[var(--subtle)] text-[var(--ink)] cursor-pointer bg-transparent transition-colors shrink-0",
     },
     [
       el("span", { class: "theme-icon-to-dark items-center justify-center" }, [
@@ -143,7 +132,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "lang-toggle",
       "aria-label": "Toggle language EN / TR",
       class:
-        "px-2.5 h-8 text-xs font-mono font-semibold rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--primary)] cursor-pointer transition-colors shrink-0",
+        "px-2 h-8 text-xs font-mono font-semibold rounded-xl border border-transparent hover:border-[var(--border)] hover:bg-[var(--subtle)] text-[var(--ink)] cursor-pointer bg-transparent transition-colors shrink-0",
     },
     ["TR"]
   );
@@ -157,7 +146,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "find-btn",
       "aria-label": "Find — Search Atlas",
       class:
-        "inline-flex items-center gap-1.5 px-2.5 h-8 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--primary)] cursor-pointer transition-colors shrink-0",
+        "inline-flex items-center gap-1.5 px-2.5 h-8 text-xs rounded-xl border border-transparent hover:border-[var(--border)] hover:bg-[var(--subtle)] text-[var(--ink)] cursor-pointer bg-transparent transition-colors shrink-0",
     },
     [
       svgIcon(
@@ -185,7 +174,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
     id: "org-select",
     "aria-label": I18N.en.orgFilterAria,
     class:
-      "px-2 h-8 text-xs rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--primary)] cursor-pointer max-w-[140px] sm:max-w-[175px]",
+      "hidden sm:block px-2 h-8 text-xs rounded-xl border border-transparent hover:border-[var(--border)] bg-transparent text-[var(--ink)] cursor-pointer max-w-[155px]",
   }) as HTMLSelectElement;
   orgSelect.addEventListener("change", () => callbacks.onSelectOrg(orgSelect.value));
 
@@ -195,10 +184,10 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       href: "https://github.com/hasanyahsitr/google-agent-atlas",
       target: "_blank",
       rel: "noopener noreferrer",
-      "aria-label": "Google Agent Atlas on GitHub",
+      "aria-label": "GitHub — Google Agent Atlas source repository",
       title: "hasanyahsitr/google-agent-atlas",
       class:
-        "hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-md border border-[var(--border)] bg-[var(--card)] text-[var(--ink)] hover:border-[var(--primary)] transition-colors shrink-0",
+        "hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-xl border border-transparent hover:border-[var(--border)] hover:bg-[var(--subtle)] text-[var(--ink)] transition-colors shrink-0",
     },
     [
       svgIcon(
@@ -221,9 +210,9 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       href: "https://github.com/sponsors/hasanyahsitr",
       target: "_blank",
       rel: "noopener noreferrer",
-      "aria-label": I18N.en.sponsorLabel,
+      "aria-label": "Sponsor — Sponsor on GitHub",
       class:
-        "hidden md:inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium rounded-md border border-[var(--sponsor-border)] bg-[var(--sponsor-bg)] text-[var(--sponsor)] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0",
+        "hidden md:inline-flex items-center gap-1.5 px-2.5 h-8 text-xs font-medium rounded-xl border border-[var(--sponsor-border)] bg-[var(--sponsor-bg)] text-[var(--sponsor)] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 ml-0.5",
     },
     [
       svgIcon(
@@ -240,9 +229,13 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
     ]
   );
 
-  const actions = el(
+  // Floating Top-Right Glass Island
+  const rightIsland = el(
     "div",
-    { class: "flex items-center gap-1.5 order-3 ml-auto lg:ml-0 flex-wrap justify-end" },
+    {
+      class:
+        "pointer-events-auto glass-hud rounded-2xl px-1.5 py-1 flex items-center gap-0.5 ml-auto",
+    },
     [orgSelect, findBtn, langBtn, themeBtn, ghLink, sponsorLink]
   );
 
@@ -250,9 +243,9 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
     "header",
     {
       class:
-        "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2.5 border-b border-[var(--border)]",
+        "fixed top-3 inset-x-3 sm:inset-x-5 z-30 pointer-events-none flex items-center justify-between gap-2",
     },
-    [tablist, masthead, actions]
+    [leftIsland, rightIsland]
   );
 
   return {
@@ -267,7 +260,6 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
         tab.setAttribute("aria-selected", String(id === view));
         tab.tabIndex = id === view ? 0 : -1;
       });
-      bylineLink.textContent = t.byline;
       moonLabel.textContent = t.themeSwitchToDark;
       sunLabel.textContent = t.themeSwitchToLight;
       langBtn.textContent = t.langToggleLabel;
@@ -278,7 +270,6 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       sponsorText.textContent = t.sponsorShort;
       sponsorLink.setAttribute("aria-label", `${t.sponsorShort} — ${t.sponsorLabel}`);
 
-      // Rebuild org options cleanly
       orgSelect.replaceChildren(
         el("option", { value: "all" }, [`${t.allOrgs} (${orgs.length})`]),
         ...orgs.map((o) =>

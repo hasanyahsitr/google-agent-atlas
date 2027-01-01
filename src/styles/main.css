@@ -1,195 +1,219 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 
-  /* Light parchment editorial palette */
-  --bg-light: #f7f4ee;
-  --card-light: #ffffff;
-  --subtle-light: #f1ede5;
-  --ink-light: #1a1e24;
-  --muted-light: #525b68;
-  --border-light: #ded9ce;
-  --border-subtle-light: #e8e3d9;
+  /* Nocturnal Cosmic Dark palette (default — inspired by aiskilltree.xyz) */
+  --bg-dark: #0b0914;
+  --card-dark: rgba(15, 21, 36, 0.78);
+  --card-solid-dark: #111828;
+  --hud-bg-dark: rgba(14, 20, 36, 0.74);
+  --subtle-dark: rgba(255, 255, 255, 0.055);
+  --subtle-solid-dark: #182034;
+  --ink-dark: #f7f8ff;
+  --mid-dark: #c5ccda;
+  --muted-dark: #9aa7bc;
+  --border-dark: rgba(255, 255, 255, 0.16);
+  --border-subtle-dark: rgba(255, 255, 255, 0.09);
+  --primary-dark: #7cb3ff;
+  --primary-ink-dark: #090f1d;
+  --accent-warm-dark: #ffba87;
+  --success-dark: #34d399;
+  --success-bg-dark: rgba(16, 185, 129, 0.14);
+  --sponsor-dark: #ff9bb3;
+  --sponsor-bg-dark: rgba(244, 114, 182, 0.14);
+  --sponsor-border-dark: rgba(244, 114, 182, 0.34);
+  --official-dark: #a6cbff;
+  --official-bg-dark: rgba(96, 165, 250, 0.14);
+  --note-bg-dark: rgba(96, 165, 250, 0.09);
+  --note-border-dark: rgba(124, 179, 255, 0.25);
+
+  /* Crisp Light Editorial palette (optional toggle) */
+  --bg-light: #f6f4ef;
+  --card-light: rgba(255, 255, 255, 0.88);
+  --card-solid-light: #ffffff;
+  --hud-bg-light: rgba(255, 255, 255, 0.86);
+  --subtle-light: rgba(22, 26, 34, 0.045);
+  --subtle-solid-light: #eeeae1;
+  --ink-light: #161a22;
+  --mid-light: #353e4e;
+  --muted-light: #505a68;
+  --border-light: rgba(22, 26, 34, 0.14);
+  --border-subtle-light: rgba(22, 26, 34, 0.08);
   --primary-light: #0b57d0;
   --primary-ink-light: #ffffff;
-  --success-light: #0f766e;
-  --success-bg-light: #e6f4f2;
+  --accent-warm-light: #b45309;
+  --success-light: #047857;
+  --success-bg-light: rgba(4, 120, 87, 0.1);
   --sponsor-light: #be185d;
-  --sponsor-bg-light: #fdf2f8;
-  --sponsor-border-light: #fbcfe8;
+  --sponsor-bg-light: rgba(190, 24, 93, 0.08);
+  --sponsor-border-light: rgba(190, 24, 93, 0.28);
   --official-light: #0b57d0;
-  --official-bg-light: #edf4ff;
-  --note-bg-light: #f4f7fc;
-  --note-border-light: #cfe0fc;
+  --official-bg-light: rgba(11, 87, 208, 0.08);
+  --note-bg-light: rgba(11, 87, 208, 0.06);
+  --note-border-light: rgba(11, 87, 208, 0.22);
 
-  /* Dark obsidian palette */
-  --bg-dark: #0d1117;
-  --card-dark: #141923;
-  --subtle-dark: #1b2230;
-  --ink-dark: #eef2f6;
-  --muted-dark: #98a6b8;
-  --border-dark: #283141;
-  --border-subtle-dark: #1f2735;
-  --primary-dark: #60a5fa;
-  --primary-ink-dark: #0b111b;
-  --success-dark: #2dd4bf;
-  --success-bg-dark: #102a2a;
-  --sponsor-dark: #f472b6;
-  --sponsor-bg-dark: #2e1524;
-  --sponsor-border-dark: #6b2449;
-  --official-dark: #93c5fd;
-  --official-bg-dark: #142238;
-  --note-bg-dark: #131c2b;
-  --note-border-dark: #243652;
-
-  /* Layer tokens (WCAG AA contrast in both schemes) */
-  --layer-skills-light: #1d4ed8;
+  /* Luminous 5-layer hues (WCAG AA compliant in both modes) */
   --layer-skills-dark: #60a5fa;
-  --layer-foundation-light: #0f766e;
   --layer-foundation-dark: #2dd4bf;
-  --layer-infra-light: #b45309;
   --layer-infra-dark: #fbbf24;
-  --layer-security-light: #b91c1c;
-  --layer-security-dark: #f87171;
-  --layer-kits-light: #0369a1;
+  --layer-security-dark: #fb7185;
   --layer-kits-dark: #38bdf8;
 
-  /* Fallback assignments for browsers without light-dark() */
-  --bg: var(--bg-light);
-  --card: var(--card-light);
-  --subtle: var(--subtle-light);
-  --ink: var(--ink-light);
-  --muted: var(--muted-light);
-  --border: var(--border-light);
-  --border-subtle: var(--border-subtle-light);
-  --primary: var(--primary-light);
-  --primary-ink: var(--primary-ink-light);
-  --success: var(--success-light);
-  --success-bg: var(--success-bg-light);
-  --sponsor: var(--sponsor-light);
-  --sponsor-bg: var(--sponsor-bg-light);
-  --sponsor-border: var(--sponsor-border-light);
-  --official: var(--official-light);
-  --official-bg: var(--official-bg-light);
-  --note-bg: var(--note-bg-light);
-  --note-border: var(--note-border-light);
+  --layer-skills-light: #1d4ed8;
+  --layer-foundation-light: #0f766e;
+  --layer-infra-light: #b45309;
+  --layer-security-light: #be123c;
+  --layer-kits-light: #0369a1;
 
-  --layer-skills: var(--layer-skills-light);
-  --layer-foundation: var(--layer-foundation-light);
-  --layer-infra: var(--layer-infra-light);
-  --layer-security: var(--layer-security-light);
-  --layer-kits: var(--layer-kits-light);
+  /* Default dark assignments */
+  --bg: var(--bg-dark);
+  --card: var(--card-dark);
+  --card-solid: var(--card-solid-dark);
+  --hud-bg: var(--hud-bg-dark);
+  --subtle: var(--subtle-dark);
+  --subtle-solid: var(--subtle-solid-dark);
+  --ink: var(--ink-dark);
+  --mid: var(--mid-dark);
+  --muted: var(--muted-dark);
+  --border: var(--border-dark);
+  --border-subtle: var(--border-subtle-dark);
+  --primary: var(--primary-dark);
+  --primary-ink: var(--primary-ink-dark);
+  --accent-warm: var(--accent-warm-dark);
+  --success: var(--success-dark);
+  --success-bg: var(--success-bg-dark);
+  --sponsor: var(--sponsor-dark);
+  --sponsor-bg: var(--sponsor-bg-dark);
+  --sponsor-border: var(--sponsor-border-dark);
+  --official: var(--official-dark);
+  --official-bg: var(--official-bg-dark);
+  --note-bg: var(--note-bg-dark);
+  --note-border: var(--note-border-dark);
 
-  --scrollbar-track: var(--subtle);
-  --scrollbar-thumb: #7b8494;
+  --layer-skills: var(--layer-skills-dark);
+  --layer-foundation: var(--layer-foundation-dark);
+  --layer-infra: var(--layer-infra-dark);
+  --layer-security: var(--layer-security-dark);
+  --layer-kits: var(--layer-kits-dark);
 
-  @media (prefers-color-scheme: dark) {
-    --bg: var(--bg-dark);
-    --card: var(--card-dark);
-    --subtle: var(--subtle-dark);
-    --ink: var(--ink-dark);
-    --muted: var(--muted-dark);
-    --border: var(--border-dark);
-    --border-subtle: var(--border-subtle-dark);
-    --primary: var(--primary-dark);
-    --primary-ink: var(--primary-ink-dark);
-    --success: var(--success-dark);
-    --success-bg: var(--success-bg-dark);
-    --sponsor: var(--sponsor-dark);
-    --sponsor-bg: var(--sponsor-bg-dark);
-    --sponsor-border: var(--sponsor-border-dark);
-    --official: var(--official-dark);
-    --official-bg: var(--official-bg-dark);
-    --note-bg: var(--note-bg-dark);
-    --note-border: var(--note-border-dark);
+  --scrollbar-track: #111524;
+  --scrollbar-thumb: #4b556b;
 
-    --layer-skills: var(--layer-skills-dark);
-    --layer-foundation: var(--layer-foundation-dark);
-    --layer-infra: var(--layer-infra-dark);
-    --layer-security: var(--layer-security-dark);
-    --layer-kits: var(--layer-kits-dark);
-  }
-
-  /* Sync meta[name="color-scheme"] override back into CSS color-scheme */
-  &:has(> head > meta[name="color-scheme"][content="dark"]) {
-    color-scheme: dark;
-  }
+  /* Sync meta[name="color-scheme"] override back into CSS color-scheme and tokens */
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
-  }
+    --bg: var(--bg-light);
+    --card: var(--card-light);
+    --card-solid: var(--card-solid-light);
+    --hud-bg: var(--hud-bg-light);
+    --subtle: var(--subtle-light);
+    --subtle-solid: var(--subtle-solid-light);
+    --ink: var(--ink-light);
+    --mid: var(--mid-light);
+    --muted: var(--muted-light);
+    --border: var(--border-light);
+    --border-subtle: var(--border-subtle-light);
+    --primary: var(--primary-light);
+    --primary-ink: var(--primary-ink-light);
+    --accent-warm: var(--accent-warm-light);
+    --success: var(--success-light);
+    --success-bg: var(--success-bg-light);
+    --sponsor: var(--sponsor-light);
+    --sponsor-bg: var(--sponsor-bg-light);
+    --sponsor-border: var(--sponsor-border-light);
+    --official: var(--official-light);
+    --official-bg: var(--official-bg-light);
+    --note-bg: var(--note-bg-light);
+    --note-border: var(--note-border-light);
 
-  @supports (color: light-dark(white, black)) {
-    --bg: light-dark(var(--bg-light), var(--bg-dark));
-    --card: light-dark(var(--card-light), var(--card-dark));
-    --subtle: light-dark(var(--subtle-light), var(--subtle-dark));
-    --ink: light-dark(var(--ink-light), var(--ink-dark));
-    --muted: light-dark(var(--muted-light), var(--muted-dark));
-    --border: light-dark(var(--border-light), var(--border-dark));
-    --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
-    --primary: light-dark(var(--primary-light), var(--primary-dark));
-    --primary-ink: light-dark(var(--primary-ink-light), var(--primary-ink-dark));
-    --success: light-dark(var(--success-light), var(--success-dark));
-    --success-bg: light-dark(var(--success-bg-light), var(--success-bg-dark));
-    --sponsor: light-dark(var(--sponsor-light), var(--sponsor-dark));
-    --sponsor-bg: light-dark(var(--sponsor-bg-light), var(--sponsor-bg-dark));
-    --sponsor-border: light-dark(var(--sponsor-border-light), var(--sponsor-border-dark));
-    --official: light-dark(var(--official-light), var(--official-dark));
-    --official-bg: light-dark(var(--official-bg-light), var(--official-bg-dark));
-    --note-bg: light-dark(var(--note-bg-light), var(--note-bg-dark));
-    --note-border: light-dark(var(--note-border-light), var(--note-border-dark));
+    --layer-skills: var(--layer-skills-light);
+    --layer-foundation: var(--layer-foundation-light);
+    --layer-infra: var(--layer-infra-light);
+    --layer-security: var(--layer-security-light);
+    --layer-kits: var(--layer-kits-light);
 
-    --layer-skills: light-dark(var(--layer-skills-light), var(--layer-skills-dark));
-    --layer-foundation: light-dark(var(--layer-foundation-light), var(--layer-foundation-dark));
-    --layer-infra: light-dark(var(--layer-infra-light), var(--layer-infra-dark));
-    --layer-security: light-dark(var(--layer-security-light), var(--layer-security-dark));
-    --layer-kits: light-dark(var(--layer-kits-light), var(--layer-kits-dark));
-
-    --scrollbar-track: light-dark(#ebe6dc, #181f2b);
-    --scrollbar-thumb: light-dark(#6c7380, #718198);
+    --scrollbar-track: #ebe6dc;
+    --scrollbar-thumb: #768090;
   }
 
   accent-color: var(--primary);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-/* Explicit theme icon branching without relying on JS classes */
+/* Explicit theme toggle icon visibility */
 .theme-icon-to-light {
-  display: none;
+  display: inline-flex;
 }
 .theme-icon-to-dark {
-  display: inline-flex;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-to-light {
-    display: inline-flex;
-  }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .theme-icon-to-dark {
-    display: none;
-  }
-}
-
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-to-light {
-  display: inline-flex;
-}
-:root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-icon-to-dark {
   display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-to-light {
+  display: none;
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .theme-icon-to-dark {
+  display: inline-flex;
 }
 
 html,
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   margin: 0;
   padding: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+/* Ambient cosmic sky radial backdrop */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(74, 114, 210, 0.14), transparent 65%),
+    radial-gradient(ellipse 90% 45% at 50% 108%, rgba(96, 165, 250, 0.16), transparent 65%);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) body::before {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(11, 87, 208, 0.06), transparent 65%),
+    radial-gradient(ellipse 90% 45% at 50% 108%, rgba(11, 87, 208, 0.09), transparent 65%);
+}
+
+/* Display typography inspired by aiskilltree.xyz */
+.font-display {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+  font-weight: 550;
 }
 
 .font-editorial {
   font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
   letter-spacing: 0.055em;
+}
+
+/* Frosted cosmic glass surfaces */
+.glass-hud {
+  background-color: var(--hud-bg);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+}
+:root:has(> head > meta[name="color-scheme"][content="light"]) .glass-hud {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+}
+
+.glass-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* Focus indicators — WCAG 2.1 AA */
@@ -209,8 +233,9 @@ body {
 [role="tab"][aria-selected="true"]::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
+  inset: auto 8px 2px;
   border-block-end: 2px solid var(--primary);
+  border-radius: 999px;
 }
 
 /* Tabpanel reset: keep hidden="until-found" free of blank strips */
@@ -221,7 +246,6 @@ body {
   background: transparent;
 }
 
-/* Scrollbar-less horizontal pill strips */
 .no-scrollbar {
   scrollbar-width: none;
 }
@@ -229,19 +253,11 @@ body {
   display: none;
 }
 
-/* Interactive table row hover */
 .ledger-row {
   transition: background-color 0.14s ease;
 }
 .ledger-row:hover {
-  background-color: color-mix(in srgb, var(--primary) 6%, transparent);
-}
-
-/* Subtle dot pattern for hero canvas container */
-.atlas-canvas-surface {
-  background-color: var(--card);
-  background-image: radial-gradient(color-mix(in srgb, var(--border) 60%, transparent) 0.75px, transparent 0.75px);
-  background-size: 24px 24px;
+  background-color: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 /* Native Modal Dialog — Modern Web Guidance: scroll containment & top-layer transitions */
@@ -251,8 +267,9 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(0, 0, 0, 0);
-  backdrop-filter: blur(3px);
+  background-color: rgba(3, 7, 19, 0);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   transition-property: background-color, display, overlay;
   transition-duration: 0.22s;
   transition-timing-function: ease-out;
@@ -263,7 +280,7 @@ dialog {
   margin: auto;
   opacity: 0;
   color: var(--ink);
-  background-color: var(--card);
+  background-color: var(--card-solid);
   border: 1px solid var(--border);
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.22s;
@@ -271,7 +288,7 @@ dialog {
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.97) translateY(6px);
+    transform: scale(0.97) translateY(8px);
   }
   @media (prefers-reduced-motion: reduce) {
     transition-duration: 0.1s;
@@ -291,16 +308,16 @@ dialog[open]:where(:not([data-closing])) {
     transform: scale(1) translateY(0);
 
     @starting-style {
-      transform: scale(0.97) translateY(6px);
+      transform: scale(0.97) translateY(8px);
     }
   }
 }
 
 dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgb(0 0 0 / 0.48);
+  background-color: rgba(3, 7, 19, 0.68);
 
   @starting-style {
-    background-color: rgba(0, 0, 0, 0);
+    background-color: rgba(3, 7, 19, 0);
   }
 }
 
@@ -310,13 +327,24 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-/* Floating tooltip for Canvas hover */
 #viz-tooltip {
   pointer-events: none;
   transition: opacity 0.1s ease;
 }
 
-/* Legacy scrollbar fallback for older WebKit/Blink */
+/* Arch stage cursor states */
+#arch-stage {
+  touch-action: pan-y;
+  cursor: grab;
+}
+#arch-stage.is-dragging {
+  cursor: grabbing;
+}
+#arch-stage.is-hovering {
+  cursor: pointer;
+}
+
+/* Legacy scrollbar fallback */
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
     width: 10px;
@@ -330,7 +358,6 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-/* Forced Colors fallback for tab underline */
 @media (forced-colors: active) {
   [role="tab"][aria-selected="true"]::after {
     border-block-end-color: Highlight;
