@@ -1,6 +1,6 @@
 import { I18N, formatNumber } from "../data/i18n";
 import type { KpiSummary } from "../lib/atlas-index";
-import { el, svgIcon } from "../lib/dom";
+import { el } from "../lib/dom";
 import type { Locale, ViewId } from "../types/atlas";
 
 export interface FooterRefs {
@@ -11,25 +11,26 @@ export interface FooterRefs {
     view: ViewId;
     snapshotDate: string;
     orgCount: number;
+    exploredCount: number;
     kpis: KpiSummary;
   }) => void;
 }
 
 export function createFooter(): FooterRefs {
-  // === Compact Floating Corner Glass HUD (Atlas View) ===
-  const blName = el("span", { class: "font-medium text-[var(--ink)]" }, ["@hasanyahsitr"]);
+  // === Bare bottom-corner editorial micro-typography over the dark planet shadow ===
   const blData = el("a", {
     href: "/data/latest.json",
     target: "_blank",
     rel: "noopener noreferrer",
-    class: "hover:text-[var(--primary)] transition-colors",
+    class: "hover:text-[var(--ink)] transition-colors",
   });
-  const blDisclaimer = el("span", { class: "hidden md:inline text-[var(--muted)]" });
+  const blDisclaimer = el("span", { class: "hidden md:inline" });
+
   const hudBl = el(
     "div",
     {
       class:
-        "pointer-events-auto glass-hud rounded-2xl px-3.5 py-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-[var(--muted)]",
+        "pointer-events-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted)]",
     },
     [
       el(
@@ -38,52 +39,64 @@ export function createFooter(): FooterRefs {
           href: "https://github.com/hasanyahsitr",
           target: "_blank",
           rel: "noopener noreferrer",
-          class: "hover:underline",
+          class: "text-[var(--mid)] hover:text-[var(--ink)] transition-colors",
         },
-        [blName]
+        ["@hasanyahsitr"]
       ),
-      el("span", { class: "opacity-40" }, ["·"]),
+      el("span", { class: "opacity-35" }, ["·"]),
       el(
         "a",
         {
           href: "https://hasanyahsi.com",
           target: "_blank",
           rel: "noopener noreferrer",
-          class: "hover:text-[var(--primary)] transition-colors",
+          class: "hover:text-[var(--ink)] transition-colors",
         },
         ["hasanyahsi.com"]
       ),
-      el("span", { class: "opacity-40" }, ["·"]),
+      el("span", { class: "opacity-35" }, ["·"]),
       blData,
-      el("span", { class: "hidden md:inline opacity-40" }, ["·"]),
+      el("span", { class: "hidden md:inline opacity-35" }, ["·"]),
       blDisclaimer,
     ]
   );
 
   function hudStat() {
-    const val = el("span", { class: "font-mono text-sm font-semibold tabular-nums text-[var(--ink)]" });
+    const val = el("span", { class: "font-mono text-xs font-medium tabular-nums text-[var(--ink)]" });
     const lbl = el("span", { class: "text-[11px] text-[var(--muted)]" });
-    return { node: el("div", { class: "flex items-baseline gap-1.5 whitespace-nowrap" }, [val, lbl]), val, lbl };
+    return {
+      node: el("div", { class: "flex items-baseline gap-1 whitespace-nowrap" }, [val, lbl]),
+      val,
+      lbl,
+    };
   }
-  const hRepos = hudStat();
+  const hLayers = hudStat();
   const hOrgs = hudStat();
+  const hRepos = hudStat();
   const hStars = hudStat();
-  const hActive = hudStat();
+  const hExploredWrap = el("div", { hidden: true, class: "flex items-center gap-2.5" });
+  const hExplored = hudStat();
+  hExplored.val.className = "font-mono text-xs font-medium tabular-nums text-[var(--accent)]";
+  hExploredWrap.append(
+    el("span", { class: "w-px h-3 bg-[var(--border)]" }),
+    hExplored.node
+  );
 
   const hudBr = el(
     "div",
     {
       class:
-        "pointer-events-auto glass-hud rounded-2xl px-3.5 py-2 flex items-center gap-3 overflow-x-auto no-scrollbar",
+        "pointer-events-auto flex items-center gap-2.5 overflow-x-auto no-scrollbar",
     },
     [
-      hRepos.node,
-      el("span", { class: "w-px h-3.5 bg-[var(--border)]" }),
+      hLayers.node,
+      el("span", { class: "w-px h-3 bg-[var(--border)]" }),
       hOrgs.node,
-      el("span", { class: "w-px h-3.5 bg-[var(--border)]" }),
-      hStars.node,
-      el("span", { class: "hidden sm:inline w-px h-3.5 bg-[var(--border)]" }),
-      el("div", { class: "hidden sm:block" }, [hActive.node]),
+      el("span", { class: "w-px h-3 bg-[var(--border)]" }),
+      hRepos.node,
+      el("span", { class: "hidden sm:inline w-px h-3 bg-[var(--border)]" }),
+      el("div", { class: "hidden sm:block" }, [hStars.node]),
+      hExploredWrap,
     ]
   );
 
@@ -91,12 +104,12 @@ export function createFooter(): FooterRefs {
     "div",
     {
       class:
-        "sm:fixed sm:bottom-4 sm:inset-x-5 z-20 pointer-events-none flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-3 sm:px-0 pb-4 sm:pb-0",
+        "fixed bottom-3.5 inset-x-4 sm:inset-x-6 z-20 pointer-events-none flex flex-col sm:flex-row sm:items-center justify-between gap-1.5",
     },
     [hudBl, hudBr]
   );
 
-  // === Full Editorial Glass Footer (Stack & Pulse Views) ===
+  // === Full Matte Footer (Stack & Pulse Views) ===
   const captionEl = el("p", {
     id: "footer-caption",
     class: "text-xs leading-relaxed text-[var(--muted)] m-0",
@@ -109,7 +122,7 @@ export function createFooter(): FooterRefs {
   function kpiBlock(id: string) {
     const val = el("div", {
       id: `kpi-${id}`,
-      class: "font-mono text-base sm:text-lg font-semibold tabular-nums text-[var(--ink)]",
+      class: "font-mono text-base font-medium tabular-nums text-[var(--ink)]",
     });
     const lbl = el("div", { id: `kpi-${id}-lbl`, class: "text-xs text-[var(--muted)]" });
     return { node: el("div", {}, [val, lbl]), val, lbl };
@@ -126,19 +139,19 @@ export function createFooter(): FooterRefs {
     href: "https://hasanyahsi.com",
     target: "_blank",
     rel: "noopener noreferrer",
-    class: "text-xs text-[var(--muted)] hover:text-[var(--primary)] transition-colors",
+    class: "text-xs text-[var(--muted)] hover:text-[var(--ink)] transition-colors",
   });
   const repoLink = el("a", {
     href: "https://github.com/hasanyahsitr/google-agent-atlas",
     target: "_blank",
     rel: "noopener noreferrer",
-    class: "text-xs text-[var(--muted)] hover:text-[var(--primary)] transition-colors",
+    class: "text-xs text-[var(--muted)] hover:text-[var(--ink)] transition-colors",
   });
   const dataLink = el("a", {
     href: "/data/latest.json",
     target: "_blank",
     rel: "noopener noreferrer",
-    class: "text-xs text-[var(--muted)] hover:text-[var(--primary)] transition-colors",
+    class: "text-xs text-[var(--muted)] hover:text-[var(--ink)] transition-colors",
   });
   const sponsorText = el("span", {});
   const sponsorBtn = el(
@@ -148,96 +161,83 @@ export function createFooter(): FooterRefs {
       target: "_blank",
       rel: "noopener noreferrer",
       class:
-        "inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-xl border border-[var(--sponsor-border)] bg-[var(--sponsor-bg)] text-[var(--sponsor)] hover:opacity-90 transition-opacity whitespace-nowrap",
+        "inline-flex items-center px-3 py-1.5 text-xs font-medium rounded-lg border border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] hover:opacity-90 transition-opacity whitespace-nowrap",
     },
-    [
-      svgIcon(
-        "0 0 24 24",
-        [
-          {
-            d: "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z",
-            fill: "currentColor",
-          },
-        ],
-        "w-3.5 h-3.5"
-      ),
-      sponsorText,
-    ]
+    [sponsorText]
   );
 
   const disclaimerEl = el("p", {
     class: "text-xs leading-relaxed text-[var(--muted)] m-0",
   });
 
-  const root = el(
-    "footer",
-    { class: "glass-card rounded-2xl p-4 sm:p-5 space-y-4 mt-4" },
-    [
-      el(
-        "div",
-        { class: "flex flex-col lg:flex-row lg:items-end justify-between gap-4" },
-        [
-          el("div", { class: "max-w-xl space-y-1" }, [captionEl, metaEl]),
-          el("div", { class: "grid grid-cols-3 sm:grid-cols-5 gap-x-6 gap-y-2 shrink-0" }, [
-            kRepos.node,
-            kLayers.node,
-            kStars.node,
-            kForks.node,
-            kActive.node,
-          ]),
-        ]
-      ),
-      el(
-        "div",
-        {
-          class:
-            "pt-3 border-t border-[var(--border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-3",
-        },
-        [
-          el("div", { class: "flex flex-wrap items-center gap-x-4 gap-y-1.5" }, [
-            el(
-              "a",
-              {
-                href: "https://github.com/hasanyahsitr",
-                target: "_blank",
-                rel: "noopener noreferrer",
-                class: "hover:underline",
-              },
-              [maintainerText]
-            ),
-            websiteLink,
-            repoLink,
-            dataLink,
-          ]),
-          sponsorBtn,
-        ]
-      ),
-      disclaimerEl,
-    ]
-  );
+  const root = el("footer", { class: "matte-card p-5 space-y-4 mt-4" }, [
+    el("div", { class: "flex flex-col lg:flex-row lg:items-end justify-between gap-4" }, [
+      el("div", { class: "max-w-xl space-y-1" }, [captionEl, metaEl]),
+      el("div", { class: "grid grid-cols-3 sm:grid-cols-5 gap-x-6 gap-y-2 shrink-0" }, [
+        kRepos.node,
+        kLayers.node,
+        kStars.node,
+        kForks.node,
+        kActive.node,
+      ]),
+    ]),
+    el(
+      "div",
+      {
+        class:
+          "pt-3 border-t border-[var(--border-subtle)] flex flex-col md:flex-row md:items-center justify-between gap-3",
+      },
+      [
+        el("div", { class: "flex flex-wrap items-center gap-x-4 gap-y-1.5" }, [
+          el(
+            "a",
+            {
+              href: "https://github.com/hasanyahsitr",
+              target: "_blank",
+              rel: "noopener noreferrer",
+              class: "hover:underline",
+            },
+            [maintainerText]
+          ),
+          websiteLink,
+          repoLink,
+          dataLink,
+        ]),
+        sponsorBtn,
+      ]
+    ),
+    disclaimerEl,
+  ]);
 
   return {
     root,
     atlasHud,
-    update({ locale, view, snapshotDate, orgCount, kpis }) {
+    update({ locale, view, snapshotDate, orgCount, exploredCount, kpis }) {
       const t = I18N[locale];
       const isAtlas = view === "atlas";
       atlasHud.hidden = !isAtlas;
       root.hidden = isAtlas;
 
-      // Floating Atlas HUD
-      blData.textContent = t.footerData;
-      blDisclaimer.textContent = locale === "tr" ? "Bağımsız · Google ile bağlantısız" : "Independent · Not Google LLC";
-      hRepos.val.textContent = formatNumber(kpis.repos, locale);
-      hRepos.lbl.textContent = t.kpiRepos.toLowerCase();
+      blData.textContent = locale === "tr" ? "Açık JSON" : "Open JSON";
+      blDisclaimer.textContent =
+        locale === "tr" ? "Google ile bağlantısızdır" : "Not affiliated with Google LLC";
+      hLayers.val.textContent = String(kpis.layers);
+      hLayers.lbl.textContent = locale === "tr" ? "katman" : "layers";
       hOrgs.val.textContent = String(orgCount);
-      hOrgs.lbl.textContent = locale === "tr" ? "org" : "orgs";
+      hOrgs.lbl.textContent = "orgs";
+      hRepos.val.textContent = formatNumber(kpis.repos, locale);
+      hRepos.lbl.textContent = "repos";
       hStars.val.textContent = formatNumber(kpis.stars, locale);
-      hStars.lbl.textContent = t.kpiStars.toLowerCase();
-      hActive.val.textContent = `${kpis.active30Pct}%`;
-      hActive.lbl.textContent = locale === "tr" ? "aktif" : "active 30d";
+      hStars.lbl.textContent = locale === "tr" ? "yıldız" : "stars";
 
-      // Full Footer for Stack & Pulse
+      if (exploredCount > 0) {
+        hExploredWrap.hidden = false;
+        hExplored.val.textContent = `${exploredCount}/${kpis.repos}`;
+        hExplored.lbl.textContent = locale === "tr" ? "incelendi" : "explored";
+      } else {
+        hExploredWrap.hidden = true;
+      }
+
       captionEl.textContent = view === "stack" ? t.captionStack : t.captionPulse;
       metaEl.textContent = `${t.footerMetaPrefix} · ${snapshotDate} · MIT / Apache-2.0`;
 

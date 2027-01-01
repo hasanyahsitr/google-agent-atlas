@@ -3,145 +3,100 @@
 :root {
   color-scheme: dark;
 
-  /* Nocturnal Cosmic Dark palette (default — inspired by aiskilltree.xyz) */
-  --bg-dark: #0b0914;
-  --card-dark: rgba(15, 21, 36, 0.78);
-  --card-solid-dark: #111828;
-  --hud-bg-dark: rgba(14, 20, 36, 0.74);
-  --subtle-dark: rgba(255, 255, 255, 0.055);
-  --subtle-solid-dark: #182034;
+  /* Authentic nocturnal cosmic palette — monochrome + single warm solar-amber accent */
+  --space-dark: #0f0b18;
+  --surface-dark: #131a2a;
+  --panel-dark: rgba(14, 19, 32, 0.88);
+  --panel-solid-dark: #0f1422;
+  --card-dark: rgba(17, 23, 38, 0.82);
+  --card-hover-dark: rgba(24, 32, 52, 0.92);
+  --subtle-dark: rgba(255, 255, 255, 0.045);
   --ink-dark: #f7f8ff;
   --mid-dark: #c5ccda;
-  --muted-dark: #9aa7bc;
-  --border-dark: rgba(255, 255, 255, 0.16);
-  --border-subtle-dark: rgba(255, 255, 255, 0.09);
-  --primary-dark: #7cb3ff;
-  --primary-ink-dark: #090f1d;
-  --accent-warm-dark: #ffba87;
-  --success-dark: #34d399;
-  --success-bg-dark: rgba(16, 185, 129, 0.14);
-  --sponsor-dark: #ff9bb3;
-  --sponsor-bg-dark: rgba(244, 114, 182, 0.14);
-  --sponsor-border-dark: rgba(244, 114, 182, 0.34);
-  --official-dark: #a6cbff;
-  --official-bg-dark: rgba(96, 165, 250, 0.14);
-  --note-bg-dark: rgba(96, 165, 250, 0.09);
-  --note-border-dark: rgba(124, 179, 255, 0.25);
+  --muted-dark: #94a1b7;
+  --line-dark: rgba(255, 255, 255, 0.14);
+  --line-soft-dark: rgba(255, 255, 255, 0.08);
+  --accent-dark: #ffba87;
+  --accent-hover-dark: #ffd5ab;
+  --accent-soft-dark: rgba(255, 186, 135, 0.11);
+  --accent-border-dark: rgba(255, 186, 135, 0.34);
+  --accent-ink-dark: #14111a;
+  --done-dark: #e6d5c3;
 
-  /* Crisp Light Editorial palette (optional toggle) */
-  --bg-light: #f6f4ef;
-  --card-light: rgba(255, 255, 255, 0.88);
-  --card-solid-light: #ffffff;
-  --hud-bg-light: rgba(255, 255, 255, 0.86);
-  --subtle-light: rgba(22, 26, 34, 0.045);
-  --subtle-solid-light: #eeeae1;
-  --ink-light: #161a22;
-  --mid-light: #353e4e;
-  --muted-light: #505a68;
-  --border-light: rgba(22, 26, 34, 0.14);
-  --border-subtle-light: rgba(22, 26, 34, 0.08);
-  --primary-light: #0b57d0;
-  --primary-ink-light: #ffffff;
-  --accent-warm-light: #b45309;
-  --success-light: #047857;
-  --success-bg-light: rgba(4, 120, 87, 0.1);
-  --sponsor-light: #be185d;
-  --sponsor-bg-light: rgba(190, 24, 93, 0.08);
-  --sponsor-border-light: rgba(190, 24, 93, 0.28);
-  --official-light: #0b57d0;
-  --official-bg-light: rgba(11, 87, 208, 0.08);
-  --note-bg-light: rgba(11, 87, 208, 0.06);
-  --note-border-light: rgba(11, 87, 208, 0.22);
+  /* Warm archival light theme (optional toggle) */
+  --space-light: #f5f2ec;
+  --surface-light: #ebe7de;
+  --panel-light: rgba(255, 253, 249, 0.92);
+  --panel-solid-light: #fffdf9;
+  --card-light: rgba(255, 253, 249, 0.88);
+  --card-hover-light: #ffffff;
+  --subtle-light: rgba(20, 17, 26, 0.045);
+  --ink-light: #16141d;
+  --mid-light: #3d3a48;
+  --muted-light: #5c5868;
+  --line-light: rgba(20, 17, 26, 0.14);
+  --line-soft-light: rgba(20, 17, 26, 0.08);
+  --accent-light: #a64a17;
+  --accent-hover-light: #873a0f;
+  --accent-soft-light: rgba(166, 74, 23, 0.09);
+  --accent-border-light: rgba(166, 74, 23, 0.32);
+  --accent-ink-light: #fffaf5;
+  --done-light: #3d3a48;
 
-  /* Luminous 5-layer hues (WCAG AA compliant in both modes) */
-  --layer-skills-dark: #60a5fa;
-  --layer-foundation-dark: #2dd4bf;
-  --layer-infra-dark: #fbbf24;
-  --layer-security-dark: #fb7185;
-  --layer-kits-dark: #38bdf8;
-
-  --layer-skills-light: #1d4ed8;
-  --layer-foundation-light: #0f766e;
-  --layer-infra-light: #b45309;
-  --layer-security-light: #be123c;
-  --layer-kits-light: #0369a1;
-
-  /* Default dark assignments */
-  --bg: var(--bg-dark);
+  /* Active bindings (default dark) */
+  --bg: var(--space-dark);
+  --surface: var(--surface-dark);
+  --panel: var(--panel-dark);
+  --panel-solid: var(--panel-solid-dark);
   --card: var(--card-dark);
-  --card-solid: var(--card-solid-dark);
-  --hud-bg: var(--hud-bg-dark);
+  --card-hover: var(--card-hover-dark);
   --subtle: var(--subtle-dark);
-  --subtle-solid: var(--subtle-solid-dark);
   --ink: var(--ink-dark);
   --mid: var(--mid-dark);
   --muted: var(--muted-dark);
-  --border: var(--border-dark);
-  --border-subtle: var(--border-subtle-dark);
-  --primary: var(--primary-dark);
-  --primary-ink: var(--primary-ink-dark);
-  --accent-warm: var(--accent-warm-dark);
-  --success: var(--success-dark);
-  --success-bg: var(--success-bg-dark);
-  --sponsor: var(--sponsor-dark);
-  --sponsor-bg: var(--sponsor-bg-dark);
-  --sponsor-border: var(--sponsor-border-dark);
-  --official: var(--official-dark);
-  --official-bg: var(--official-bg-dark);
-  --note-bg: var(--note-bg-dark);
-  --note-border: var(--note-border-dark);
+  --border: var(--line-dark);
+  --border-subtle: var(--line-soft-dark);
+  --accent: var(--accent-dark);
+  --accent-hover: var(--accent-hover-dark);
+  --accent-soft: var(--accent-soft-dark);
+  --accent-border: var(--accent-border-dark);
+  --accent-ink: var(--accent-ink-dark);
+  --done: var(--done-dark);
 
-  --layer-skills: var(--layer-skills-dark);
-  --layer-foundation: var(--layer-foundation-dark);
-  --layer-infra: var(--layer-infra-dark);
-  --layer-security: var(--layer-security-dark);
-  --layer-kits: var(--layer-kits-dark);
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --scrollbar-track: #0c0913;
+  --scrollbar-thumb: #3c3a4c;
 
-  --scrollbar-track: #111524;
-  --scrollbar-thumb: #4b556b;
-
-  /* Sync meta[name="color-scheme"] override back into CSS color-scheme and tokens */
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
-    --bg: var(--bg-light);
+    --bg: var(--space-light);
+    --surface: var(--surface-light);
+    --panel: var(--panel-light);
+    --panel-solid: var(--panel-solid-light);
     --card: var(--card-light);
-    --card-solid: var(--card-solid-light);
-    --hud-bg: var(--hud-bg-light);
+    --card-hover: var(--card-hover-light);
     --subtle: var(--subtle-light);
-    --subtle-solid: var(--subtle-solid-light);
     --ink: var(--ink-light);
     --mid: var(--mid-light);
     --muted: var(--muted-light);
-    --border: var(--border-light);
-    --border-subtle: var(--border-subtle-light);
-    --primary: var(--primary-light);
-    --primary-ink: var(--primary-ink-light);
-    --accent-warm: var(--accent-warm-light);
-    --success: var(--success-light);
-    --success-bg: var(--success-bg-light);
-    --sponsor: var(--sponsor-light);
-    --sponsor-bg: var(--sponsor-bg-light);
-    --sponsor-border: var(--sponsor-border-light);
-    --official: var(--official-light);
-    --official-bg: var(--official-bg-light);
-    --note-bg: var(--note-bg-light);
-    --note-border: var(--note-border-light);
+    --border: var(--line-light);
+    --border-subtle: var(--line-soft-light);
+    --accent: var(--accent-light);
+    --accent-hover: var(--accent-hover-light);
+    --accent-soft: var(--accent-soft-light);
+    --accent-border: var(--accent-border-light);
+    --accent-ink: var(--accent-ink-light);
+    --done: var(--done-light);
 
-    --layer-skills: var(--layer-skills-light);
-    --layer-foundation: var(--layer-foundation-light);
-    --layer-infra: var(--layer-infra-light);
-    --layer-security: var(--layer-security-light);
-    --layer-kits: var(--layer-kits-light);
-
-    --scrollbar-track: #ebe6dc;
-    --scrollbar-thumb: #768090;
+    --scrollbar-track: #e9e4da;
+    --scrollbar-thumb: #8f8a80;
   }
 
-  accent-color: var(--primary);
+  accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-/* Explicit theme toggle icon visibility */
+/* Theme toggle icon branching */
 .theme-icon-to-light {
   display: inline-flex;
 }
@@ -159,7 +114,7 @@ html,
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   margin: 0;
   padding: 0;
@@ -167,65 +122,69 @@ body {
   overflow-x: hidden;
 }
 
-/* Ambient cosmic sky radial backdrop */
-body::before {
+/* Fine photographic deep-space film grain (subtle, tactile, anti-flat-AI texture) */
+body::after {
   content: "";
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   pointer-events: none;
-  background:
-    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(74, 114, 210, 0.14), transparent 65%),
-    radial-gradient(ellipse 90% 45% at 50% 108%, rgba(96, 165, 250, 0.16), transparent 65%);
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
-:root:has(> head > meta[name="color-scheme"][content="light"]) body::before {
-  background:
-    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(11, 87, 208, 0.06), transparent 65%),
-    radial-gradient(ellipse 90% 45% at 50% 108%, rgba(11, 87, 208, 0.09), transparent 65%);
+:root:has(> head > meta[name="color-scheme"][content="light"]) body::after {
+  opacity: 0.025;
 }
 
-/* Display typography inspired by aiskilltree.xyz */
+/* Monumental tight-tracked neo-grotesk display scale */
 .font-display {
-  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.045em;
-  line-height: 1.03;
-  font-weight: 550;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  letter-spacing: -0.052em;
+  line-height: 1.02;
+  font-weight: 500;
 }
 
-.font-editorial {
-  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
-  letter-spacing: 0.055em;
-}
-
-/* Frosted cosmic glass surfaces */
-.glass-hud {
-  background-color: var(--hud-bg);
+/* Matte architectural HUD bar & cards (10px radius, restrained 1px hairline) */
+.hud-bar {
+  background-color: var(--panel);
   border: 1px solid var(--border);
+  border-radius: 10px;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .glass-hud {
-  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
 }
 
-.glass-card {
+.matte-card {
   background-color: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
+/* Focused skill/repo rectangular chip (matches aiskilltree.xyz restraint) */
+.skill-chip {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 7px 12px;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+.skill-chip:hover {
+  background-color: var(--card-hover);
+  border-color: var(--accent-border);
+}
+
 /* Focus indicators — WCAG 2.1 AA */
 :is(button, a, select, input, [role="tab"], [tabindex="0"]):focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Accessible tablist active underline — border-based for Forced Colors Mode, zero layout shift */
+/* Accessible tablist active underline — border-based for Forced Colors Mode */
 [role="tab"] {
   position: relative;
-  transition: color 0.16s ease;
+  transition: color 0.14s ease;
 }
 [role="tab"][aria-selected="true"] {
   color: var(--ink);
@@ -233,12 +192,10 @@ body::before {
 [role="tab"][aria-selected="true"]::after {
   content: "";
   position: absolute;
-  inset: auto 8px 2px;
-  border-block-end: 2px solid var(--primary);
-  border-radius: 999px;
+  inset: auto 8px 0;
+  border-block-end: 2px solid var(--accent);
 }
 
-/* Tabpanel reset: keep hidden="until-found" free of blank strips */
 [role="tabpanel"] {
   padding: 0;
   margin: 0;
@@ -257,21 +214,70 @@ body::before {
   transition: background-color 0.14s ease;
 }
 .ledger-row:hover {
-  background-color: color-mix(in srgb, var(--primary) 8%, transparent);
+  background-color: var(--subtle);
 }
 
-/* Native Modal Dialog — Modern Web Guidance: scroll containment & top-layer transitions */
+/* Slide-over matte detail sidebar drawer (.sidebar) */
+.sidebar-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 44;
+  background-color: rgba(3, 5, 12, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sidebar-scrim.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.sidebar-drawer {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  width: min(440px, 100vw);
+  background-color: var(--panel-solid);
+  border-left: 1px solid var(--border);
+  box-shadow: -24px 0 64px rgba(0, 0, 0, 0.42);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s;
+  overscroll-behavior: contain;
+}
+.sidebar-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-drawer {
+    transform: none;
+    opacity: 0;
+    transition: opacity 0.1s ease, visibility 0.1s;
+  }
+  .sidebar-drawer.is-open {
+    opacity: 1;
+  }
+}
+
+/* Native Modal Dialog (used for ⌘K / F global search) */
 dialog:modal {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(3, 7, 19, 0);
+  background-color: rgba(3, 5, 12, 0);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition-property: background-color, display, overlay;
-  transition-duration: 0.22s;
+  transition-duration: 0.2s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
@@ -280,15 +286,16 @@ dialog {
   margin: auto;
   opacity: 0;
   color: var(--ink);
-  background-color: var(--card-solid);
+  background-color: var(--panel-solid);
   border: 1px solid var(--border);
+  border-radius: 12px;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.22s;
+  transition-duration: 0.2s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.97) translateY(8px);
+    transform: scale(0.98) translateY(6px);
   }
   @media (prefers-reduced-motion: reduce) {
     transition-duration: 0.1s;
@@ -308,31 +315,19 @@ dialog[open]:where(:not([data-closing])) {
     transform: scale(1) translateY(0);
 
     @starting-style {
-      transform: scale(0.97) translateY(8px);
+      transform: scale(0.98) translateY(6px);
     }
   }
 }
 
 dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(3, 7, 19, 0.68);
+  background-color: rgba(3, 5, 12, 0.72);
 
   @starting-style {
-    background-color: rgba(3, 7, 19, 0);
+    background-color: rgba(3, 5, 12, 0);
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  dialog::backdrop {
-    transition-duration: 0.1s;
-  }
-}
-
-#viz-tooltip {
-  pointer-events: none;
-  transition: opacity 0.1s ease;
-}
-
-/* Arch stage cursor states */
 #arch-stage {
   touch-action: pan-y;
   cursor: grab;
@@ -344,7 +339,11 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   cursor: pointer;
 }
 
-/* Legacy scrollbar fallback */
+#viz-tooltip {
+  pointer-events: none;
+  transition: opacity 0.1s ease;
+}
+
 @supports not (scrollbar-color: auto) {
   ::-webkit-scrollbar {
     width: 10px;

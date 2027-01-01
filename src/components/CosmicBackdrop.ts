@@ -17,25 +17,27 @@ export interface CosmicBackdropRefs {
   destroy: () => void;
 }
 
-const TINTS_DARK = ["#f7f8ff", "#cfe0ff", "#ffdfc2", "#d8f5ee"];
+const STAR_TINTS = ["#ffffff", "#f5f7ff", "#dbe5ff", "#ffe9d2"];
 
 function createStars(count: number): Star[] {
-  // Deterministic pseudo-random seed for calm, reproducible star placement
-  let seed = 42197;
+  let seed = 88173;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
   return Array.from({ length: count }, (_, i) => {
-    const depth = 0.25 + rand() * 0.95;
+    const depth = 0.25 + rand() * 0.9;
+    // Pinpoint astronomical dust rather than oversized cartoon dots
+    const r = rand();
+    const size = r > 0.96 ? 1.25 : r > 0.78 ? 0.85 : 0.45 + rand() * 0.25;
     return {
       x: rand(),
       y: rand(),
-      size: 0.45 + Math.pow(rand(), 2.2) * 1.65,
-      alpha: 0.16 + rand() * 0.68,
-      speed: 0.000018 + rand() * 0.000045,
+      size,
+      alpha: r > 0.94 ? 0.78 : 0.14 + rand() * 0.42,
+      speed: 0.00001 + rand() * 0.000024,
       depth,
-      tint: TINTS_DARK[i % TINTS_DARK.length],
+      tint: STAR_TINTS[i % STAR_TINTS.length],
     };
   });
 }
@@ -47,7 +49,7 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
     class: "fixed inset-0 z-0 pointer-events-none w-full h-full",
   }) as HTMLCanvasElement;
 
-  const stars = createStars(210);
+  const stars = createStars(280);
   const reducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -77,22 +79,32 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
     ctx.clearRect(0, 0, width, height);
 
     const dark = getEffectiveScheme() === "dark";
-    px += (targetPx - px) * 0.05;
-    py += (targetPy - py) * 0.05;
+    px += (targetPx - px) * 0.04;
+    py += (targetPy - py) * 0.04;
+
+    if (!dark) {
+      // Archival paper stays serene and clean with barely perceptible flecks
+      for (let i = 0; i < stars.length; i += 3) {
+        const s = stars[i];
+        ctx.globalAlpha = s.alpha * 0.08;
+        ctx.fillStyle = "#5c5868";
+        ctx.fillRect(s.x * width, s.y * height, s.size, s.size);
+      }
+      ctx.globalAlpha = 1;
+      return;
+    }
 
     for (const s of stars) {
       if (drift) {
         s.y -= s.speed * s.depth;
         if (s.y < -0.02) s.y = 1.02;
       }
-
       const sx = s.x * width + px * s.depth;
       const sy = s.y * height + py * s.depth;
-
-      ctx.globalAlpha = dark ? s.alpha : s.alpha * 0.2;
-      ctx.fillStyle = dark ? s.tint : "#64748b";
+      ctx.globalAlpha = s.alpha;
+      ctx.fillStyle = s.tint;
       ctx.beginPath();
-      ctx.arc(sx, sy, dark ? s.size : Math.max(0.6, s.size * 0.8), 0, Math.PI * 2);
+      ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -111,19 +123,16 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
 
   const onMove = (e: PointerEvent) => {
     if (reducedMotion || width < 1 || height < 1) return;
-    targetPx = ((e.clientX / width) - 0.5) * -18;
-    targetPy = ((e.clientY / height) - 0.5) * -14;
+    targetPx = (e.clientX / width - 0.5) * -12;
+    targetPy = (e.clientY / height - 0.5) * -9;
   };
 
   resize();
   window.addEventListener("resize", onResize, { passive: true });
   window.addEventListener("pointermove", onMove, { passive: true });
 
-  if (reducedMotion) {
-    renderFrame(false);
-  } else {
-    rafId = requestAnimationFrame(loop);
-  }
+  if (reducedMotion) renderFrame(false);
+  else rafId = requestAnimationFrame(loop);
 
   return {
     canvas,

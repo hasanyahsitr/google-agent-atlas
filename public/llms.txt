@@ -5,7 +5,7 @@
 Curated and maintained by Hasan Yahşi (@hasanyahsitr) — https://hasanyahsi.com
 
 ## Views
-- [Atlas (Radial Ensemble Map)](https://atlas.hasanyahsi.com/): Interactive visualization connecting multi-repo human contributors and official repositories across 5 layers (`skills`, `foundation`, `infra`, `security`, `kits`).
+- [Atlas (Interactive Horizon Map)](https://atlas.hasanyahsi.com/): Interactive planetary horizon arch browsing official repositories across 5 architectural layers and 12 Google GitHub organizations, with a slide-over detail drawer, explored progress tracking, and Curator's Field Notes.
 - [Stack (Blueprint & Curator's Field Notes)](https://atlas.hasanyahsi.com/?view=stack): Filterable 5-layer architecture explorer with experience-backed engineering notes by `@hasanyahsitr`.
 - [Pulse (Momentum Radar)](https://atlas.hasanyahsi.com/?view=pulse): Daily GitHub Actions sync tracking star deltas (7d/30d), latest releases, recent pushes, and newly discovered agent repos.
 

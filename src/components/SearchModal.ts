@@ -1,8 +1,7 @@
-import { I18N, formatCompact, formatNumber } from "../data/i18n";
-import { LAYER_MAP } from "../data/layers";
+import { I18N, formatCompact } from "../data/i18n";
 import { searchAtlas, type AtlasIndex, type SearchResultItem } from "../lib/atlas-index";
 import { attachDialogLightDismiss, closeTopLayer } from "../lib/dialog";
-import { clearChildren, el, initials } from "../lib/dom";
+import { clearChildren, el } from "../lib/dom";
 import type { LayerId, Locale } from "../types/atlas";
 
 export interface SearchModalCallbacks {
@@ -23,14 +22,14 @@ export function createSearchModal(
   index: AtlasIndex,
   callbacks: SearchModalCallbacks
 ): SearchModalRefs {
-  const titleEl = el("h2", { id: "find-title", class: "text-sm font-semibold text-[var(--ink)] m-0" });
+  const titleEl = el("h2", { id: "find-title", class: "text-sm font-medium text-[var(--ink)] m-0" });
   const closeBtn = el(
     "button",
     {
       type: "button",
       id: "find-close-btn",
       class:
-        "px-2 py-1 text-xs font-mono rounded border border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
+        "px-2 py-1 text-[11px] font-mono rounded-md border border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
     },
     ["Esc"]
   );
@@ -52,15 +51,12 @@ export function createSearchModal(
       id: "find-dialog",
       closedby: "any",
       "aria-labelledby": "find-title",
-      class: "rounded-xl p-0 w-[calc(100%-24px)] max-w-lg max-h-[82vh] shadow-2xl overflow-hidden",
+      class: "p-0 w-[calc(100%-24px)] max-w-lg max-h-[82vh] shadow-2xl overflow-hidden",
     },
     [
       el(
         "div",
-        {
-          class:
-            "flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border-subtle)]",
-        },
+        { class: "flex items-center justify-between gap-2 px-4 py-3 border-b border-[var(--border-subtle)]" },
         [titleEl, closeBtn]
       ),
       el("div", { class: "p-3 border-b border-[var(--border-subtle)]" }, [input]),
@@ -99,81 +95,48 @@ export function createSearchModal(
       const sel = i === activeIdx;
       let inner: HTMLElement[];
       if (entry.type === "repo") {
-        const lDef = LAYER_MAP.get(entry.repo.layer);
         inner = [
-          el("div", { class: "flex items-center gap-2 min-w-0" }, [
-            el("span", {
-              class: "w-2 h-2 rounded-full shrink-0",
-              style: `background-color: var(${lDef?.colorVar ?? "--primary"})`,
-            }),
-            el("div", { class: "min-w-0" }, [
-              el("div", { class: "text-xs font-semibold text-[var(--ink)] truncate" }, [
-                entry.repo.full_name,
-              ]),
-              el("div", { class: "text-xs text-[var(--muted)] truncate" }, [
-                locale === "tr" ? entry.repo.desc_tr : entry.repo.desc_en,
-              ]),
+          el("div", { class: "min-w-0" }, [
+            el("div", { class: "text-xs font-medium text-[var(--ink)] truncate" }, [
+              entry.repo.full_name,
+            ]),
+            el("div", { class: "text-[11px] text-[var(--muted)] truncate" }, [
+              locale === "tr" ? entry.repo.desc_tr : entry.repo.desc_en,
             ]),
           ]),
-          el("span", { class: "font-mono text-xs tabular-nums text-[var(--muted)] shrink-0" }, [
-            `★ ${formatCompact(entry.repo.stars)}`,
+          el("span", { class: "font-mono text-[11px] tabular-nums text-[var(--muted)] shrink-0" }, [
+            formatCompact(entry.repo.stars),
           ]),
         ];
       } else if (entry.type === "org") {
         inner = [
           el("div", { class: "min-w-0" }, [
-            el("div", { class: "text-xs font-mono font-semibold text-[var(--ink)] truncate" }, [
+            el("div", { class: "text-xs font-mono font-medium text-[var(--ink)] truncate" }, [
               entry.org,
             ]),
-            el("div", { class: "text-xs text-[var(--muted)]" }, [
-              `${entry.count} ${t.reposLabel}`,
-            ]),
+            el("div", { class: "text-[11px] text-[var(--muted)]" }, [`${entry.count} ${t.reposLabel}`]),
           ]),
-          el("span", { class: "text-xs text-[var(--primary)] shrink-0" }, [t.orgTag]),
+          el("span", { class: "text-[11px] font-mono text-[var(--accent)] shrink-0" }, [t.orgTag]),
         ];
       } else if (entry.type === "layer") {
-        const lDef = LAYER_MAP.get(entry.layerId);
         inner = [
-          el("div", { class: "flex items-center gap-2 min-w-0" }, [
-            el("span", {
-              class: "w-2.5 h-2.5 rounded-sm shrink-0",
-              style: `background-color: var(${lDef?.colorVar ?? "--primary"})`,
-            }),
-            el("div", { class: "min-w-0" }, [
-              el("div", { class: "text-xs font-semibold text-[var(--ink)] truncate" }, [
-                entry.label,
-              ]),
-              el("div", { class: "text-xs text-[var(--muted)]" }, [
-                `${entry.count} ${t.reposLabel}`,
-              ]),
-            ]),
+          el("div", { class: "min-w-0" }, [
+            el("div", { class: "text-xs font-medium text-[var(--ink)] truncate" }, [entry.label]),
+            el("div", { class: "text-[11px] text-[var(--muted)]" }, [`${entry.count} ${t.reposLabel}`]),
           ]),
-          el("span", { class: "text-xs text-[var(--primary)] shrink-0" }, [t.layerTag]),
+          el("span", { class: "text-[11px] font-mono text-[var(--accent)] shrink-0" }, [t.layerTag]),
         ];
       } else {
         inner = [
-          el("div", { class: "flex items-center gap-2 min-w-0" }, [
-            el(
-              "span",
-              {
-                class:
-                  "w-5 h-5 rounded-full bg-[var(--subtle)] border border-[var(--border)] flex items-center justify-center text-[10px] font-mono font-semibold shrink-0",
-              },
-              [initials(entry.builder.login)]
-            ),
-            el("div", { class: "min-w-0" }, [
-              el("div", { class: "text-xs font-mono font-semibold text-[var(--ink)] truncate" }, [
-                `@${entry.builder.login}`,
-              ]),
-              el("div", { class: "text-xs text-[var(--muted)]" }, [
-                `${entry.builder.repos.length} ${t.reposLabel} · ${formatNumber(
-                  entry.builder.commits,
-                  locale
-                )} ${t.commitsLabel}`,
-              ]),
+          el("div", { class: "min-w-0" }, [
+            el("div", { class: "text-xs font-mono font-medium text-[var(--ink)] truncate" }, [
+              `@${entry.builder.login}`,
+            ]),
+            el("div", { class: "text-[11px] text-[var(--muted)]" }, [
+              `${entry.builder.repos.length} ${t.reposLabel}`,
             ]),
           ]),
-          el("span", { class: "text-xs text-[var(--primary)] shrink-0" }, [t.builderTag]),
+          el("span", { class: "text-[11px] font-mono text-[var(--accent)] shrink-0" }, ["Atlas →"]),
         ];
       }
 

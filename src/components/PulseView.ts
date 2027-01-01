@@ -56,30 +56,25 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     class: "block w-full h-full cursor-pointer",
     role: "img",
     "aria-label":
-      "Radial momentum radar ordering tracked Google agent repositories clockwise by most recent push date.",
+      "Astronomical momentum dial ordering tracked Google agent repositories clockwise by most recent push date.",
   }) as HTMLCanvasElement;
 
   const canvasWrap = el(
     "div",
-    {
-      id: "pulse-canvas-wrap",
-      class: "relative w-full h-[300px] sm:h-[400px]",
-    },
+    { id: "pulse-canvas-wrap", class: "relative w-full h-[290px] sm:h-[380px]" },
     [canvas]
   );
 
-  const highlightsGrid = el("div", {
-    class: "grid grid-cols-1 lg:grid-cols-3 gap-3",
-  });
+  const highlightsGrid = el("div", { class: "grid grid-cols-1 lg:grid-cols-3 gap-3" });
 
   const ledgerHeading = el("h2", {
-    class: "text-xs font-semibold uppercase tracking-wider text-[var(--muted)] m-0",
+    class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] m-0",
   });
   const sortLabel = el("label", { for: "pulse-sort", class: "text-[var(--muted)]" });
   const sortSelect = el("select", {
     id: "pulse-sort",
     class:
-      "px-2 py-1 text-xs rounded-md border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
+      "px-2.5 py-1 text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
   }) as HTMLSelectElement;
   sortSelect.addEventListener("change", () =>
     callbacks.onChangeSort(sortSelect.value as PulseSort)
@@ -105,51 +100,40 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     },
     [
       el("div", { class: "space-y-4" }, [
-        // Top Radar Card
-        el(
-          "div",
-          { class: "glass-card rounded-2xl overflow-hidden" },
-          [
-            el(
-              "div",
-              {
-                class:
-                  "flex flex-wrap items-center justify-between gap-2 px-3 sm:px-4 py-2 border-b border-[var(--border-subtle)] text-xs",
-              },
-              [recencyFiltersWrap, syncBadge]
-            ),
-            canvasWrap,
-          ]
-        ),
-        // 3-Column Highlights
+        el("div", { class: "matte-card overflow-hidden" }, [
+          el(
+            "div",
+            {
+              class:
+                "flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)] text-xs",
+            },
+            [recencyFiltersWrap, syncBadge]
+          ),
+          canvasWrap,
+        ]),
         highlightsGrid,
-        // Sortable Momentum Ledger
-        el(
-          "div",
-          { class: "glass-card rounded-2xl overflow-hidden" },
-          [
-            el(
-              "div",
-              {
-                class:
-                  "flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)]",
-              },
-              [ledgerHeading, el("div", { class: "flex items-center gap-1.5 text-xs" }, [sortLabel, sortSelect])]
-            ),
-            el("div", { class: "overflow-x-auto" }, [
-              el("table", { class: "w-full text-left border-collapse text-xs" }, [
-                el("thead", {}, [
-                  el(
-                    "tr",
-                    { class: "border-b border-[var(--border-subtle)] text-[var(--muted)] font-medium" },
-                    [thRepo, thLayer, thLang, thStars, thDelta7, thForks, thRelease, thPush]
-                  ),
-                ]),
-                tbody,
+        el("div", { class: "matte-card overflow-hidden" }, [
+          el(
+            "div",
+            {
+              class:
+                "flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)]",
+            },
+            [ledgerHeading, el("div", { class: "flex items-center gap-1.5 text-xs" }, [sortLabel, sortSelect])]
+          ),
+          el("div", { class: "overflow-x-auto" }, [
+            el("table", { class: "w-full text-left border-collapse text-xs" }, [
+              el("thead", {}, [
+                el(
+                  "tr",
+                  { class: "border-b border-[var(--border-subtle)] text-[var(--muted)] font-medium" },
+                  [thRepo, thLayer, thLang, thStars, thDelta7, thForks, thRelease, thPush]
+                ),
               ]),
+              tbody,
             ]),
-          ]
-        ),
+          ]),
+        ]),
       ]),
     ]
   );
@@ -174,27 +158,27 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     const H = rect.height;
     const cx = W / 2;
     const cy = H / 2;
-    const innerR = Math.min(W, H) * 0.24;
-    const maxSpike = Math.min(W, H) * 0.2;
+    const innerR = Math.min(W, H) * 0.25;
+    const maxSpike = Math.min(W, H) * 0.19;
     const pal = getCanvasPalette();
 
     ctx.clearRect(0, 0, W, H);
 
-    // Soft cosmic center aura
-    const aura = ctx.createRadialGradient(cx, cy, innerR * 0.2, cx, cy, innerR + maxSpike * 1.1);
-    aura.addColorStop(0, pal.dark ? "rgba(124, 179, 255, 0.16)" : "rgba(11, 87, 208, 0.08)");
+    // Subtle warm solar corona behind the astronomical horology dial
+    const aura = ctx.createRadialGradient(cx, cy, innerR * 0.15, cx, cy, innerR + maxSpike * 1.15);
+    aura.addColorStop(0, pal.dark ? "rgba(255, 186, 135, 0.12)" : "rgba(166, 74, 23, 0.08)");
     aura.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(cx, cy, innerR + maxSpike * 1.1, 0, Math.PI * 2);
+    ctx.arc(cx, cy, innerR + maxSpike * 1.15, 0, Math.PI * 2);
     ctx.fill();
 
     [innerR, innerR + maxSpike * 0.5, innerR + maxSpike].forEach((r, i) => {
       ctx.beginPath();
       ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = pal.ring;
-      ctx.lineWidth = i === 0 ? 1.2 : 0.75;
-      ctx.setLineDash(i === 1 ? [3, 4] : []);
+      ctx.strokeStyle = pal.line;
+      ctx.lineWidth = i === 0 ? 1 : 0.7;
+      ctx.setLineDash(i === 1 ? [2, 5] : []);
       ctx.stroke();
     });
     ctx.setLineDash([]);
@@ -213,13 +197,9 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     ordered.forEach((repo, i) => {
       const angle = -Math.PI / 2 + (i / ordered.length) * Math.PI * 2;
       const d = daysSince(repo.pushed_at, index.dataset.snapshot_date);
-      const recencyWeight = Math.max(0.18, 1 - Math.min(d, 200) / 230);
+      const recencyWeight = Math.max(0.16, 1 - Math.min(d, 200) / 230);
       const starWeight = Math.log10(Math.max(repo.stars, 50)) / 5.1;
-      const deltaBoost =
-        typeof repo.delta_stars_7d === "number" && repo.delta_stars_7d > 0
-          ? Math.min(0.18, Math.log10(repo.delta_stars_7d + 1) / 14)
-          : 0;
-      const len = Math.max(14, maxSpike * (0.45 * recencyWeight + 0.55 * starWeight + deltaBoost));
+      const len = Math.max(12, maxSpike * (0.45 * recencyWeight + 0.55 * starWeight));
 
       const x1 = cx + Math.cos(angle) * innerR;
       const y1 = cy + Math.sin(angle) * innerR;
@@ -227,49 +207,50 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       const y2 = cy + Math.sin(angle) * (innerR + len);
       const isActive = activeIds.has(repo.full_name);
       const isHover = hoverRepoId === repo.full_name;
-      const color = pal.layerColors[repo.layer] ?? pal.primary;
+
+      // Astronomical palette: warm solar-amber for <=7d, silver for <=30d, muted slate older
+      const spikeColor =
+        d <= 7 ? pal.accent : d <= 30 ? pal.mid : pal.dark ? "#4b556b" : "#9c98a3";
 
       ctx.save();
       ctx.beginPath();
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
-      ctx.strokeStyle = isActive ? color : pal.dimChord;
-      ctx.lineWidth = isHover ? 6 : Math.max(2.8, Math.min(6, W / 220));
+      ctx.strokeStyle = isHover ? pal.ink : spikeColor;
+      ctx.lineWidth = isHover ? 4 : Math.max(2, Math.min(3.5, W / 300));
       ctx.lineCap = "round";
-      ctx.globalAlpha = isHover ? 1 : isActive ? 0.88 : 0.32;
+      ctx.globalAlpha = isHover ? 1 : isActive ? 0.9 : 0.2;
       ctx.stroke();
-
-      ctx.beginPath();
-      ctx.arc(x2, y2, isHover ? 4.5 : 2.5, 0, Math.PI * 2);
-      ctx.fillStyle = isActive ? (isHover ? pal.ink : color) : pal.dimText;
-      ctx.fill();
       ctx.restore();
 
       spikes.push({ repo, x1, y1, x2, y2 });
     });
 
-    const d7Count = activeRepos.filter((r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7).length;
+    const d7Count = activeRepos.filter(
+      (r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7
+    ).length;
+
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const hovered = hoverRepoId ? index.repoMap.get(hoverRepoId) : null;
     if (hovered) {
-      ctx.font = "600 12px ui-sans-serif, system-ui, sans-serif";
+      ctx.font = "500 12px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillStyle = pal.ink;
       ctx.fillText(hovered.name.slice(0, 18), cx, cy - 8);
-      ctx.font = "600 12px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.fillStyle = pal.layerColors[hovered.layer] ?? pal.primary;
+      ctx.font = "400 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillStyle = pal.accent;
       ctx.fillText(hovered.pushed_at, cx, cy + 10);
     } else {
-      ctx.font = "600 22px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.font = "500 28px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = pal.ink;
-      ctx.fillText(String(activeRepos.length), cx, cy - 10);
-      ctx.font = "400 12px ui-sans-serif, system-ui, sans-serif";
+      ctx.fillText(String(activeRepos.length), cx, cy - 9);
+      ctx.font = "400 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillStyle = pal.muted;
       ctx.fillText(
-        currentState.locale === "tr" ? `${d7Count} repo son 7g` : `${d7Count} pushed ≤7d`,
+        currentState.locale === "tr" ? `${d7Count} repo son 7g` : `${d7Count} active ≤7d`,
         cx,
-        cy + 14
+        cy + 16
       );
     }
     ctx.restore();
@@ -305,12 +286,12 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     if (hit) {
       const t = I18N[currentState.locale];
       callbacks.onShowTooltip(e.clientX, e.clientY, [
-        el("div", { class: "font-semibold" }, [hit.full_name]),
+        el("div", { class: "font-medium" }, [hit.full_name]),
         el("div", { class: "font-mono text-[var(--muted)] mt-0.5" }, [
           `${hit.pushed_at} (${t.daysAgo(daysSince(hit.pushed_at, index.dataset.snapshot_date))})`,
         ]),
-        el("div", { class: "font-mono tabular-nums mt-1" }, [
-          `★ ${formatNumber(hit.stars, currentState.locale)} · ⑂ ${formatNumber(hit.forks, currentState.locale)}`,
+        el("div", { class: "font-mono tabular-nums mt-1 text-[var(--accent)]" }, [
+          `${formatNumber(hit.stars, currentState.locale)} stars`,
         ]),
       ]);
     } else {
@@ -329,78 +310,63 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     if (hit) callbacks.onOpenRepo(hit.full_name);
   });
 
+  function togglePill(label: string, active: boolean, onClick: () => void): HTMLButtonElement {
+    const btn = el(
+      "button",
+      {
+        type: "button",
+        "aria-pressed": String(active),
+        class: [
+          "px-2 py-0.5 text-[11px] font-mono rounded-md border cursor-pointer transition-colors",
+          active
+            ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]"
+            : "bg-transparent text-[var(--muted)] border-[var(--border-subtle)] hover:text-[var(--ink)]",
+        ].join(" "),
+      },
+      [label]
+    );
+    btn.addEventListener("click", onClick);
+    return btn;
+  }
+
   function renderHighlights(state: PulseViewState): void {
     clearChildren(highlightsGrid);
     const t = I18N[state.locale];
     const pulse = index.dataset.pulse;
     const filteredRepos = filterRepos(index.dataset.repos, state.layer, state.org);
+    const allowedSet = new Set(filteredRepos.map((r) => r.full_name));
 
-    // Card 1: Rising Repos (7d / 30d)
+    // 1) Rising Momentum
     const is7 = state.risingWindow === "7d";
     const hasHistory = is7 ? Boolean(pulse?.has_7d_history) : Boolean(pulse?.has_30d_history);
     const risingEntries = (is7 ? pulse?.rising_7d : pulse?.rising_30d) ?? [];
 
-    const win7Btn = el(
-      "button",
-      {
-        type: "button",
-        "aria-pressed": String(is7),
-        class: [
-          "px-2 py-0.5 text-[11px] font-mono rounded border cursor-pointer",
-          is7
-            ? "bg-[var(--primary)] text-[var(--primary-ink)] border-[var(--primary)]"
-            : "bg-[var(--subtle)] text-[var(--muted)] border-[var(--border)]",
-        ].join(" "),
-      },
-      ["7d"]
-    );
-    const win30Btn = el(
-      "button",
-      {
-        type: "button",
-        "aria-pressed": String(!is7),
-        class: [
-          "px-2 py-0.5 text-[11px] font-mono rounded border cursor-pointer",
-          !is7
-            ? "bg-[var(--primary)] text-[var(--primary-ink)] border-[var(--primary)]"
-            : "bg-[var(--subtle)] text-[var(--muted)] border-[var(--border)]",
-        ].join(" "),
-      },
-      ["30d"]
-    );
-    win7Btn.addEventListener("click", () => callbacks.onSelectRisingWindow("7d"));
-    win30Btn.addEventListener("click", () => callbacks.onSelectRisingWindow("30d"));
-
     let risingBody: HTMLElement;
     if (hasHistory && risingEntries.length > 0) {
-      const allowed = new Set(filteredRepos.map((r) => r.full_name));
-      const list = risingEntries.filter((e) => allowed.has(e.full_name)).slice(0, 6);
       risingBody = el(
         "ul",
         { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
-        list.map((entry) => {
-          const btn = el(
-            "button",
-            {
-              type: "button",
-              class:
-                "w-full text-left py-2 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
-            },
-            [
-              el("span", { class: "text-xs font-medium text-[var(--ink)] truncate" }, [entry.name]),
-              el(
-                "span",
-                {
-                  class:
-                    "font-mono text-xs tabular-nums px-1.5 py-0.5 rounded bg-[var(--success-bg)] text-[var(--success)] shrink-0",
-                },
-                [formatDelta(entry.delta, state.locale)]
-              ),
-            ]
-          );
-          btn.addEventListener("click", () => callbacks.onOpenRepo(entry.full_name));
-          return el("li", {}, [btn]);
-        })
+        risingEntries
+          .filter((e) => allowedSet.has(e.full_name))
+          .slice(0, 6)
+          .map((entry) => {
+            const btn = el(
+              "button",
+              {
+                type: "button",
+                class:
+                  "w-full text-left py-2 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
+              },
+              [
+                el("span", { class: "text-xs text-[var(--ink)] truncate" }, [entry.name]),
+                el("span", { class: "font-mono text-xs text-[var(--accent)] shrink-0" }, [
+                  formatDelta(entry.delta, state.locale),
+                ]),
+              ]
+            );
+            btn.addEventListener("click", () => callbacks.onOpenRepo(entry.full_name));
+            return el("li", {}, [btn]);
+          })
       );
     } else {
       const topActive7 = filteredRepos
@@ -412,11 +378,11 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
           "p",
           {
             class:
-              "text-xs leading-relaxed text-[var(--muted)] bg-[var(--subtle)] border border-[var(--border-subtle)] rounded-md p-2.5 m-0",
+              "text-xs leading-relaxed text-[var(--muted)] border-l-2 border-[var(--accent)] pl-2.5 py-0.5 m-0",
           },
           [t.pulseRisingBaseline(index.dataset.snapshot_date)]
         ),
-        el("div", { class: "text-[11px] font-medium text-[var(--muted)]" }, [t.pulseTopActiveSub]),
+        el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [t.pulseTopActiveSub]),
         el(
           "ul",
           { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
@@ -429,9 +395,9 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                   "w-full text-left py-1.5 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
               },
               [
-                el("span", { class: "text-xs font-medium text-[var(--ink)] truncate" }, [r.name]),
-                el("span", { class: "font-mono text-xs tabular-nums text-[var(--muted)] shrink-0" }, [
-                  `★ ${formatCompact(r.stars)}`,
+                el("span", { class: "text-xs text-[var(--ink)] truncate" }, [r.name]),
+                el("span", { class: "font-mono text-xs text-[var(--muted)] shrink-0 tabular-nums" }, [
+                  formatCompact(r.stars),
                 ]),
               ]
             );
@@ -442,110 +408,65 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ]);
     }
 
-    const risingCard = el(
-      "section",
-      { class: "glass-card rounded-2xl p-4 space-y-3 min-w-0" },
-      [
-        el("div", { class: "flex items-center justify-between gap-2" }, [
-          el("h2", { class: "text-xs font-semibold uppercase tracking-wider text-[var(--muted)] m-0" }, [
-            t.pulseRisingTitle,
-          ]),
-          el("div", { class: "flex items-center gap-1" }, [win7Btn, win30Btn]),
+    const risingCard = el("section", { class: "matte-card p-4 space-y-3 min-w-0" }, [
+      el("div", { class: "flex items-center justify-between gap-2" }, [
+        el("h2", { class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] m-0" }, [
+          t.pulseRisingTitle,
         ]),
-        risingBody,
-      ]
-    );
+        el("div", { class: "flex items-center gap-1" }, [
+          togglePill("7d", is7, () => callbacks.onSelectRisingWindow("7d")),
+          togglePill("30d", !is7, () => callbacks.onSelectRisingWindow("30d")),
+        ]),
+      ]),
+      risingBody,
+    ]);
 
-    // Card 2: Latest Releases
-    const allowedRepos = new Set(filteredRepos.map((r) => r.full_name));
-    const releases = (pulse?.latest_releases ?? []).filter((r) => allowedRepos.has(r.full_name)).slice(0, 6);
-    const releasesCard = el(
-      "section",
-      { class: "glass-card rounded-2xl p-4 space-y-3 min-w-0" },
-      [
-        el("h2", { class: "text-xs font-semibold uppercase tracking-wider text-[var(--muted)] m-0" }, [
-          t.pulseReleasesTitle,
-        ]),
-        releases.length === 0
-          ? el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.pulseNoReleases])
-          : el(
-              "ul",
-              { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
-              releases.map((rel) => {
-                const lDef = LAYER_MAP.get(rel.layer);
-                return el("li", { class: "py-2 flex items-center justify-between gap-2 min-w-0" }, [
-                  el("div", { class: "min-w-0 flex items-center gap-2" }, [
-                    el("span", {
-                      class: "w-1.5 h-1.5 rounded-full shrink-0",
-                      style: `background-color: var(${lDef?.colorVar ?? "--primary"})`,
-                    }),
-                    el("div", { class: "min-w-0" }, [
-                      el(
-                        "a",
-                        {
-                          href: rel.url,
-                          target: "_blank",
-                          rel: "noopener noreferrer",
-                          class:
-                            "text-xs font-medium text-[var(--ink)] hover:text-[var(--primary)] truncate block",
-                        },
-                        [rel.full_name.split("/")[1]]
-                      ),
-                      el("div", { class: "text-[11px] font-mono text-[var(--muted)] truncate" }, [
-                        rel.published_at,
-                      ]),
-                    ]),
-                  ]),
+    // 2) Latest Releases
+    const releases = (pulse?.latest_releases ?? []).filter((r) => allowedSet.has(r.full_name)).slice(0, 6);
+    const releasesCard = el("section", { class: "matte-card p-4 space-y-3 min-w-0" }, [
+      el("h2", { class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] m-0" }, [
+        t.pulseReleasesTitle,
+      ]),
+      releases.length === 0
+        ? el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.pulseNoReleases])
+        : el(
+            "ul",
+            { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
+            releases.map((rel) =>
+              el("li", { class: "py-2 flex items-center justify-between gap-2 min-w-0" }, [
+                el("div", { class: "min-w-0" }, [
                   el(
                     "a",
                     {
                       href: rel.url,
                       target: "_blank",
                       rel: "noopener noreferrer",
-                      class:
-                        "px-1.5 py-0.5 text-[11px] font-mono rounded bg-[var(--official-bg)] text-[var(--official)] border border-[var(--note-border)] shrink-0 max-w-[115px] truncate",
+                      class: "text-xs text-[var(--ink)] hover:text-[var(--accent)] truncate block",
                     },
-                    [rel.tag]
+                    [rel.full_name.split("/")[1]]
                   ),
-                ]);
-              })
-            ),
-      ]
-    );
+                  el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [
+                    rel.published_at,
+                  ]),
+                ]),
+                el(
+                  "a",
+                  {
+                    href: rel.url,
+                    target: "_blank",
+                    rel: "noopener noreferrer",
+                    class:
+                      "text-[11px] font-mono text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 rounded shrink-0 max-w-[115px] truncate",
+                  },
+                  [rel.tag]
+                ),
+              ])
+            )
+          ),
+    ]);
 
-    // Card 3: Recent Pushes & Newly Discovered Repos
+    // 3) Pushes & Discovery
     const isPushes = state.pushTab === "pushes";
-    const pushBtn = el(
-      "button",
-      {
-        type: "button",
-        "aria-pressed": String(isPushes),
-        class: [
-          "px-2 py-0.5 text-[11px] font-medium rounded border cursor-pointer",
-          isPushes
-            ? "bg-[var(--primary)] text-[var(--primary-ink)] border-[var(--primary)]"
-            : "bg-[var(--subtle)] text-[var(--muted)] border-[var(--border)]",
-        ].join(" "),
-      },
-      [t.pulseTabPushes]
-    );
-    const discBtn = el(
-      "button",
-      {
-        type: "button",
-        "aria-pressed": String(!isPushes),
-        class: [
-          "px-2 py-0.5 text-[11px] font-medium rounded border cursor-pointer",
-          !isPushes
-            ? "bg-[var(--primary)] text-[var(--primary-ink)] border-[var(--primary)]"
-            : "bg-[var(--subtle)] text-[var(--muted)] border-[var(--border)]",
-        ].join(" "),
-      },
-      [`${t.pulseTabDiscovered} (${index.dataset.newly_discovered?.length ?? 0})`]
-    );
-    pushBtn.addEventListener("click", () => callbacks.onSelectPushTab("pushes"));
-    discBtn.addEventListener("click", () => callbacks.onSelectPushTab("discovered"));
-
     let pushBody: HTMLElement;
     if (isPushes) {
       const recent = filteredRepos
@@ -565,10 +486,10 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
             },
             [
               el("div", { class: "min-w-0" }, [
-                el("div", { class: "text-xs font-medium text-[var(--ink)] truncate" }, [r.name]),
+                el("div", { class: "text-xs text-[var(--ink)] truncate" }, [r.name]),
                 el("div", { class: "text-[11px] font-mono text-[var(--muted)] truncate" }, [r.org]),
               ]),
-              el("span", { class: "font-mono text-xs tabular-nums text-[var(--success)] shrink-0" }, [
+              el("span", { class: "font-mono text-[11px] text-[var(--accent)] shrink-0" }, [
                 t.daysAgo(daysSince(r.pushed_at, index.dataset.snapshot_date)),
               ]),
             ]
@@ -594,16 +515,13 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                         href: item.url,
                         target: "_blank",
                         rel: "noopener noreferrer",
-                        class:
-                          "text-xs font-medium text-[var(--ink)] hover:text-[var(--primary)] truncate",
+                        class: "text-xs text-[var(--ink)] hover:text-[var(--accent)] truncate",
                       },
                       [item.full_name]
                     ),
-                    el(
-                      "span",
-                      { class: "font-mono text-[11px] text-[var(--muted)] shrink-0 tabular-nums" },
-                      [`★ ${formatCompact(item.stars)}`]
-                    ),
+                    el("span", { class: "font-mono text-[11px] text-[var(--muted)] shrink-0" }, [
+                      formatCompact(item.stars),
+                    ]),
                   ]),
                   el("p", { class: "text-[11px] text-[var(--muted)] truncate m-0" }, [
                     item.description || item.lang,
@@ -613,19 +531,22 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
             );
     }
 
-    const pushCard = el(
-      "section",
-      { class: "glass-card rounded-2xl p-4 space-y-3 min-w-0" },
-      [
-        el("div", { class: "flex flex-wrap items-center justify-between gap-2" }, [
-          el("h2", { class: "text-xs font-semibold uppercase tracking-wider text-[var(--muted)] m-0" }, [
-            t.pulsePushesTitle,
-          ]),
-          el("div", { class: "flex items-center gap-1" }, [pushBtn, discBtn]),
+    const pushCard = el("section", { class: "matte-card p-4 space-y-3 min-w-0" }, [
+      el("div", { class: "flex flex-wrap items-center justify-between gap-2" }, [
+        el("h2", { class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] m-0" }, [
+          t.pulsePushesTitle,
         ]),
-        pushBody,
-      ]
-    );
+        el("div", { class: "flex items-center gap-1" }, [
+          togglePill(t.pulseTabPushes, isPushes, () => callbacks.onSelectPushTab("pushes")),
+          togglePill(
+            `${t.pulseTabDiscovered} (${index.dataset.newly_discovered?.length ?? 0})`,
+            !isPushes,
+            () => callbacks.onSelectPushTab("discovered")
+          ),
+        ]),
+      ]),
+      pushBody,
+    ]);
 
     highlightsGrid.append(risingCard, releasesCard, pushCard);
   }
@@ -641,7 +562,6 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       currentState = state;
       const t = I18N[state.locale];
 
-      // Recency filter pills
       clearChildren(recencyFiltersWrap);
       const base = filterRepos(index.dataset.repos, state.layer, state.org);
       const opts: [RecencyFilter, string, number][] = [
@@ -651,23 +571,9 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         ["old", t.recencyOld, base.filter((r) => daysSince(r.pushed_at, index.dataset.snapshot_date) > 30).length],
       ];
       for (const [id, label, cnt] of opts) {
-        const active = state.recency === id;
-        const btn = el(
-          "button",
-          {
-            type: "button",
-            "aria-pressed": String(active),
-            class: [
-              "px-2.5 py-1 rounded-full text-xs border cursor-pointer shrink-0 transition-colors",
-              active
-                ? "bg-[var(--primary)] text-[var(--primary-ink)] border-[var(--primary)] font-medium"
-                : "bg-[var(--subtle)] text-[var(--ink)] border-[var(--border)] hover:border-[var(--primary)]",
-            ].join(" "),
-          },
-          [`${label} (${cnt})`]
+        recencyFiltersWrap.appendChild(
+          togglePill(`${label} (${cnt})`, state.recency === id, () => callbacks.onSelectRecency(id))
         );
-        btn.addEventListener("click", () => callbacks.onSelectRecency(id));
-        recencyFiltersWrap.appendChild(btn);
       }
 
       clearChildren(syncBadge);
@@ -682,7 +588,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
             target: "_blank",
             rel: "noopener noreferrer",
             class:
-              "px-2 py-0.5 rounded border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] hover:border-[var(--primary)] transition-colors",
+              "px-2 py-0.5 rounded-md border border-[var(--border-subtle)] text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--border)] transition-colors",
           },
           [t.pulseOpenData]
         )
@@ -690,7 +596,6 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
 
       renderHighlights(state);
 
-      // Ledger heading & headers
       ledgerHeading.textContent = t.pulseLedgerHeading;
       sortLabel.textContent = t.sortLabel;
       sortSelect.replaceChildren(
@@ -720,56 +625,46 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         const d = daysSince(r.pushed_at, index.dataset.snapshot_date);
         const lDef = LAYER_MAP.get(r.layer);
         const lLbl = lDef ? (state.locale === "tr" ? lDef.short_tr : lDef.short_en) : r.layer;
-        const tr = el(
-          "tr",
-          { class: "ledger-row cursor-pointer", tabindex: "0" },
-          [
-            el("td", { class: "py-2.5 px-4" }, [
-              el("div", { class: "flex items-center gap-2 min-w-0" }, [
-                el("span", {
-                  class: "w-2 h-2 rounded-full shrink-0",
-                  style: `background-color: var(${lDef?.colorVar ?? "--primary"})`,
-                }),
-                el("div", { class: "min-w-0" }, [
-                  el("div", { class: "font-medium text-[var(--ink)] truncate" }, [r.name]),
-                  el("div", { class: "text-[var(--muted)] font-mono truncate" }, [r.org]),
-                ]),
-              ]),
+        const tr = el("tr", { class: "ledger-row cursor-pointer", tabindex: "0" }, [
+          el("td", { class: "py-2.5 px-4" }, [
+            el("div", { class: "min-w-0" }, [
+              el("div", { class: "font-medium text-[var(--ink)] truncate" }, [r.name]),
+              el("div", { class: "text-[var(--muted)] font-mono truncate" }, [r.org]),
             ]),
-            el("td", { class: "py-2.5 px-3 hidden sm:table-cell text-[var(--muted)] whitespace-nowrap" }, [
-              lLbl,
+          ]),
+          el("td", { class: "py-2.5 px-3 hidden sm:table-cell text-[var(--muted)] whitespace-nowrap" }, [
+            lLbl,
+          ]),
+          el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
+            r.lang,
+          ]),
+          el("td", { class: "py-2.5 px-3 text-right font-mono tabular-nums text-[var(--ink)] whitespace-nowrap" }, [
+            formatNumber(r.stars, state.locale),
+          ]),
+          el("td", { class: "py-2.5 px-3 text-right hidden lg:table-cell font-mono tabular-nums whitespace-nowrap" }, [
+            el(
+              "span",
+              {
+                class:
+                  typeof r.delta_stars_7d === "number" && r.delta_stars_7d > 0
+                    ? "text-[var(--accent)]"
+                    : "text-[var(--muted)]",
+              },
+              [formatDelta(r.delta_stars_7d, state.locale)]
+            ),
+          ]),
+          el("td", { class: "py-2.5 px-3 text-right hidden sm:table-cell font-mono tabular-nums text-[var(--muted)] whitespace-nowrap" }, [
+            formatNumber(r.forks, state.locale),
+          ]),
+          el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
+            r.latest_release?.tag ?? "—",
+          ]),
+          el("td", { class: "py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap" }, [
+            el("span", { class: d <= 7 ? "text-[var(--accent)]" : "text-[var(--muted)]" }, [
+              r.pushed_at,
             ]),
-            el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
-              r.lang,
-            ]),
-            el("td", { class: "py-2.5 px-3 text-right font-mono tabular-nums text-[var(--ink)] whitespace-nowrap" }, [
-              formatNumber(r.stars, state.locale),
-            ]),
-            el("td", { class: "py-2.5 px-3 text-right hidden lg:table-cell font-mono tabular-nums whitespace-nowrap" }, [
-              el(
-                "span",
-                {
-                  class:
-                    typeof r.delta_stars_7d === "number" && r.delta_stars_7d > 0
-                      ? "text-[var(--success)]"
-                      : "text-[var(--muted)]",
-                },
-                [formatDelta(r.delta_stars_7d, state.locale)]
-              ),
-            ]),
-            el("td", { class: "py-2.5 px-3 text-right hidden sm:table-cell font-mono tabular-nums text-[var(--muted)] whitespace-nowrap" }, [
-              formatNumber(r.forks, state.locale),
-            ]),
-            el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
-              r.latest_release?.tag ?? "—",
-            ]),
-            el("td", { class: "py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap" }, [
-              el("span", { class: d <= 7 ? "text-[var(--success)]" : "text-[var(--muted)]" }, [
-                r.pushed_at,
-              ]),
-            ]),
-          ]
-        );
+          ]),
+        ]);
         tr.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
         tr.addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {

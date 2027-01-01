@@ -19,33 +19,25 @@ export function createLayerStrip(onSelect: (layer: LayerId | "all") => void): La
     class: "flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap py-0.5",
   });
 
-  function makePill(
+  function makeChip(
     id: LayerId | "all",
     label: string,
     count: number,
-    active: boolean,
-    colorVar?: string
+    active: boolean
   ): HTMLButtonElement {
-    const dot = colorVar
-      ? el("span", {
-          class: "w-2 h-2 rounded-full shrink-0",
-          style: active ? "background-color: currentColor" : `background-color: var(${colorVar})`,
-        })
-      : null;
-
     const btn = el(
       "button",
       {
         type: "button",
         "aria-pressed": String(active),
         class: [
-          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer shrink-0",
+          "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs font-medium border transition-colors cursor-pointer shrink-0",
           active
-            ? "bg-[var(--primary)] text-[var(--primary-ink)] border-[var(--primary)]"
-            : "bg-[var(--card)] text-[var(--ink)] border-[var(--border)] hover:border-[var(--primary)]",
+            ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]"
+            : "bg-[var(--card)] text-[var(--mid)] border-[var(--border-subtle)] hover:text-[var(--ink)] hover:border-[var(--border)]",
         ].join(" "),
       },
-      [dot, `${label} (${count})`]
+      [el("span", {}, [label]), el("span", { class: "font-mono text-[11px] opacity-70" }, [String(count)])]
     );
     btn.addEventListener("click", () => onSelect(id));
     return btn;
@@ -58,12 +50,12 @@ export function createLayerStrip(onSelect: (layer: LayerId | "all") => void): La
       root.setAttribute("aria-label", t.layerStripAria);
       clearChildren(root);
 
-      root.appendChild(makePill("all", t.allLayers, orgFilteredRepos.length, activeLayer === "all"));
+      root.appendChild(makeChip("all", t.allLayers, orgFilteredRepos.length, activeLayer === "all"));
 
       for (const layer of LAYERS) {
         const count = orgFilteredRepos.filter((r) => r.layer === layer.id).length;
-        const label = locale === "tr" ? layer.label_tr : layer.label_en;
-        root.appendChild(makePill(layer.id, label, count, activeLayer === layer.id, layer.colorVar));
+        const label = locale === "tr" ? layer.short_tr : layer.short_en;
+        root.appendChild(makeChip(layer.id, label, count, activeLayer === layer.id));
       }
     },
   };

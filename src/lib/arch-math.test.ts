@@ -4,17 +4,18 @@ import { LAYERS } from "../data/layers";
 import type { AtlasDataset } from "../types/atlas";
 import {
   ZENITH_ANGLE,
-  computeArchLayout,
+  buildLayerStations,
+  buildOrgStations,
   edgeFadeAlpha,
-  getApexLayer,
+  findNearestStation,
   normalizeAngle,
-  rotationForLayer,
+  rotationForStation,
   shortestAngleDelta,
 } from "./arch-math";
 
 const dataset = seedData as unknown as AtlasDataset;
 
-describe("arch-math", () => {
+describe("arch-math stations", () => {
   it("normalizes angles into [-PI, PI] and computes shortest delta", () => {
     expect(normalizeAngle(Math.PI * 3)).toBeCloseTo(-Math.PI, 4);
     expect(normalizeAngle(-Math.PI * 2.5)).toBeCloseTo(-Math.PI / 2, 4);
@@ -22,29 +23,29 @@ describe("arch-math", () => {
     expect(shortestAngleDelta(-Math.PI + 0.1, Math.PI - 0.1)).toBeCloseTo(-0.2, 4);
   });
 
-  it("maps all 44 repos across 5 ordered layer arcs", () => {
-    const layout = computeArchLayout(dataset.repos, LAYERS);
-    expect(layout.nodes).toHaveLength(44);
-    expect(layout.layerArcs).toHaveLength(5);
-    expect(layout.nodeMap.size).toBe(44);
-    const total = layout.layerArcs.reduce((s, a) => s + a.count, 0);
-    expect(total).toBe(44);
-  });
-
-  it("rotates any chosen layer precisely to the zenith crest", () => {
-    const layout = computeArchLayout(dataset.repos, LAYERS);
-    for (const layer of LAYERS) {
-      const rot = rotationForLayer(layer.id, layout.layerArcs);
-      const apex = getApexLayer(rot, layout.layerArcs);
-      expect(apex?.layer.id).toBe(layer.id);
-      const dist = Math.abs(shortestAngleDelta(apex!.midAngle + rot, ZENITH_ANGLE));
-      expect(dist).toBeLessThan(0.0001);
+  it("builds 5 layer stations covering all 44 repos", () => {
+    const stations = buildLayerStations(dataset.repos, LAYERS, "en");
+    expect(stations).toHaveLength(5);
+    expect(stations.reduce((s, st) => s + st.count, 0)).toBe(44);
+    for (const st of stations) {
+      const rot = rotationForStation(st);
+      expect(findNearestStation(rot, stations)?.id).toBe(st.id);
     }
   });
 
-  it("attenuates edge alpha smoothly to zero outside the visible horizon span", () => {
+  it("builds 12 org stations sorted by stars covering all 44 repos", () => {
+    const stations = buildOrgStations(dataset.repos, dataset.orgs, "en");
+    expect(stations).toHaveLength(12);
+    expect(stations[0].stars).toBeGreaterThanOrEqual(stations[1].stars);
+    expect(stations.reduce((s, st) => s + st.count, 0)).toBe(44);
+    const target = stations[5];
+    const rot = rotationForStation(target);
+    expect(findNearestStation(rot, stations)?.id).toBe(target.id);
+  });
+
+  it("fades alpha smoothly to zero past the visible horizon span", () => {
     expect(edgeFadeAlpha(ZENITH_ANGLE)).toBe(1);
-    expect(edgeFadeAlpha(ZENITH_ANGLE + Math.PI * 0.2)).toBeGreaterThan(0.5);
-    expect(edgeFadeAlpha(ZENITH_ANGLE + Math.PI * 0.45)).toBe(0);
+    expect(edgeFadeAlpha(ZENITH_ANGLE + 0.2)).toBeGreaterThan(0.7);
+    expect(edgeFadeAlpha(ZENITH_ANGLE + 1.2)).toBe(0);
   });
 });

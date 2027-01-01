@@ -1,16 +1,17 @@
 import "./styles/main.css";
 import latestData from "../data/latest.json";
-import { createAtlasView } from "./components/AtlasView";
+import { createAtlasView, type ArchScope } from "./components/AtlasView";
 import { createCosmicBackdrop } from "./components/CosmicBackdrop";
 import { createFooter } from "./components/Footer";
 import { createHeader } from "./components/Header";
 import { createLayerStrip } from "./components/LayerStrip";
 import { createPulseView } from "./components/PulseView";
-import { createRepoModal } from "./components/RepoModal";
+import { createRepoSidebar } from "./components/RepoSidebar";
 import { createSearchModal } from "./components/SearchModal";
 import { createStackView } from "./components/StackView";
 import { buildAtlasIndex, computeKpis, filterRepos } from "./lib/atlas-index";
 import { el } from "./lib/dom";
+import { getExploredSet, toggleExplored } from "./lib/explored";
 import {
   bindAccessibleTabs,
   getInitialRepoFromUrl,
@@ -20,7 +21,6 @@ import {
 import { subscribeThemeChanges, toggleColorScheme } from "./lib/theme";
 import type {
   AtlasDataset,
-  ChordMode,
   LayerId,
   Locale,
   PulseSort,
@@ -52,14 +52,10 @@ function saveLocale(locale: Locale): void {
 const dataset = latestData as unknown as AtlasDataset;
 const index = buildAtlasIndex(dataset);
 
-const repoCountsByOrg = new Map<string, number>();
-for (const r of dataset.repos) {
-  repoCountsByOrg.set(r.org, (repoCountsByOrg.get(r.org) ?? 0) + 1);
-}
-
 const state: {
   locale: Locale;
   view: ViewId;
+  scope: ArchScope;
   layer: LayerId | "all";
   org: string | "all";
   stackLang: string;
@@ -69,12 +65,12 @@ const state: {
   pulseSort: PulseSort;
   risingWindow: "7d" | "30d";
   pushTab: "pushes" | "discovered";
-  chordMode: ChordMode;
-  pinnedBuilder: string | null;
+  explored: Set<string>;
   openRepo: string | null;
 } = {
   locale: getInitialLocale(),
   view: getInitialViewFromUrl(),
+  scope: "layers",
   layer: "all",
   org: "all",
   stackLang: "all",
@@ -84,28 +80,25 @@ const state: {
   pulseSort: "pushed",
   risingWindow: "7d",
   pushTab: "pushes",
-  chordMode: "both",
-  pinnedBuilder: null,
+  explored: getExploredSet(),
   openRepo: null,
 };
 
 const cosmicBackdrop = createCosmicBackdrop();
 
-// Floating tooltip element
 const tooltip = el("div", {
   id: "viz-tooltip",
   role: "tooltip",
   hidden: true,
-  class:
-    "fixed z-40 max-w-[270px] rounded-xl px-3 py-2 text-xs glass-hud text-[var(--ink)] shadow-2xl",
+  class: "fixed z-40 max-w-[260px] hud-bar px-3 py-2 text-xs text-[var(--ink)]",
 });
 
 function showTooltip(clientX: number, clientY: number, content: Node[]): void {
   tooltip.replaceChildren(...content);
   tooltip.hidden = false;
   const pad = 14;
-  const tw = tooltip.offsetWidth || 230;
-  const th = tooltip.offsetHeight || 84;
+  const tw = tooltip.offsetWidth || 220;
+  const th = tooltip.offsetHeight || 72;
   let left = clientX + pad;
   let top = clientY + pad;
   if (left + tw > window.innerWidth - 12) left = clientX - tw - pad;
@@ -118,10 +111,11 @@ function hideTooltip(): void {
   tooltip.hidden = true;
 }
 
-const repoModal = createRepoModal(index, {
-  onPinBuilder(login) {
-    state.pinnedBuilder = login;
-    switchView("atlas");
+const repoSidebar = createRepoSidebar(index, {
+  onToggleExplored(fullName) {
+    state.explored = toggleExplored(fullName);
+    renderAll();
+    return state.explored;
   },
   onClose() {
     state.openRepo = null;
@@ -133,31 +127,47 @@ function openRepo(fullName: string): void {
   if (!index.repoMap.has(fullName)) return;
   state.openRepo = fullName;
   syncUrlState(state.view, fullName);
-  repoModal.open(fullName, state.locale);
+  repoSidebar.open(fullName, state.locale, state.explored);
 }
 
 const searchModal = createSearchModal(index, {
-  onSelectRepo: (fullName) => openRepo(fullName),
+  onSelectRepo: openRepo,
   onSelectOrg(org) {
-    state.org = org;
-    renderAll();
+    if (state.view === "atlas") {
+      state.scope = "orgs";
+      renderAll();
+      atlasView.selectStationById(org);
+    } else {
+      state.org = org;
+      renderAll();
+    }
   },
   onSelectLayer(layer) {
-    state.layer = layer;
-    renderAll();
+    if (state.view === "atlas") {
+      state.scope = "layers";
+      renderAll();
+      atlasView.selectStationById(layer);
+    } else {
+      state.layer = layer;
+      renderAll();
+    }
   },
   onSelectBuilder(login) {
-    state.pinnedBuilder = login;
-    switchView("atlas");
+    const b = index.builderMap.get(login);
+    if (b && b.repos[0]) openRepo(b.repos[0]);
   },
 });
 
 const header = createHeader({
   onSelectView: (view) => switchView(view),
+  onToggleScope() {
+    state.scope = state.scope === "layers" ? "orgs" : "layers";
+    renderAll();
+  },
   onResetHome() {
     state.layer = "all";
     state.org = "all";
-    state.pinnedBuilder = null;
+    state.scope = "layers";
     switchView("atlas");
   },
   onToggleTheme() {
@@ -174,10 +184,6 @@ const header = createHeader({
     renderAll();
   },
   onOpenSearch: () => searchModal.open(state.locale),
-  onSelectOrg(org) {
-    state.org = org;
-    renderAll();
-  },
 });
 
 const layerStrip = createLayerStrip((layer) => {
@@ -185,29 +191,11 @@ const layerStrip = createLayerStrip((layer) => {
   renderAll();
 });
 
-const atlasView = createAtlasView(index, {
-  onSelectLayer(layer) {
-    state.layer = layer;
-    renderAll();
-  },
+const atlasView = createAtlasView(dataset, {
   onOpenRepo: openRepo,
-  onPinBuilder(login) {
-    state.pinnedBuilder = login;
-    renderAll();
+  onActiveStationChange() {
+    // Keep HUD subtle and calm
   },
-  onCycleChordMode() {
-    const order: ChordMode[] = ["both", "arch", "contrib"];
-    state.chordMode = order[(order.indexOf(state.chordMode) + 1) % order.length];
-    atlasView.render({
-      locale: state.locale,
-      layer: state.layer,
-      org: state.org,
-      chordMode: state.chordMode,
-      pinnedBuilder: state.pinnedBuilder,
-    });
-  },
-  onShowTooltip: showTooltip,
-  onHideTooltip: hideTooltip,
 });
 
 const stackView = createStackView(index, {
@@ -265,6 +253,7 @@ function renderStack(): void {
     lang: state.stackLang,
     onlyNotes: state.onlyNotes,
     sort: state.stackSort,
+    explored: state.explored,
   });
 }
 
@@ -280,10 +269,9 @@ function renderPulse(): void {
   });
 }
 
-// Secondary views live inside a padded frosted container below the floating HUD
 const contentShell = el(
   "div",
-  { class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-16 pb-8 space-y-3 relative z-10 flex-1" },
+  { class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-10 space-y-3 relative z-10 flex-1" },
   [layerStrip.root, stackView.panel, pulseView.panel, footer.root]
 );
 
@@ -296,7 +284,7 @@ const appRoot = document.getElementById("app");
 if (appRoot) {
   appRoot.replaceChildren(cosmicBackdrop.canvas, header.root, mainEl, footer.atlasHud);
 }
-document.body.append(tooltip, searchModal.dialog, repoModal.dialog);
+document.body.append(tooltip, searchModal.dialog, repoSidebar.scrim, repoSidebar.drawer);
 
 const tabsController = bindAccessibleTabs(
   header.tabs,
@@ -314,9 +302,7 @@ function switchView(nextView: ViewId): void {
   tabsController.updateDom(nextView);
   syncUrlState(nextView, state.openRepo);
   renderAll();
-  if (nextView !== "atlas") {
-    window.scrollTo({ top: 0 });
-  }
+  if (nextView !== "atlas") window.scrollTo({ top: 0 });
 }
 
 function renderAll(): void {
@@ -331,9 +317,7 @@ function renderAll(): void {
   header.update({
     locale: state.locale,
     view: state.view,
-    org: state.org,
-    orgs: index.allOrgs,
-    repoCountsByOrg,
+    scope: state.scope,
   });
 
   layerStrip.update({
@@ -347,10 +331,9 @@ function renderAll(): void {
   if (isAtlas) {
     atlasView.render({
       locale: state.locale,
-      layer: state.layer,
-      org: state.org,
-      chordMode: state.chordMode,
-      pinnedBuilder: state.pinnedBuilder,
+      scope: state.scope,
+      orgFilter: state.org,
+      explored: state.explored,
     });
   } else if (state.view === "stack") {
     renderStack();
@@ -363,36 +346,31 @@ function renderAll(): void {
     view: state.view,
     snapshotDate: dataset.snapshot_date,
     orgCount: index.allOrgs.length,
-    kpis: computeKpis(filtered, dataset.snapshot_date),
+    exploredCount: state.explored.size,
+    kpis: computeKpis(isAtlas ? dataset.repos : filtered, dataset.snapshot_date),
   });
 }
 
-// Global keyboard shortcuts (Cmd/Ctrl+K, /, Esc to unpin)
+// Keyboard shortcuts: Cmd/Ctrl+K, F, or / to search
 document.addEventListener("keydown", (e) => {
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
+    document.activeElement?.tagName ?? ""
+  );
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
     if (searchModal.isOpen()) searchModal.close();
     else searchModal.open(state.locale);
   } else if (
-    e.key === "/" &&
+    !typing &&
     !searchModal.isOpen() &&
-    !repoModal.isOpen() &&
-    !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName ?? "")
+    !repoSidebar.isOpen() &&
+    (e.key === "/" || (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey))
   ) {
     e.preventDefault();
     searchModal.open(state.locale);
-  } else if (
-    e.key === "Escape" &&
-    !searchModal.isOpen() &&
-    !repoModal.isOpen() &&
-    state.pinnedBuilder
-  ) {
-    state.pinnedBuilder = null;
-    renderAll();
   }
 });
 
-// React to cross-tab theme changes
 subscribeThemeChanges(() => {
   requestAnimationFrame(() => {
     cosmicBackdrop.redraw();
@@ -401,10 +379,8 @@ subscribeThemeChanges(() => {
   });
 });
 
-// Boot
 renderAll();
 
-// Open deep-linked repo (?repo=owner/name) if provided
 const initialRepo = getInitialRepoFromUrl();
 if (initialRepo && index.repoMap.has(initialRepo)) {
   openRepo(initialRepo);
