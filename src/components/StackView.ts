@@ -388,11 +388,11 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
     rad.setAttribute("id", "stack-ring-glow");
     const s1 = document.createElementNS(ns, "stop");
     s1.setAttribute("offset", "0%");
-    s1.setAttribute("stop-color", "#fb7b84");
+    s1.setAttribute("stop-color", "#34d399");
     s1.setAttribute("stop-opacity", "0.16");
     const s2 = document.createElementNS(ns, "stop");
     s2.setAttribute("offset", "100%");
-    s2.setAttribute("stop-color", "#fb7b84");
+    s2.setAttribute("stop-color", "#34d399");
     s2.setAttribute("stop-opacity", "0");
     rad.append(s1, s2);
     defs.appendChild(rad);

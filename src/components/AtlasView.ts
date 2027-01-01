@@ -89,15 +89,15 @@ function createDomeDust(count: number): DustPoint[] {
   }));
 }
 
-function buildYearSvg(digits: "20" | "27"): SVGSVGElement {
+function buildYearSvg(digits: string, variant: "left" | "right"): SVGSVGElement {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
   svg.setAttribute("viewBox", "0 0 218 152");
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("class", "w-[clamp(130px,15.5vw,238px)] h-auto overflow-visible");
 
-  const gradId = `year-grad-${digits}`;
-  const clipId = `year-clip-${digits}`;
+  const gradId = `year-grad-${variant}`;
+  const clipId = `year-clip-${variant}`;
 
   const defs = document.createElementNS(ns, "defs");
   const grad = document.createElementNS(ns, "linearGradient");
@@ -108,10 +108,10 @@ function buildYearSvg(digits: "20" | "27"): SVGSVGElement {
   grad.setAttribute("y2", "100%");
   const stops: [string, string][] = [
     ["0%", "#ffffff"],
-    ["26%", "#ffe3e6"],
-    ["58%", "#fb7b84"],
-    ["84%", "#db4358"],
-    ["100%", "#8e1c33"],
+    ["26%", "#d8fff0"],
+    ["58%", "#34d399"],
+    ["84%", "#10b981"],
+    ["100%", "#065f46"],
   ];
   for (const [offset, color] of stops) {
     const st = document.createElementNS(ns, "stop");
@@ -122,15 +122,15 @@ function buildYearSvg(digits: "20" | "27"): SVGSVGElement {
   defs.appendChild(grad);
 
   const glow = document.createElementNS(ns, "linearGradient");
-  glow.setAttribute("id", `year-rim-${digits}`);
+  glow.setAttribute("id", `year-rim-${variant}`);
   glow.setAttribute("x1", "0%");
   glow.setAttribute("y1", "0%");
   glow.setAttribute("x2", "100%");
   glow.setAttribute("y2", "0%");
   for (const [o, c, a] of [
-    ["0%", "#fb7b84", "0"],
-    ["50%", "#fff0f2", "0.95"],
-    ["100%", "#fb7b84", "0"],
+    ["0%", "#34d399", "0"],
+    ["50%", "#ecfdf5", "0.95"],
+    ["100%", "#34d399", "0"],
   ] as [string, string, string][]) {
     const st = document.createElementNS(ns, "stop");
     st.setAttribute("offset", o);
@@ -140,7 +140,7 @@ function buildYearSvg(digits: "20" | "27"): SVGSVGElement {
   }
   defs.appendChild(glow);
 
-  // Subtle geometric silhouette clipping the lower 13% edge like a horizon treeline/ridge
+  // Subtle geometric silhouette clipping the lower 13% edge like a horizon ridge
   const clip = document.createElementNS(ns, "clipPath");
   clip.setAttribute("id", clipId);
   const clipText = document.createElementNS(ns, "text");
@@ -167,34 +167,34 @@ function buildYearSvg(digits: "20" | "27"): SVGSVGElement {
   text.setAttribute("font-weight", "700");
   text.setAttribute("letter-spacing", "-9");
   text.setAttribute("fill", `url(#${gradId})`);
-  text.setAttribute("stroke", "rgba(255,245,246,0.22)");
+  text.setAttribute("stroke", "rgba(236,253,245,0.22)");
   text.setAttribute("stroke-width", "1");
   text.textContent = digits;
   svg.appendChild(text);
 
-  // Crisp glowing horizon notch near the foot of the numerals
+  // Crisp glowing aurora ridge near the foot of the numerals
   const ridgeGroup = document.createElementNS(ns, "g");
   ridgeGroup.setAttribute("clip-path", `url(#${clipId})`);
   const horizonBand = document.createElementNS(ns, "path");
   horizonBand.setAttribute(
     "d",
-    digits === "20"
+    variant === "left"
       ? "M0 116 L24 114 L46 117 L70 112 L94 116 L120 110 L144 115 L172 111 L198 115 L218 113 L218 148 L0 148 Z"
       : "M0 114 L28 111 L54 116 L84 110 L114 115 L140 112 L166 116 L194 111 L218 115 L218 148 L0 148 Z"
   );
-  horizonBand.setAttribute("fill", "#6c1428");
-  horizonBand.setAttribute("fill-opacity", "0.78");
+  horizonBand.setAttribute("fill", "#064e3b");
+  horizonBand.setAttribute("fill-opacity", "0.8");
   ridgeGroup.appendChild(horizonBand);
 
   const rimLine = document.createElementNS(ns, "path");
   rimLine.setAttribute(
     "d",
-    digits === "20"
+    variant === "left"
       ? "M0 116 L24 114 L46 117 L70 112 L94 116 L120 110 L144 115 L172 111 L198 115 L218 113"
       : "M0 114 L28 111 L54 116 L84 110 L114 115 L140 112 L166 116 L194 111 L218 115"
   );
   rimLine.setAttribute("fill", "none");
-  rimLine.setAttribute("stroke", `url(#year-rim-${digits})`);
+  rimLine.setAttribute("stroke", `url(#year-rim-${variant})`);
   rimLine.setAttribute("stroke-width", "1.4");
   ridgeGroup.appendChild(rimLine);
 
@@ -245,13 +245,17 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     class: "absolute inset-0 w-full h-full block",
   }) as HTMLCanvasElement;
 
+  const snapYear = String(index.dataset.snapshot_date || "").slice(0, 4);
+  const yearLeftDigits = /^\d{4}$/.test(snapYear) ? snapYear.slice(0, 2) : "20";
+  const yearRightDigits = /^\d{4}$/.test(snapYear) ? snapYear.slice(2, 4) : "27";
+
   const yearLeft = el(
     "div",
     {
       class: "year-flank hidden lg:block absolute left-[3.8%] top-[12%] z-10",
       "aria-hidden": "true",
     },
-    [buildYearSvg("20")]
+    [buildYearSvg(yearLeftDigits, "left")]
   );
   const yearRight = el(
     "div",
@@ -259,7 +263,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       class: "year-flank hidden lg:block absolute right-[3.8%] top-[12%] z-10",
       "aria-hidden": "true",
     },
-    [buildYearSvg("27")]
+    [buildYearSvg(yearRightDigits, "right")]
   );
 
   // Upper centered hero station heading, description & dark bordered repo pills
@@ -681,14 +685,14 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       R * 0.72
     );
     if (dark) {
-      corona.addColorStop(0, "rgba(255, 168, 178, 0.30)");
-      corona.addColorStop(0.24, "rgba(251, 123, 132, 0.22)");
-      corona.addColorStop(0.55, "rgba(164, 42, 64, 0.08)");
-      corona.addColorStop(1, "rgba(6, 6, 11, 0)");
+      corona.addColorStop(0, "rgba(167, 243, 208, 0.30)");
+      corona.addColorStop(0.24, "rgba(52, 211, 153, 0.22)");
+      corona.addColorStop(0.55, "rgba(13, 148, 136, 0.09)");
+      corona.addColorStop(1, "rgba(5, 10, 12, 0)");
     } else {
-      corona.addColorStop(0, "rgba(173, 36, 59, 0.14)");
-      corona.addColorStop(0.35, "rgba(173, 36, 59, 0.06)");
-      corona.addColorStop(1, "rgba(247, 245, 240, 0)");
+      corona.addColorStop(0, "rgba(13, 110, 82, 0.14)");
+      corona.addColorStop(0.35, "rgba(13, 110, 82, 0.06)");
+      corona.addColorStop(1, "rgba(245, 247, 244, 0)");
     }
     ctx.fillStyle = corona;
     ctx.fillRect(0, 0, W, H);
@@ -705,7 +709,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
         ]) as [number, number][]) {
       ctx.beginPath();
       ctx.arc(cx, cy, R + 2, ZENITH_ANGLE - 1.18, ZENITH_ANGLE + 1.18);
-      ctx.strokeStyle = dark ? `rgba(251, 123, 132, ${al})` : `rgba(173, 36, 59, ${al})`;
+      ctx.strokeStyle = dark ? `rgba(52, 211, 153, ${al})` : `rgba(13, 110, 82, ${al})`;
       ctx.lineWidth = lw;
       ctx.stroke();
     }
@@ -718,14 +722,14 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
 
     const domeGrad = ctx.createRadialGradient(cx, horizonTop + 18, 0, cx, cy, R * 1.05);
     if (dark) {
-      domeGrad.addColorStop(0, "#24111b");
-      domeGrad.addColorStop(0.18, "#100c18");
-      domeGrad.addColorStop(0.45, "#07070d");
-      domeGrad.addColorStop(1, "#040408");
+      domeGrad.addColorStop(0, "#0b2421");
+      domeGrad.addColorStop(0.18, "#071417");
+      domeGrad.addColorStop(0.45, "#050c0e");
+      domeGrad.addColorStop(1, "#030709");
     } else {
-      domeGrad.addColorStop(0, "#fdf6f4");
-      domeGrad.addColorStop(0.28, "#f4f1ea");
-      domeGrad.addColorStop(1, "#eae5db");
+      domeGrad.addColorStop(0, "#f0faf6");
+      domeGrad.addColorStop(0.28, "#eef3ef");
+      domeGrad.addColorStop(1, "#e2ebe5");
     }
     ctx.fillStyle = domeGrad;
     ctx.fillRect(cx - R - 2, horizonTop - 2, R * 2 + 4, H - horizonTop + R);
@@ -736,7 +740,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       const dx = cx + Math.cos(p.a) * dr;
       const dy = cy + Math.sin(p.a) * dr;
       if (dy < horizonTop || dy > H + 10) continue;
-      ctx.fillStyle = dark ? "#f7e8ee" : "#5a4d50";
+      ctx.fillStyle = dark ? "#dcfce7" : "#3a5049";
       ctx.globalAlpha = dark ? p.al * 0.45 : p.al * 0.14;
       ctx.fillRect(dx, dy, p.s, p.s);
     }
@@ -783,11 +787,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     // Subtle circular orbital guide under the focal orbs
     ctx.beginPath();
     ctx.arc(cx, cy, orbR, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
-    ctx.strokeStyle = dark ? "rgba(255, 255, 255, 0.06)" : "rgba(14, 14, 17, 0.08)";
+    ctx.strokeStyle = dark ? "rgba(220, 255, 244, 0.06)" : "rgba(12, 18, 16, 0.08)";
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // 3. Cross-sector root web filaments (ensemble_links) with live coral photon pulses
+    // 3. Cross-sector root web filaments (ensemble_links) with live aurora photon pulses
     const pullY = Math.min(H + 140, horizonTop + R * 0.72);
     for (const link of stationLinks) {
       const pa = visibleMap.get(link.a);
@@ -802,11 +806,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       ctx.quadraticCurveTo(cpx, cpy, pb.orbX, pb.orbY);
       if (touchesActive) {
         ctx.strokeStyle = dark
-          ? `rgba(251, 123, 132, ${(0.24 + Math.min(0.24, link.weight * 0.05)).toFixed(3)})`
-          : `rgba(173, 36, 59, ${(0.28 + Math.min(0.22, link.weight * 0.05)).toFixed(3)})`;
+          ? `rgba(52, 211, 153, ${(0.24 + Math.min(0.24, link.weight * 0.05)).toFixed(3)})`
+          : `rgba(13, 110, 82, ${(0.28 + Math.min(0.22, link.weight * 0.05)).toFixed(3)})`;
         ctx.lineWidth = 1.05 + Math.min(0.8, link.weight * 0.14);
       } else {
-        ctx.strokeStyle = dark ? "rgba(200, 196, 224, 0.075)" : "rgba(14, 14, 17, 0.08)";
+        ctx.strokeStyle = dark ? "rgba(190, 224, 214, 0.075)" : "rgba(12, 18, 16, 0.08)";
         ctx.lineWidth = 0.85;
       }
       ctx.stroke();
@@ -820,7 +824,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
         const qx = inv * inv * pa.orbX + 2 * inv * t * cpx + t * t * pb.orbX;
         const qy = inv * inv * pa.orbY + 2 * inv * t * cpy + t * t * pb.orbY;
         const pulseA = Math.sin(t * Math.PI);
-        ctx.fillStyle = "#ffc4c9";
+        ctx.fillStyle = "#a7f3d0";
         ctx.globalAlpha = 0.72 * pulseA;
         ctx.beginPath();
         ctx.arc(qx, qy, 1.85, 0, Math.PI * 2);
@@ -848,11 +852,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       const labelStr = station.shortTitle.toLocaleUpperCase(currentLocale === "tr" ? "tr-TR" : "en-US");
       ctx.fillStyle = isActiveSt || isHoveredSt
         ? dark
-          ? `rgba(251, 123, 132, ${Math.min(1, alpha + 0.14).toFixed(3)})`
+          ? `rgba(52, 211, 153, ${Math.min(1, alpha + 0.14).toFixed(3)})`
           : pal.accent
         : dark
-          ? `rgba(232, 230, 242, ${(alpha * 0.76).toFixed(3)})`
-          : `rgba(45, 45, 52, ${(alpha * 0.8).toFixed(3)})`;
+          ? `rgba(220, 238, 232, ${(alpha * 0.76).toFixed(3)})`
+          : `rgba(41, 54, 50, ${(alpha * 0.8).toFixed(3)})`;
       drawCurvedText(ctx, labelStr, cx, cy, labelR, v.angle, isMobile ? 1.0 : 1.55);
       ctx.restore();
 
@@ -867,11 +871,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
         : formatNumber(station.stars, currentLocale);
       ctx.fillStyle = isActiveSt
         ? dark
-          ? "#fb7b84"
+          ? "#34d399"
           : pal.accent
         : dark
-          ? `rgba(247, 246, 251, ${(alpha * 0.92).toFixed(3)})`
-          : `rgba(14, 14, 17, ${(alpha * 0.9).toFixed(3)})`;
+          ? `rgba(243, 250, 247, ${(alpha * 0.92).toFixed(3)})`
+          : `rgba(12, 18, 16, ${(alpha * 0.9).toFixed(3)})`;
       drawCurvedText(ctx, numStr, cx, cy, numR, v.angle, -0.35);
       ctx.restore();
 
@@ -901,11 +905,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
           ctx.quadraticCurveTo(fcx, fcy, v.orbX, v.orbY);
           ctx.strokeStyle = isRepoHi
             ? dark
-              ? "rgba(255, 224, 228, 0.85)"
+              ? "rgba(236, 253, 245, 0.88)"
               : pal.accent
             : dark
-              ? `rgba(251, 123, 132, ${(0.22 * blend).toFixed(3)})`
-              : `rgba(173, 36, 59, ${(0.24 * blend).toFixed(3)})`;
+              ? `rgba(52, 211, 153, ${(0.22 * blend).toFixed(3)})`
+              : `rgba(13, 110, 82, ${(0.24 * blend).toFixed(3)})`;
           ctx.lineWidth = isRepoHi ? 1.4 : 0.8;
           ctx.stroke();
         }
@@ -922,20 +926,20 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
           ctx.rotate(colAngle + Math.PI / 2);
 
           if (isRepoHi) {
-            ctx.fillStyle = dark ? "#fff0f2" : pal.accent;
+            ctx.fillStyle = dark ? "#ecfdf5" : pal.accent;
             ctx.globalAlpha = 1;
           } else if (isActiveSt) {
             const gAlpha = Math.max(0.45, alpha * barFalloff);
             ctx.fillStyle = dark
               ? bi < 2
-                ? "#ffa6ad"
+                ? "#86efce"
                 : bi < 5
-                  ? "#fb7b84"
-                  : "#d95066"
+                  ? "#34d399"
+                  : "#059669"
               : pal.accent;
             ctx.globalAlpha = gAlpha;
           } else {
-            ctx.fillStyle = dark ? "#e5e3f2" : "#2f2f38";
+            ctx.fillStyle = dark ? "#d8ebe5" : "#293632";
             ctx.globalAlpha = alpha * 0.62 * barFalloff;
           }
 
@@ -965,35 +969,35 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
         const pulse = reducedMotion ? 1 : 0.94 + Math.sin(phase * 2.2) * 0.08;
         const glowR = 26 * pulse;
         const og = ctx.createRadialGradient(v.orbX, v.orbY, 1, v.orbX, v.orbY, glowR);
-        og.addColorStop(0, dark ? "rgba(255, 224, 228, 0.92)" : "rgba(173, 36, 59, 0.42)");
-        og.addColorStop(0.32, dark ? "rgba(251, 123, 132, 0.46)" : "rgba(173, 36, 59, 0.16)");
-        og.addColorStop(1, "rgba(251, 123, 132, 0)");
+        og.addColorStop(0, dark ? "rgba(236, 253, 245, 0.92)" : "rgba(13, 110, 82, 0.42)");
+        og.addColorStop(0.32, dark ? "rgba(52, 211, 153, 0.46)" : "rgba(13, 110, 82, 0.16)");
+        og.addColorStop(1, "rgba(52, 211, 153, 0)");
         ctx.fillStyle = og;
         ctx.beginPath();
         ctx.arc(v.orbX, v.orbY, glowR, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = dark ? "#ff929b" : pal.accent;
+        ctx.fillStyle = dark ? "#6ee7b7" : pal.accent;
         ctx.beginPath();
         ctx.arc(v.orbX, v.orbY, isMobile ? 6.2 : 7.6, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = dark ? "#fff5f6" : "#ffffff";
+        ctx.fillStyle = dark ? "#ecfdf5" : "#ffffff";
         ctx.beginPath();
         ctx.arc(v.orbX, v.orbY, isMobile ? 2.4 : 2.9, 0, Math.PI * 2);
         ctx.fill();
       } else {
         const orbGlow = ctx.createRadialGradient(v.orbX, v.orbY, 0, v.orbX, v.orbY, 11);
-        orbGlow.addColorStop(0, dark ? "rgba(247, 246, 251, 0.42)" : "rgba(14, 14, 17, 0.12)");
-        orbGlow.addColorStop(1, "rgba(247, 246, 251, 0)");
+        orbGlow.addColorStop(0, dark ? "rgba(243, 250, 247, 0.42)" : "rgba(12, 18, 16, 0.12)");
+        orbGlow.addColorStop(1, "rgba(243, 250, 247, 0)");
         ctx.fillStyle = orbGlow;
         ctx.beginPath();
         ctx.arc(v.orbX, v.orbY, 11, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = dark
-          ? `rgba(247, 246, 251, ${(Math.max(0.5, alpha)).toFixed(3)})`
-          : `rgba(45, 45, 52, ${(Math.max(0.5, alpha)).toFixed(3)})`;
+          ? `rgba(243, 250, 247, ${(Math.max(0.5, alpha)).toFixed(3)})`
+          : `rgba(41, 54, 50, ${(Math.max(0.5, alpha)).toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(v.orbX, v.orbY, isMobile ? 3.5 : 4.5, 0, Math.PI * 2);
         ctx.fill();
@@ -1002,26 +1006,26 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
 
     ctx.restore(); // end dome clip
 
-    // 8. Multi-pass glowing coral-rose horizon rim
+    // 8. Multi-pass glowing emerald-aurora horizon rim
     const rimGrad = ctx.createLinearGradient(cx - R * 0.9, horizonTop, cx + R * 0.9, horizonTop);
     if (dark) {
-      rimGrad.addColorStop(0, "rgba(160, 42, 64, 0.08)");
-      rimGrad.addColorStop(0.22, "rgba(251, 123, 132, 0.42)");
-      rimGrad.addColorStop(0.5, "rgba(255, 242, 244, 0.98)");
-      rimGrad.addColorStop(0.78, "rgba(251, 123, 132, 0.42)");
-      rimGrad.addColorStop(1, "rgba(160, 42, 64, 0.08)");
+      rimGrad.addColorStop(0, "rgba(13, 148, 136, 0.08)");
+      rimGrad.addColorStop(0.22, "rgba(52, 211, 153, 0.45)");
+      rimGrad.addColorStop(0.5, "rgba(236, 253, 245, 0.98)");
+      rimGrad.addColorStop(0.78, "rgba(52, 211, 153, 0.45)");
+      rimGrad.addColorStop(1, "rgba(13, 148, 136, 0.08)");
     } else {
-      rimGrad.addColorStop(0, "rgba(173, 36, 59, 0.06)");
-      rimGrad.addColorStop(0.26, "rgba(173, 36, 59, 0.34)");
-      rimGrad.addColorStop(0.5, "rgba(173, 36, 59, 0.85)");
-      rimGrad.addColorStop(0.74, "rgba(173, 36, 59, 0.34)");
-      rimGrad.addColorStop(1, "rgba(173, 36, 59, 0.06)");
+      rimGrad.addColorStop(0, "rgba(13, 110, 82, 0.06)");
+      rimGrad.addColorStop(0.26, "rgba(13, 110, 82, 0.34)");
+      rimGrad.addColorStop(0.5, "rgba(13, 110, 82, 0.85)");
+      rimGrad.addColorStop(0.74, "rgba(13, 110, 82, 0.34)");
+      rimGrad.addColorStop(1, "rgba(13, 110, 82, 0.06)");
     }
 
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
-    ctx.strokeStyle = dark ? "rgba(251, 123, 132, 0.28)" : "rgba(173, 36, 59, 0.14)";
+    ctx.strokeStyle = dark ? "rgba(52, 211, 153, 0.28)" : "rgba(13, 110, 82, 0.14)";
     ctx.lineWidth = 5;
     ctx.stroke();
 
@@ -1040,14 +1044,14 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
 
     const flareHalo = ctx.createRadialGradient(fx, fy, 0, fx, fy, isMobile ? 34 : 58);
     if (dark) {
-      flareHalo.addColorStop(0, "rgba(255, 250, 251, 0.95)");
-      flareHalo.addColorStop(0.18, "rgba(255, 178, 186, 0.56)");
-      flareHalo.addColorStop(0.52, "rgba(251, 123, 132, 0.16)");
-      flareHalo.addColorStop(1, "rgba(251, 123, 132, 0)");
+      flareHalo.addColorStop(0, "rgba(236, 253, 245, 0.95)");
+      flareHalo.addColorStop(0.18, "rgba(110, 231, 183, 0.56)");
+      flareHalo.addColorStop(0.52, "rgba(52, 211, 153, 0.16)");
+      flareHalo.addColorStop(1, "rgba(52, 211, 153, 0)");
     } else {
-      flareHalo.addColorStop(0, "rgba(173, 36, 59, 0.45)");
-      flareHalo.addColorStop(0.45, "rgba(173, 36, 59, 0.10)");
-      flareHalo.addColorStop(1, "rgba(173, 36, 59, 0)");
+      flareHalo.addColorStop(0, "rgba(13, 110, 82, 0.45)");
+      flareHalo.addColorStop(0.45, "rgba(13, 110, 82, 0.10)");
+      flareHalo.addColorStop(1, "rgba(13, 110, 82, 0)");
     }
     ctx.fillStyle = flareHalo;
     ctx.beginPath();
@@ -1056,11 +1060,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
 
     // Horizontal flare spike
     const hg = ctx.createLinearGradient(fx - horizSpan, fy, fx + horizSpan, fy);
-    hg.addColorStop(0, dark ? "rgba(255, 210, 216, 0)" : "rgba(173, 36, 59, 0)");
-    hg.addColorStop(0.35, dark ? "rgba(255, 178, 186, 0.46)" : "rgba(173, 36, 59, 0.25)");
-    hg.addColorStop(0.5, dark ? "rgba(255, 255, 255, 0.98)" : "rgba(173, 36, 59, 0.8)");
-    hg.addColorStop(0.65, dark ? "rgba(255, 178, 186, 0.46)" : "rgba(173, 36, 59, 0.25)");
-    hg.addColorStop(1, dark ? "rgba(255, 210, 216, 0)" : "rgba(173, 36, 59, 0)");
+    hg.addColorStop(0, dark ? "rgba(167, 243, 208, 0)" : "rgba(13, 110, 82, 0)");
+    hg.addColorStop(0.35, dark ? "rgba(110, 231, 183, 0.48)" : "rgba(13, 110, 82, 0.25)");
+    hg.addColorStop(0.5, dark ? "rgba(236, 253, 245, 0.98)" : "rgba(13, 110, 82, 0.8)");
+    hg.addColorStop(0.65, dark ? "rgba(110, 231, 183, 0.48)" : "rgba(13, 110, 82, 0.25)");
+    hg.addColorStop(1, dark ? "rgba(167, 243, 208, 0)" : "rgba(13, 110, 82, 0)");
     ctx.fillStyle = hg;
     ctx.beginPath();
     ctx.moveTo(fx - horizSpan, fy);
@@ -1070,10 +1074,10 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
 
     // Vertical flare spike
     const vg = ctx.createLinearGradient(fx, fy - vertSpan, fx, fy + vertSpan * 0.85);
-    vg.addColorStop(0, dark ? "rgba(255, 210, 216, 0)" : "rgba(173, 36, 59, 0)");
-    vg.addColorStop(0.45, dark ? "rgba(255, 240, 242, 0.85)" : "rgba(173, 36, 59, 0.65)");
-    vg.addColorStop(0.55, dark ? "rgba(255, 255, 255, 0.98)" : "rgba(173, 36, 59, 0.8)");
-    vg.addColorStop(1, dark ? "rgba(255, 178, 186, 0)" : "rgba(173, 36, 59, 0)");
+    vg.addColorStop(0, dark ? "rgba(167, 243, 208, 0)" : "rgba(13, 110, 82, 0)");
+    vg.addColorStop(0.45, dark ? "rgba(209, 250, 229, 0.86)" : "rgba(13, 110, 82, 0.65)");
+    vg.addColorStop(0.55, dark ? "rgba(236, 253, 245, 0.98)" : "rgba(13, 110, 82, 0.8)");
+    vg.addColorStop(1, dark ? "rgba(110, 231, 183, 0)" : "rgba(13, 110, 82, 0)");
     ctx.fillStyle = vg;
     ctx.beginPath();
     ctx.moveTo(fx, fy - vertSpan);

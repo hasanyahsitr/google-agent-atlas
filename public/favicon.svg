@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
   <defs>
     <radialGradient id="corona" cx="50%" cy="62%" r="52%">
-      <stop offset="0%" stop-color="#fff1f2" stop-opacity="0.78"/>
-      <stop offset="30%" stop-color="#fb7b84" stop-opacity="0.46"/>
-      <stop offset="68%" stop-color="#9e273c" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#06060b" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#ecfdf5" stop-opacity="0.78"/>
+      <stop offset="30%" stop-color="#34d399" stop-opacity="0.46"/>
+      <stop offset="68%" stop-color="#065f46" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#050a0c" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#9e273c" stop-opacity="0"/>
-      <stop offset="25%" stop-color="#fb7b84" stop-opacity="0.82"/>
-      <stop offset="50%" stop-color="#fff5f6" stop-opacity="1"/>
-      <stop offset="75%" stop-color="#fb7b84" stop-opacity="0.82"/>
-      <stop offset="100%" stop-color="#9e273c" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#065f46" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#34d399" stop-opacity="0.82"/>
+      <stop offset="50%" stop-color="#ecfdf5" stop-opacity="1"/>
+      <stop offset="75%" stop-color="#34d399" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#065f46" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="card">
       <rect width="64" height="64" rx="14"/>
     </clipPath>
   </defs>
   <g clip-path="url(#card)">
-    <rect width="64" height="64" fill="#06060b"/>
+    <rect width="64" height="64" fill="#050a0c"/>
     <circle cx="32" cy="39" r="34" fill="url(#corona)"/>
-    <circle cx="32" cy="86" r="48" fill="#040408"/>
-    <circle cx="32" cy="86" r="48" fill="none" stroke="#fb7b84" stroke-opacity="0.32" stroke-width="5"/>
+    <circle cx="32" cy="86" r="48" fill="#030709"/>
+    <circle cx="32" cy="86" r="48" fill="none" stroke="#34d399" stroke-opacity="0.32" stroke-width="5"/>
     <circle cx="32" cy="86" r="48" fill="none" stroke="url(#rim)" stroke-width="2"/>
-    <path d="M32 14 L33.4 35.8 L52 38 L33.4 40.2 L32 54 L30.6 40.2 L12 38 L30.6 35.8 Z" fill="#fff5f6"/>
+    <path d="M32 14 L33.4 35.8 L52 38 L33.4 40.2 L32 54 L30.6 40.2 L12 38 L30.6 35.8 Z" fill="#ecfdf5"/>
     <circle cx="32" cy="38" r="2.6" fill="#ffffff"/>
   </g>
 </svg>

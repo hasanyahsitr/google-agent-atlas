@@ -327,14 +327,14 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     const activeIds = new Set(activeRepos.map((r) => r.full_name));
 
     const aura = ctx.createRadialGradient(cx, cy, innerR * 0.15, cx, cy, innerR + maxSpike * 1.15);
-    aura.addColorStop(0, pal.dark ? "rgba(251, 123, 132, 0.13)" : "rgba(173, 36, 59, 0.08)");
+    aura.addColorStop(0, pal.dark ? "rgba(52, 211, 153, 0.14)" : "rgba(13, 110, 82, 0.09)");
     aura.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
     ctx.arc(cx, cy, innerR + maxSpike * 1.15, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle coral radial wedge behind <=7d active cluster
+    // Subtle emerald radial wedge behind <=7d active cluster
     const d7Total = ordered.filter(
       (r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7
     ).length;
@@ -346,7 +346,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ctx.moveTo(cx, cy);
       ctx.arc(cx, cy, innerR + maxSpike * 1.04, startA, endA);
       ctx.closePath();
-      ctx.fillStyle = pal.dark ? "rgba(251, 123, 132, 0.055)" : "rgba(173, 36, 59, 0.045)";
+      ctx.fillStyle = pal.dark ? "rgba(52, 211, 153, 0.06)" : "rgba(13, 110, 82, 0.05)";
       ctx.fill();
       ctx.restore();
     }
@@ -374,8 +374,8 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
       ctx.strokeStyle = major
         ? pal.dark
-          ? "rgba(251, 123, 132, 0.42)"
-          : "rgba(173, 36, 59, 0.36)"
+          ? "rgba(52, 211, 153, 0.44)"
+          : "rgba(13, 110, 82, 0.38)"
         : pal.line;
       ctx.lineWidth = major ? 1.2 : 0.8;
       ctx.stroke();

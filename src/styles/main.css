@@ -10,51 +10,51 @@
 
   --in-oklab: ;
 
-  /* Cosmic Obsidian & Luminous Coral-Rose palette (default dark) */
-  --space-dark: #06060b;
-  --panel-dark: rgba(14, 13, 22, 0.88);
-  --panel-solid-dark: #0c0b14;
-  --card-dark: rgba(16, 15, 25, 0.78);
-  --card-hover-dark: rgba(24, 22, 36, 0.92);
-  --subtle-dark: rgba(255, 255, 255, 0.045);
-  --ink-dark: #f7f6fb;
-  --mid-dark: #c0bece;
-  --muted-dark: #88869a;
-  --line-dark: rgba(255, 255, 255, 0.13);
-  --line-soft-dark: rgba(255, 255, 255, 0.075);
-  --line-highlight-dark: rgba(255, 255, 255, 0.12);
-  --accent-dark: #fb7b84;
-  --accent-hover-dark: #ff9ba2;
-  --accent-soft-dark: rgba(251, 123, 132, 0.14);
-  --accent-border-dark: rgba(251, 123, 132, 0.44);
-  --accent-ink-dark: #14080d;
-  --scrim-dark: rgba(3, 3, 7, 0.62);
-  --backdrop-dark: rgba(3, 3, 7, 0.76);
+  /* Zümrüt Aurora — deep nocturnal emerald-teal dark palette (default dark) */
+  --space-dark: #050a0c;
+  --panel-dark: rgba(10, 19, 22, 0.88);
+  --panel-solid-dark: #0a1316;
+  --card-dark: rgba(12, 23, 27, 0.78);
+  --card-hover-dark: rgba(18, 33, 38, 0.92);
+  --subtle-dark: rgba(235, 255, 248, 0.045);
+  --ink-dark: #f3faf7;
+  --mid-dark: #b8ccc6;
+  --muted-dark: #839a94;
+  --line-dark: rgba(220, 255, 244, 0.13);
+  --line-soft-dark: rgba(220, 255, 244, 0.075);
+  --line-highlight-dark: rgba(235, 255, 248, 0.11);
+  --accent-dark: #34d399;
+  --accent-hover-dark: #5eead4;
+  --accent-soft-dark: rgba(52, 211, 153, 0.13);
+  --accent-border-dark: rgba(52, 211, 153, 0.44);
+  --accent-ink-dark: #041510;
+  --scrim-dark: rgba(2, 7, 9, 0.64);
+  --backdrop-dark: rgba(2, 7, 9, 0.78);
   --drawer-shadow-dark: -24px 0 64px rgba(0, 0, 0, 0.58);
-  --hud-shadow-dark: 0 8px 28px rgba(0, 0, 0, 0.32);
+  --hud-shadow-dark: 0 8px 28px rgba(0, 0, 0, 0.34);
 
-  /* Accessible Swiss Paper & Crimson-Coral optional light theme */
-  --space-light: #f7f5f0;
-  --panel-light: rgba(247, 245, 240, 0.94);
-  --panel-solid-light: #fdfcf9;
-  --card-light: #fdfcf9;
+  /* Archival Forest-Emerald optional light theme */
+  --space-light: #f5f7f4;
+  --panel-light: rgba(245, 247, 244, 0.94);
+  --panel-solid-light: #fcfdfb;
+  --card-light: #fcfdfb;
   --card-hover-light: #ffffff;
-  --subtle-light: rgba(14, 14, 17, 0.045);
-  --ink-light: #0e0e11;
-  --mid-light: #2d2d34;
-  --muted-light: #57565e;
-  --line-light: rgba(14, 14, 17, 0.22);
-  --line-soft-light: rgba(14, 14, 17, 0.13);
+  --subtle-light: rgba(12, 18, 16, 0.045);
+  --ink-light: #0c1210;
+  --mid-light: #293632;
+  --muted-light: #52615c;
+  --line-light: rgba(12, 18, 16, 0.22);
+  --line-soft-light: rgba(12, 18, 16, 0.13);
   --line-highlight-light: rgba(255, 255, 255, 0.92);
-  --accent-light: #ad243b;
-  --accent-hover-light: #891a2d;
-  --accent-soft-light: rgba(173, 36, 59, 0.08);
-  --accent-border-light: rgba(173, 36, 59, 0.42);
+  --accent-light: #0d6e52;
+  --accent-hover-light: #09523d;
+  --accent-soft-light: rgba(13, 110, 82, 0.09);
+  --accent-border-light: rgba(13, 110, 82, 0.42);
   --accent-ink-light: #ffffff;
-  --scrim-light: rgba(14, 14, 17, 0.28);
-  --backdrop-light: rgba(14, 14, 17, 0.34);
-  --drawer-shadow-light: -16px 0 48px rgba(14, 14, 17, 0.14);
-  --hud-shadow-light: 0 6px 20px rgba(14, 14, 17, 0.06);
+  --scrim-light: rgba(12, 18, 16, 0.28);
+  --backdrop-light: rgba(12, 18, 16, 0.34);
+  --drawer-shadow-light: -16px 0 48px rgba(12, 18, 16, 0.14);
+  --hud-shadow-light: 0 6px 20px rgba(12, 18, 16, 0.06);
 
   /* Active bindings (default dark) */
   --bg: var(--space-dark);
@@ -79,8 +79,8 @@
   --drawer-shadow: var(--drawer-shadow-dark);
   --hud-shadow: var(--hud-shadow-dark);
 
-  --scrollbar-track: #06060b;
-  --scrollbar-thumb: #2b273b;
+  --scrollbar-track: #050a0c;
+  --scrollbar-thumb: #1d3834;
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
@@ -106,8 +106,8 @@
     --drawer-shadow: var(--drawer-shadow-light);
     --hud-shadow: var(--hud-shadow-light);
 
-    --scrollbar-track: #ebe8e1;
-    --scrollbar-thumb: #8d8a83;
+    --scrollbar-track: #e6ece7;
+    --scrollbar-thumb: #80948c;
   }
 
   accent-color: var(--accent);
@@ -224,13 +224,13 @@ body::after {
 }
 
 .glass-pill {
-  background-color: rgba(14, 13, 22, 0.62);
+  background-color: rgba(10, 19, 22, 0.64);
   border: 1px solid var(--border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .glass-pill {
-  background-color: rgba(253, 252, 249, 0.86);
+  background-color: rgba(252, 253, 251, 0.88);
 }
 
 .matte-card {
@@ -265,7 +265,7 @@ body::after {
   outline-offset: 2px;
 }
 
-/* Pill-style view switcher (aiskilltree.xyz solid coral active pill) */
+/* Pill-style view switcher with solid emerald active pill */
 #view-tablist {
   display: inline-flex;
   align-items: center;
@@ -273,12 +273,12 @@ body::after {
   padding: 3px;
   border-radius: 10px;
   border: 1px solid var(--border);
-  background-color: rgba(14, 13, 22, 0.58);
+  background-color: rgba(10, 19, 22, 0.6);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) #view-tablist {
-  background-color: rgba(253, 252, 249, 0.88);
+  background-color: rgba(252, 253, 251, 0.88);
 }
 
 #view-tablist [role="tab"] {
@@ -299,7 +299,7 @@ body::after {
   }
 }
 
-/* Giant flanking 20 / 27 cosmic horizon numerals */
+/* Giant flanking snapshot year numerals */
 .year-flank {
   pointer-events: none;
   user-select: none;
@@ -311,13 +311,13 @@ body::after {
   transform: scale(0.94);
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .year-flank {
-  opacity: 0.22;
+  opacity: 0.24;
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .year-flank.is-hidden {
   opacity: 0;
 }
 
-/* Upper hero repo pills matching aiskilltree.xyz dark bordered capsules with coral counts */
+/* Upper hero repo pills with emerald star counts */
 .repo-pill {
   display: inline-flex;
   align-items: center;
@@ -325,8 +325,8 @@ body::after {
   padding: 0.42rem 0.78rem;
   min-height: 2rem;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  background-color: rgba(14, 13, 22, 0.68);
+  border: 1px solid rgba(220, 255, 244, 0.13);
+  background-color: rgba(10, 19, 22, 0.68);
   color: var(--ink);
   font-size: 0.78rem;
   line-height: 1;
@@ -339,16 +339,16 @@ body::after {
 }
 .repo-pill:hover {
   border-color: var(--accent-border);
-  background-color: rgba(24, 21, 34, 0.88);
+  background-color: rgba(18, 33, 38, 0.9);
 }
 .repo-pill.is-active {
   border-color: var(--accent);
   background-color: var(--accent-soft);
-  box-shadow: 0 0 0 1px rgba(251, 123, 132, 0.22), 0 0 22px rgba(251, 123, 132, 0.16);
+  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.24), 0 0 22px rgba(52, 211, 153, 0.18);
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .repo-pill {
   border-color: var(--border);
-  background-color: rgba(253, 252, 249, 0.9);
+  background-color: rgba(252, 253, 251, 0.9);
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .repo-pill:hover {
   border-color: var(--accent-border);
@@ -357,7 +357,7 @@ body::after {
 :root:has(> head > meta[name="color-scheme"][content="light"]) .repo-pill.is-active {
   border-color: var(--accent);
   background-color: var(--accent-soft);
-  box-shadow: 0 0 0 1px rgba(173, 36, 59, 0.18);
+  box-shadow: 0 0 0 1px rgba(13, 110, 82, 0.18);
 }
 
 /* Smooth horizontal split-view shift when docked right drawer opens on desktop */
@@ -406,12 +406,12 @@ body::after {
   align-items: center;
   justify-content: center;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: radial-gradient(circle at 32% 28%, rgba(36, 33, 52, 0.95), rgba(14, 13, 22, 0.92));
+  border: 1px solid rgba(220, 255, 244, 0.16);
+  background: radial-gradient(circle at 32% 28%, rgba(20, 42, 46, 0.95), rgba(10, 19, 22, 0.92));
   color: var(--ink);
   cursor: pointer;
   transform: translate(-50%, -50%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(235, 255, 248, 0.12);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 .ring-badge:hover,
@@ -420,20 +420,20 @@ body::after {
   color: var(--accent);
   transform: translate(-50%, -50%) scale(1.16);
   z-index: 12;
-  box-shadow: 0 0 0 1px var(--accent-border), 0 0 26px rgba(251, 123, 132, 0.28), 0 10px 26px rgba(0, 0, 0, 0.48);
+  box-shadow: 0 0 0 1px var(--accent-border), 0 0 26px rgba(52, 211, 153, 0.28), 0 10px 26px rgba(0, 0, 0, 0.48);
 }
 .ring-badge.is-dimmed {
   opacity: 0.18;
   transform: translate(-50%, -50%) scale(0.92);
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .ring-badge {
-  border-color: rgba(14, 14, 17, 0.18);
-  background: radial-gradient(circle at 32% 28%, #ffffff, #f2efe8);
-  box-shadow: 0 6px 18px rgba(14, 14, 17, 0.08);
+  border-color: rgba(12, 18, 16, 0.18);
+  background: radial-gradient(circle at 32% 28%, #ffffff, #edf2ee);
+  box-shadow: 0 6px 18px rgba(12, 18, 16, 0.08);
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) .ring-badge:hover,
 :root:has(> head > meta[name="color-scheme"][content="light"]) .ring-badge.is-active {
-  box-shadow: 0 0 0 1px var(--accent-border), 0 8px 22px rgba(173, 36, 59, 0.14);
+  box-shadow: 0 0 0 1px var(--accent-border), 0 8px 22px rgba(13, 110, 82, 0.14);
 }
 @media (prefers-reduced-motion: reduce) {
   .ring-badge {

@@ -21,10 +21,10 @@ export interface CosmicBackdropRefs {
 
 const STAR_PALETTES: Array<{ hex: string; rgb: [number, number, number] }> = [
   { hex: "#ffffff", rgb: [255, 255, 255] },
-  { hex: "#eef0ff", rgb: [238, 240, 255] },
-  { hex: "#dcd4ff", rgb: [220, 212, 255] },
-  { hex: "#ffd9df", rgb: [255, 217, 223] },
-  { hex: "#f5c2cd", rgb: [245, 194, 205] },
+  { hex: "#eefaf6", rgb: [238, 250, 246] },
+  { hex: "#ccf5e7", rgb: [204, 245, 231] },
+  { hex: "#b8f2ea", rgb: [184, 242, 234] },
+  { hex: "#86efce", rgb: [134, 239, 206] },
 ];
 
 function createStars(count: number): Star[] {
@@ -124,7 +124,7 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
       return;
     }
 
-    // Subtle deep violet-obsidian zenith vignette matching aiskilltree.xyz night sky
+    // Subtle deep emerald-teal aurora zenith vignette
     const vig = ctx.createRadialGradient(
       width * 0.5,
       height * 0.36,
@@ -133,9 +133,9 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
       height * 0.45,
       Math.max(width, height) * 0.82
     );
-    vig.addColorStop(0, "rgba(18, 12, 32, 0.34)");
-    vig.addColorStop(0.58, "rgba(11, 8, 22, 0.16)");
-    vig.addColorStop(1, "rgba(6, 6, 11, 0)");
+    vig.addColorStop(0, "rgba(10, 34, 34, 0.36)");
+    vig.addColorStop(0.58, "rgba(6, 18, 22, 0.16)");
+    vig.addColorStop(1, "rgba(5, 10, 12, 0)");
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, width, height);
 
