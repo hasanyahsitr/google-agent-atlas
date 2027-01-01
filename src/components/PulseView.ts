@@ -3,6 +3,7 @@ import { LAYER_MAP } from "../data/layers";
 import {
   filterByRecency,
   filterRepos,
+  foldSearch,
   safeGithubUrl,
   sortPulseRepos,
   type AtlasIndex,
@@ -10,6 +11,8 @@ import {
 import { clearChildren, el } from "../lib/dom";
 import { getCanvasPalette } from "../lib/theme";
 import type { LayerId, Locale, PulseSort, RecencyFilter, RepoRecord } from "../types/atlas";
+
+type PulseSubTab = "radar" | "community" | "builders";
 
 interface SpikeGeom {
   repo: RepoRecord;
@@ -46,6 +49,9 @@ export interface PulseViewRefs {
 }
 
 export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks): PulseViewRefs {
+  let subTab: PulseSubTab = "radar";
+  let builderQuery = "";
+
   const headingEl = el(
     "h1",
     {
@@ -60,6 +66,13 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     [I18N.en.pulseSubtitle]
   );
   const syncBadge = el("div", { class: "flex flex-wrap items-center gap-2 shrink-0 text-xs font-mono" });
+
+  const subTabBar = el("div", {
+    id: "pulse-subtabs",
+    role: "group",
+    "aria-label": "Pulse sections",
+    class: "inline-flex items-center p-[3px] rounded-[9px] glass-pill shrink-0",
+  });
 
   const recencyFiltersWrap = el("div", {
     id: "recency-filters",
@@ -158,6 +171,9 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     tbody
   );
 
+  // Weekly Digest card inside Radar
+  const digestCard = el("section", { id: "pulse-digest-card", class: "matte-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4" });
+
   const contribHeading = el("h2", {
     class: "text-base sm:text-lg font-semibold tracking-[-0.02em] text-[var(--ink)] m-0",
   });
@@ -215,6 +231,292 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     ]
   );
 
+  const radarContainer = el("div", { id: "pulse-tab-radar", class: "space-y-4" }, [
+    el("div", { class: "matte-card overflow-hidden grid grid-cols-1 lg:grid-cols-12" }, [
+      el("div", { class: "lg:col-span-6 p-4 sm:p-5 flex flex-col justify-between" }, [
+        canvasWrap,
+        dialLegend,
+      ]),
+      el(
+        "div",
+        {
+          class:
+            "lg:col-span-6 p-4 sm:p-5 lg:border-l border-t lg:border-t-0 border-[var(--border-subtle)] flex flex-col justify-between gap-4",
+        },
+        [
+          recencyFiltersWrap,
+          telemetryKpiGrid,
+          el("div", { class: "space-y-2" }, [
+            el("div", { class: "flex items-center justify-between gap-2" }, [
+              cadenceLabelEl,
+              cadenceCountEl,
+            ]),
+            cadenceBar,
+            cadenceLegend,
+          ]),
+        ]
+      ),
+    ]),
+    highlightsGrid,
+    digestCard,
+    el("div", { class: "matte-card overflow-hidden" }, [
+      el(
+        "div",
+        {
+          class:
+            "flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)]",
+        },
+        [ledgerHeading, el("div", { class: "flex items-center gap-1.5 text-xs" }, [sortLabel, sortSelect])]
+      ),
+      el("div", { class: "overflow-x-auto" }, [tableEl]),
+    ]),
+    contributeCard,
+  ]);
+
+  const communityContainer = el("div", { id: "pulse-tab-community", hidden: true, class: "space-y-4" });
+  const buildersContainer = el("div", { id: "pulse-tab-builders", hidden: true, class: "space-y-4" });
+  const buildersSearchInput = el("input", {
+    type: "search",
+    id: "builders-search",
+    "aria-label": I18N.en.buildersSearchPlaceholder,
+    placeholder: I18N.en.buildersSearchPlaceholder,
+    autocomplete: "off",
+    class:
+      "w-full sm:w-72 h-9 px-3 rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-xs text-[var(--ink)] placeholder:text-[var(--muted)]",
+  }) as HTMLInputElement;
+  const buildersGrid = el("div", { class: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" });
+
+  function renderSubTabs(locale: Locale): void {
+    const t = I18N[locale];
+    clearChildren(subTabBar);
+    const items: Array<[PulseSubTab, string]> = [
+      ["radar", t.pulseSubRadar],
+      ["community", t.pulseSubCommunity],
+      ["builders", `${t.pulseSubBuilders} (${index.allBuilders.length})`],
+    ];
+    for (const [id, lbl] of items) {
+      const active = subTab === id;
+      const b = el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": String(active),
+          class: [
+            "px-3 py-1.5 min-h-[1.875rem] rounded-[6px] text-xs font-medium border-0 cursor-pointer transition-colors whitespace-nowrap",
+            active
+              ? "bg-[var(--accent)] text-[var(--accent-ink)] font-semibold"
+              : "bg-transparent text-[var(--muted)] hover:text-[var(--ink)]",
+          ].join(" "),
+        },
+        [lbl]
+      );
+      b.addEventListener("click", () => {
+        subTab = id;
+        radarContainer.hidden = id !== "radar";
+        communityContainer.hidden = id !== "community";
+        buildersContainer.hidden = id !== "builders";
+        renderSubTabs(locale);
+        if (id === "radar") requestAnimationFrame(draw);
+        if (id === "community") renderCommunity(locale);
+        if (id === "builders") renderBuilders(locale);
+      });
+      subTabBar.appendChild(b);
+    }
+  }
+
+  function renderDigestCard(locale: Locale): void {
+    const t = I18N[locale];
+    const date = index.dataset.snapshot_date;
+    const digestPath = `/data/digests/${date}.md`;
+    const copyBtn = el(
+      "button",
+      {
+        type: "button",
+        class:
+          "px-3.5 py-2 min-h-[2.25rem] rounded-[9px] text-xs font-semibold bg-[var(--accent)] text-[var(--accent-ink)] border-0 cursor-pointer hover:bg-[var(--accent-hover)] whitespace-nowrap",
+      },
+      [t.digestCopyMd]
+    );
+    copyBtn.addEventListener("click", () => {
+      void fetch(digestPath)
+        .then((r) => (r.ok ? r.text() : ""))
+        .then((md) => {
+          if (md && navigator.clipboard?.writeText) {
+            return navigator.clipboard.writeText(md).then(() => {
+              copyBtn.textContent = t.rdCopied;
+              setTimeout(() => (copyBtn.textContent = t.digestCopyMd), 1400);
+            });
+          }
+        });
+    });
+
+    digestCard.replaceChildren(
+      el("div", { class: "space-y-1 min-w-0" }, [
+        el("div", { class: "text-[11px] font-mono uppercase tracking-wider text-[var(--accent)]" }, [
+          `${t.digestTitle} · ${date}`,
+        ]),
+        el("p", { class: "text-xs sm:text-sm text-[var(--mid)] m-0" }, [t.digestSubtitle]),
+      ]),
+      el("div", { class: "flex flex-wrap items-center gap-2 shrink-0" }, [
+        copyBtn,
+        el(
+          "a",
+          {
+            href: digestPath,
+            target: "_blank",
+            rel: "noopener noreferrer",
+            class:
+              "inline-flex items-center px-3.5 py-2 min-h-[2.25rem] rounded-[9px] text-xs font-medium border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] hover:border-[var(--accent-border)] whitespace-nowrap",
+          },
+          [`${t.digestOpenFile} ↗`]
+        ),
+      ])
+    );
+  }
+
+  function renderCommunity(locale: Locale): void {
+    const t = I18N[locale];
+    const sampleJson = JSON.stringify(
+      {
+        full_name: "your-org/your-agent-repo",
+        url: "https://github.com/your-org/your-agent-repo",
+        license: "MIT",
+        layer: "skills",
+        ecosystem: "open",
+        desc_en: "Concise English summary of what this active repo builds.",
+        desc_tr: "Bu aktif reponun ne yaptığını açıklayan kısa Türkçe özet.",
+      },
+      null,
+      2
+    );
+    const copyTplBtn = el(
+      "button",
+      {
+        type: "button",
+        class:
+          "px-3 py-1.5 min-h-[2rem] rounded-lg text-xs font-mono border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] cursor-pointer",
+      },
+      [t.communityCopyJson]
+    );
+    copyTplBtn.addEventListener("click", () => {
+      if (!navigator.clipboard?.writeText) return;
+      void navigator.clipboard.writeText(sampleJson).then(() => {
+        copyTplBtn.textContent = t.rdCopied;
+        setTimeout(() => (copyTplBtn.textContent = t.communityCopyJson), 1400);
+      });
+    });
+
+    clearChildren(communityContainer);
+    communityContainer.append(
+      el("div", { class: "matte-card p-5 space-y-3" }, [
+        el("div", { class: "flex flex-wrap items-center justify-between gap-2" }, [
+          el("div", { class: "space-y-1" }, [
+            el("h2", { class: "text-lg font-semibold text-[var(--ink)] m-0" }, [t.communityTitle]),
+            el("p", { class: "text-xs sm:text-sm text-[var(--mid)] m-0 max-w-2xl" }, [t.communitySubtitle]),
+          ]),
+          el("div", { class: "flex items-center gap-2 text-[11px] font-mono" }, [
+            el("span", { class: "px-2 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] border border-[var(--accent-border)]" }, [
+              `${t.communityOfficialBadge} (${index.dataset.repos.length})`,
+            ]),
+            el("span", { class: "px-2 py-1 rounded-full bg-[var(--subtle)] text-[var(--mid)] border border-[var(--border)]" }, [
+              `${t.communityBadge} (0)`,
+            ]),
+          ]),
+        ]),
+        el("div", { class: "p-5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--subtle)] space-y-2.5" }, [
+          el("div", { class: "text-sm font-semibold text-[var(--ink)]" }, [t.communityEmptyTitle]),
+          el("p", { class: "text-xs text-[var(--mid)] m-0 max-w-2xl" }, [t.communityEmptyBody]),
+          el("div", { class: "flex flex-wrap items-center gap-2 pt-1" }, [
+            copyTplBtn,
+            el(
+              "a",
+              {
+                href: "https://github.com/hasanyahsitr/google-agent-atlas/edit/main/data/community-repos.json",
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class:
+                  "inline-flex items-center px-3.5 py-1.5 min-h-[2rem] rounded-lg text-xs font-semibold bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]",
+              },
+              [`${t.communityOpenPr} ↗`]
+            ),
+          ]),
+        ]),
+        el("pre", { class: "m-0 p-3.5 rounded-lg bg-[var(--bg)] border border-[var(--border-subtle)] text-xs font-mono text-[var(--mid)] overflow-x-auto" }, [
+          sampleJson,
+        ]),
+      ])
+    );
+  }
+
+  function renderBuilders(locale: Locale): void {
+    const t = I18N[locale];
+    buildersSearchInput.placeholder = t.buildersSearchPlaceholder;
+    buildersSearchInput.setAttribute("aria-label", t.buildersSearchPlaceholder);
+    const q = foldSearch(builderQuery.trim());
+    const matches = index.allBuilders.filter((b) => {
+      if (!q) return true;
+      return foldSearch(b.login).includes(q) || b.repos.some((r) => foldSearch(r).includes(q));
+    });
+
+    clearChildren(buildersGrid);
+    matches.slice(0, 90).forEach((b) => {
+      buildersGrid.appendChild(
+        el("div", { class: "matte-card p-3.5 space-y-2" }, [
+          el("div", { class: "flex items-center justify-between gap-2" }, [
+            el(
+              "a",
+              {
+                href: safeGithubUrl(`https://github.com/${b.login}`),
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class: "text-sm font-semibold font-mono text-[var(--ink)] hover:text-[var(--accent)] truncate",
+              },
+              [`@${b.login}`]
+            ),
+            el("span", { class: "text-[11px] font-mono text-[var(--accent)] tabular-nums shrink-0" }, [
+              `${b.repos.length} ${t.buildersReposUnit} · ${formatNumber(b.commits, locale)} ${t.buildersCommitsUnit}`,
+            ]),
+          ]),
+          el(
+            "div",
+            { class: "flex flex-wrap gap-1" },
+            b.repos.slice(0, 4).map((rName) => {
+              const chip = el(
+                "button",
+                {
+                  type: "button",
+                  class:
+                    "px-2 py-0.5 rounded-md border border-[var(--border-subtle)] bg-[var(--subtle)] text-[10.5px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer truncate max-w-full",
+                },
+                [rName.split("/")[1] || rName]
+              );
+              chip.addEventListener("click", () => callbacks.onOpenRepo(rName));
+              return chip;
+            })
+          ),
+        ])
+      );
+    });
+
+    if (buildersContainer.childElementCount === 0) {
+      buildersContainer.append(
+        el("div", { class: "matte-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3" }, [
+          el("div", { class: "space-y-0.5" }, [
+            el("h2", { class: "text-base font-semibold text-[var(--ink)] m-0" }, [t.buildersTitle]),
+            el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.buildersSubtitle]),
+          ]),
+          buildersSearchInput,
+        ]),
+        buildersGrid
+      );
+    }
+  }
+
+  buildersSearchInput.addEventListener("input", () => {
+    builderQuery = buildersSearchInput.value;
+    if (currentState) renderBuilders(currentState.locale);
+  });
+
   const panel = el(
     "section",
     {
@@ -229,52 +531,16 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
           "div",
           {
             class:
-              "flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]",
+              "flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--border-subtle)]",
           },
           [
             el("div", { class: "space-y-1 min-w-0" }, [headingEl, subtitleEl]),
-            syncBadge,
+            el("div", { class: "flex flex-wrap items-center gap-2 shrink-0" }, [subTabBar, syncBadge]),
           ]
         ),
-        el("div", { class: "matte-card overflow-hidden grid grid-cols-1 lg:grid-cols-12" }, [
-          el(
-            "div",
-            { class: "lg:col-span-6 p-4 sm:p-5 flex flex-col justify-between" },
-            [canvasWrap, dialLegend]
-          ),
-          el(
-            "div",
-            {
-              class:
-                "lg:col-span-6 p-4 sm:p-5 lg:border-l border-t lg:border-t-0 border-[var(--border-subtle)] flex flex-col justify-between gap-4",
-            },
-            [
-              recencyFiltersWrap,
-              telemetryKpiGrid,
-              el("div", { class: "space-y-2" }, [
-                el("div", { class: "flex items-center justify-between gap-2" }, [
-                  cadenceLabelEl,
-                  cadenceCountEl,
-                ]),
-                cadenceBar,
-                cadenceLegend,
-              ]),
-            ]
-          ),
-        ]),
-        highlightsGrid,
-        el("div", { class: "matte-card overflow-hidden" }, [
-          el(
-            "div",
-            {
-              class:
-                "flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)]",
-            },
-            [ledgerHeading, el("div", { class: "flex items-center gap-1.5 text-xs" }, [sortLabel, sortSelect])]
-          ),
-          el("div", { class: "overflow-x-auto" }, [tableEl]),
-        ]),
-        contributeCard,
+        radarContainer,
+        communityContainer,
+        buildersContainer,
       ]),
     ]
   );
@@ -1021,7 +1287,14 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         }
       }
 
-      requestAnimationFrame(draw);
+      renderSubTabs(state.locale);
+      renderDigestCard(state.locale);
+      radarContainer.hidden = subTab !== "radar";
+      communityContainer.hidden = subTab !== "community";
+      buildersContainer.hidden = subTab !== "builders";
+      if (subTab === "community") renderCommunity(state.locale);
+      if (subTab === "builders") renderBuilders(state.locale);
+      if (subTab === "radar") requestAnimationFrame(draw);
     },
     redraw: draw,
   };

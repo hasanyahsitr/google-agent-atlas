@@ -1,9 +1,12 @@
 import { FIELD_NOTES } from "../data/field-notes";
 import { LAYERS } from "../data/layers";
+import { getRepoMeta } from "../data/repo-meta";
 import { daysSince } from "../data/i18n";
 import type {
   AtlasDataset,
   BuilderSummary,
+  EcosystemId,
+  FlagshipTool,
   LayerId,
   Locale,
   PulseSort,
@@ -40,6 +43,23 @@ export function safeGithubUrl(url: string | null | undefined): string {
 }
 
 /**
+ * Strictly validate external https:// resource URLs before binding href attributes.
+ */
+export function safeExternalUrl(url: string | null | undefined): string {
+  if (typeof url === "string" && url.trim()) {
+    try {
+      const parsed = new URL(url.trim());
+      if (parsed.protocol === "https:" && parsed.hostname) {
+        return parsed.toString();
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+  return "https://github.com/hasanyahsitr/google-agent-atlas";
+}
+
+/**
  * Turkish-aware case and diacritic folding so "inceleme" matches "İnceleme" and "guvenlik" matches "Güvenlik".
  */
 export function foldSearch(value: string): string {
@@ -53,22 +73,70 @@ export function foldSearch(value: string): string {
 export interface AtlasIndex {
   dataset: AtlasDataset;
   repoMap: Map<string, RepoRecord>;
+  allTools: RepoRecord[];
+  toolMap: Map<string, RepoRecord>;
   archAdj: Map<string, Set<string>>;
   topBuilders: BuilderSummary[];
+  allBuilders: BuilderSummary[];
   builderMap: Map<string, BuilderSummary>;
   allOrgs: string[];
   allLangs: string[];
 }
 
-export function buildAtlasIndex(dataset: AtlasDataset, maxBuilders = 18): AtlasIndex {
-  const repoMap = new Map<string, RepoRecord>(dataset.repos.map((r) => [r.full_name, r]));
+export function buildAtlasIndex(
+  dataset: AtlasDataset,
+  featuredTools: FlagshipTool[] = [],
+  maxBuilders = 18
+): AtlasIndex {
+  const googleRepos: RepoRecord[] = dataset.repos.map((r) => {
+    const meta = getRepoMeta(r.full_name);
+    return {
+      ...r,
+      ecosystem: r.ecosystem ?? meta.ecosystem ?? "google",
+      monogram: r.monogram ?? meta.monogram,
+      install: r.install ?? meta.install,
+      docsUrl: r.docsUrl ?? meta.docsUrl,
+    };
+  });
+
+  const repoMap = new Map<string, RepoRecord>(googleRepos.map((r) => [r.full_name, r]));
+
+  const mergedToolMap = new Map<string, RepoRecord>(googleRepos.map((r) => [r.full_name, r]));
+  for (const ft of featuredTools) {
+    if (mergedToolMap.has(ft.full_name)) continue;
+    mergedToolMap.set(ft.full_name, {
+      full_name: ft.full_name,
+      org: ft.org,
+      name: ft.name,
+      layer: ft.layer,
+      ecosystem: ft.ecosystem,
+      monogram: ft.monogram,
+      install: ft.install,
+      docsUrl: ft.docsUrl,
+      desc_en: ft.desc_en,
+      desc_tr: ft.desc_tr,
+      note_en: ft.note_en,
+      note_tr: ft.note_tr,
+      stars: ft.stars,
+      forks: ft.forks,
+      issues: ft.issues,
+      lang: ft.lang,
+      license: ft.license,
+      pushed_at: ft.pushed_at,
+      topics: ft.topics,
+      url: ft.url,
+      contributors: [],
+    });
+  }
+  const allTools = Array.from(mergedToolMap.values()).sort((a, b) => b.stars - a.stars);
+  const toolMap = mergedToolMap;
 
   const archAdj = new Map<string, Set<string>>();
-  for (const r of dataset.repos) {
+  for (const r of allTools) {
     archAdj.set(r.full_name, new Set());
   }
   for (const [a, b] of dataset.ensemble_links) {
-    if (repoMap.has(a) && repoMap.has(b)) {
+    if (toolMap.has(a) && toolMap.has(b)) {
       archAdj.get(a)!.add(b);
       archAdj.get(b)!.add(a);
     }
@@ -90,40 +158,51 @@ export function buildAtlasIndex(dataset: AtlasDataset, maxBuilders = 18): AtlasI
     }
   }
 
-  const topBuilders = Array.from(humanStats.values())
-    .sort(
-      (a, b) =>
-        b.repos.length - a.repos.length ||
-        b.commits - a.commits ||
-        a.login.localeCompare(b.login, "en")
-    )
-    .slice(0, maxBuilders);
+  const allBuilders = Array.from(humanStats.values()).sort(
+    (a, b) =>
+      b.repos.length - a.repos.length ||
+      b.commits - a.commits ||
+      a.login.localeCompare(b.login, "en")
+  );
+  const topBuilders = allBuilders.slice(0, maxBuilders);
+  const builderMap = new Map<string, BuilderSummary>(allBuilders.map((b) => [b.login, b]));
 
-  const builderMap = new Map<string, BuilderSummary>(topBuilders.map((b) => [b.login, b]));
-
-  const allOrgs = Array.from(new Set(dataset.repos.map((r) => r.org))).sort((a, b) =>
+  const allOrgs = Array.from(new Set(googleRepos.map((r) => r.org))).sort((a, b) =>
     a.localeCompare(b, "en")
   );
 
   const langCounts = new Map<string, number>();
-  for (const r of dataset.repos) {
+  for (const r of allTools) {
     langCounts.set(r.lang, (langCounts.get(r.lang) ?? 0) + 1);
   }
   const allLangs = Array.from(langCounts.keys()).sort(
     (a, b) => (langCounts.get(b) ?? 0) - (langCounts.get(a) ?? 0) || a.localeCompare(b, "en")
   );
 
-  return { dataset, repoMap, archAdj, topBuilders, builderMap, allOrgs, allLangs };
+  return {
+    dataset: { ...dataset, repos: googleRepos },
+    repoMap,
+    allTools,
+    toolMap,
+    archAdj,
+    topBuilders,
+    allBuilders,
+    builderMap,
+    allOrgs,
+    allLangs,
+  };
 }
 
 export function filterRepos(
   repos: RepoRecord[],
   layer: LayerId | "all",
-  org: string | "all"
+  org: string | "all",
+  ecosystem: EcosystemId | "all" = "all"
 ): RepoRecord[] {
   return repos.filter((r) => {
     if (layer !== "all" && r.layer !== layer) return false;
     if (org !== "all" && r.org !== org) return false;
+    if (ecosystem !== "all" && (r.ecosystem ?? "google") !== ecosystem) return false;
     return true;
   });
 }
@@ -201,20 +280,28 @@ export function searchAtlas(
 ): SearchResultItem[] {
   const q = foldSearch(query.trim());
 
-  const repoHits: SearchResultItem[] = index.dataset.repos
+  const repoHits: SearchResultItem[] = index.allTools
     .filter((r) => {
       if (!q) return true;
       const note = FIELD_NOTES[r.full_name];
+      const meta = getRepoMeta(r.full_name);
+      const topics = (r.topics || []).join(" ");
       return (
         foldSearch(r.full_name).includes(q) ||
         foldSearch(r.desc_en).includes(q) ||
         foldSearch(r.desc_tr).includes(q) ||
         foldSearch(r.lang).includes(q) ||
         foldSearch(r.layer).includes(q) ||
+        foldSearch(r.ecosystem || "").includes(q) ||
+        foldSearch(topics).includes(q) ||
+        foldSearch(meta.monogram).includes(q) ||
+        foldSearch(meta.install).includes(q) ||
         (note ? foldSearch(note.note_en).includes(q) : false) ||
         (note ? foldSearch(note.note_tr).includes(q) : false) ||
         (note ? foldSearch(note.tag_en).includes(q) : false) ||
-        (note ? foldSearch(note.tag_tr).includes(q) : false)
+        (note ? foldSearch(note.tag_tr).includes(q) : false) ||
+        (r.note_en ? foldSearch(r.note_en).includes(q) : false) ||
+        (r.note_tr ? foldSearch(r.note_tr).includes(q) : false)
       );
     })
     .sort((a, b) => b.stars - a.stars)
@@ -243,10 +330,10 @@ export function searchAtlas(
     type: "layer",
     layerId: l.id,
     label: locale === "tr" ? l.label_tr : l.label_en,
-    count: index.dataset.repos.filter((r) => r.layer === l.id).length,
+    count: index.allTools.filter((r) => r.layer === l.id).length,
   }));
 
-  const builderHits: SearchResultItem[] = index.topBuilders
+  const builderHits: SearchResultItem[] = index.allBuilders
     .filter((b) => foldSearch(b.login).includes(q))
     .slice(0, 5)
     .map((builder) => ({ type: "builder", builder }));

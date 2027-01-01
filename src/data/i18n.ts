@@ -2,14 +2,30 @@ import type { Locale } from "../types/atlas";
 
 export interface Dictionary {
   skipToContent: string;
-  docTitle: { atlas: string; stack: string; pulse: string };
+  docTitle: { atlas: string; stack: string; builder: string; pulse: string };
   tabLabel: string;
-  tabs: { atlas: string; stack: string; pulse: string };
+  tabs: { atlas: string; stack: string; builder: string; pulse: string };
+  scopeDisciplines: string;
   scopeLayers: string;
   scopeOrgs: string;
   scopeAria: string;
   allLayers: string;
   allLangs: string;
+  allEcosystems: string;
+  ecoGoogle: string;
+  ecoClaude: string;
+  ecoOpenai: string;
+  ecoOpen: string;
+  kindAll: string;
+  kindCourse: string;
+  kindDocs: string;
+  kindSkill: string;
+  kindRepo: string;
+  kindPaper: string;
+  levelAll: string;
+  levelBeginner: string;
+  levelIntermediate: string;
+  levelAdvanced: string;
   notesFilter: string;
   exploredFilter: string;
   orgFilterActive: (org: string) => string;
@@ -51,6 +67,7 @@ export interface Dictionary {
   atlasTourStartAria: string;
   atlasTourStopAria: string;
   captionAtlas: string;
+  captionBuilder: string;
   eyebrowLayer: (idx: number, total: number) => string;
   eyebrowOrg: (idx: number, total: number) => string;
   navHint: (idx: number, total: number) => string;
@@ -70,6 +87,9 @@ export interface Dictionary {
   pulseKpiReleases: string;
   pulseKpiNew: string;
   pulseCadenceLabel: string;
+  pulseSubRadar: string;
+  pulseSubCommunity: string;
+  pulseSubBuilders: string;
   searchHints: string;
   captionStack: string;
   captionPulse: string;
@@ -132,10 +152,18 @@ export interface Dictionary {
   copyFailed: string;
   rdOpenGh: string;
   rdOpenRelease: string;
+  rdOpenResource: string;
+  rdDocsLink: string;
+  rdQuickstartLabel: string;
+  rdCompareBtn: string;
+  rdTopicsLabel: string;
   copyCloneAria: (name: string) => string;
   markExplored: string;
   exploredDone: string;
   exploredLabel: string;
+  masteredLabel: string;
+  markMastered: string;
+  masteredDone: string;
   resetExplored: string;
   resetExploredAria: string;
   noResults: string;
@@ -146,9 +174,15 @@ export interface Dictionary {
   starsUnit: string;
   orgsUnit: string;
   layersUnit: string;
+  disciplinesUnit: string;
+  skillsUnit: string;
+  resourcesUnit: string;
   orgTag: string;
   layerTag: string;
   builderTag: string;
+  disciplineTag: string;
+  skillTag: string;
+  resourceTag: string;
   daysAgo: (d: number) => string;
   footerMaintainer: string;
   footerWebsite: string;
@@ -165,10 +199,15 @@ export interface Dictionary {
   backToStation: (title: string) => string;
   markAllExplored: (n: number) => string;
   unmarkAllExplored: (n: number) => string;
+  markAllSkillsMastered: (n: number) => string;
+  unmarkAllSkillsMastered: (n: number) => string;
   connectedSectors: string;
   connectedOrgs: string;
+  connectedDisciplines: string;
   stackRingMode: string;
   stackGridMode: string;
+  stackLabelsOn: string;
+  stackLabelsOff: string;
   stackCenterTitle: string;
   stackDirectoryFilter: string;
   stackAllBadge: (n: number) => string;
@@ -180,30 +219,93 @@ export interface Dictionary {
   directoryOpenHint: string;
   reposCountWord: string;
   stationStatsLine: (repos: number, stars: string) => string;
+  disciplineStatsLine: (skills: number, resources: string) => string;
+  loadingResources: string;
+  loadResourcesError: string;
+  retryBtn: string;
+  loadMoreBtn: (remaining: number) => string;
+  showingOf: (shown: number, total: number) => string;
+  compareTitle: string;
+  compareSubtitle: string;
+  compareLeftLabel: string;
+  compareRightLabel: string;
+  compareMetric: string;
+  comparePresets: string;
+  compareInstall: string;
+  compareEcosystem: string;
+  compareLicense: string;
+  compareNote: string;
+  builderHeading: string;
+  builderSubtitle: string;
+  builderPresets: string;
+  builderEcosystem: string;
+  builderLanguage: string;
+  builderPattern: string;
+  builderIntegrations: string;
+  builderRecommendedTools: string;
+  builderLearningPath: string;
+  builderArchFlow: string;
+  builderQuickstart: string;
+  builderCopyUrl: string;
+  digestTitle: string;
+  digestSubtitle: string;
+  digestCopyMd: string;
+  digestOpenFile: string;
+  communityTitle: string;
+  communitySubtitle: string;
+  communityOfficialBadge: string;
+  communityBadge: string;
+  communityEmptyTitle: string;
+  communityEmptyBody: string;
+  communityRulesTitle: string;
+  communityCopyJson: string;
+  communityOpenPr: string;
+  buildersTitle: string;
+  buildersSubtitle: string;
+  buildersSearchPlaceholder: string;
+  buildersCommitsUnit: string;
+  buildersReposUnit: string;
 }
 
 export const I18N: Record<Locale, Dictionary> = {
   en: {
     skipToContent: "Skip to main content",
     docTitle: {
-      atlas: "Google Agent Atlas — Horizon Map, Stack & Pulse",
-      stack: "Stack Blueprint & Field Notes — Google Agent Atlas",
-      pulse: "Live Momentum Radar — Google Agent Atlas",
+      atlas: "AI Skill Atlas — Free AI Courses, Skills & Agent Observatory",
+      stack: "Flagship Tools Ring & Blueprint — AI Skill Atlas",
+      builder: "Stack & Learning Path Builder — AI Skill Atlas",
+      pulse: "Live Radar, Community & Builders — AI Skill Atlas",
     },
     tabLabel: "View selector",
-    tabs: { atlas: "Atlas", stack: "Stack", pulse: "Pulse" },
+    tabs: { atlas: "Skills", stack: "Tools", builder: "Builder", pulse: "Pulse" },
+    scopeDisciplines: "Tree",
     scopeLayers: "Layers",
     scopeOrgs: "Orgs",
-    scopeAria: "Constellation grouping",
+    scopeAria: "Horizon wheel grouping",
     allLayers: "All Layers",
     allLangs: "All Languages",
-    notesFilter: "Curator's Notes",
+    allEcosystems: "All",
+    ecoGoogle: "Google",
+    ecoClaude: "Claude",
+    ecoOpenai: "OpenAI",
+    ecoOpen: "Open Source",
+    kindAll: "All",
+    kindCourse: "Course",
+    kindDocs: "Docs",
+    kindSkill: "SKILL.md",
+    kindRepo: "Repo",
+    kindPaper: "Paper",
+    levelAll: "All levels",
+    levelBeginner: "Beginner",
+    levelIntermediate: "Intermediate",
+    levelAdvanced: "Advanced",
+    notesFilter: "Field Notes",
     exploredFilter: "Explored",
     orgFilterActive: (org) => `Org: ${org}`,
     clearOrgFilter: "Clear org filter",
     findBtn: "Find",
-    findTitle: "Search Atlas",
-    findPlaceholder: "Search repos, orgs, layers, builders, or notes...",
+    findTitle: "Search AI Skill Atlas",
+    findPlaceholder: "Search 16 disciplines, 72 skills, courses, SKILL.md, repos, papers...",
     themeSwitchToDark: "Switch to dark theme",
     themeSwitchToLight: "Switch to light theme",
     langToggleLabel: "TR",
@@ -214,19 +316,18 @@ export const I18N: Record<Locale, Dictionary> = {
     layerStripAria: "Filter by architectural layer",
     closeLabel: "Close",
     backLabel: "Back",
-    sidebarSearchPlaceholder: "Search inside drawer...",
-    sidebarSearchAria: "Filter repositories",
+    sidebarSearchPlaceholder: "Filter resources inside...",
+    sidebarSearchAria: "Filter drawer entries",
     atlasCanvasAria:
-      "Interactive orbital constellation map of official Google AI agent repositories and their ecosystem connections.",
-    atlasHeroTitle: "Google Agent Atlas",
+      "Interactive horizon wheel mapping 16 AI disciplines, 72 skills, and thousands of free learning resources across Google, Claude, OpenAI, and Open Source.",
+    atlasHeroTitle: "AI Skill Atlas",
     atlasHeroSubtitle:
-      "44 official repos across 12 Google organizations — mapped on one open horizon with daily GitHub telemetry.",
-    atlasMapAria:
-      "Interactive constellation node graph connecting 44 Google agent repositories across 5 layers and 12 organizations. Click a node to inspect links, double-click for full details.",
-    atlasScrollShowcase: "Explore Flagship Showcase",
+      "16 disciplines, 72 skills, and thousands of verified free courses, SKILL.md modules, repos & papers across Google, Claude, OpenAI & Open Source.",
+    atlasMapAria: "Interactive orbital horizon map.",
+    atlasScrollShowcase: "Explore Showcase",
     atlasInspectorFull: "Full details",
     atlasLocateOnMap: "Locate",
-    atlasViewAllStack: "View full Stack →",
+    atlasViewAllStack: "View full Tools →",
     atlasLivePush: "Live push",
     atlasZoomIn: "Zoom in",
     atlasZoomOut: "Zoom out",
@@ -234,42 +335,45 @@ export const I18N: Record<Locale, Dictionary> = {
     atlasMapScale: "Scale",
     atlasSelectedConnections: (n) => `Connections (${n})`,
     atlasNoConnections: "Standalone repository in this snapshot.",
-    atlasShowcaseSearchPlaceholder: "Search repos, orgs, or @hasanyahsitr notes...",
+    atlasShowcaseSearchPlaceholder: "Search tools, orgs, or @hasanyahsitr notes...",
     atlasAllOrgs: "All Orgs",
     atlasTourPlay: "Tour",
     atlasTourPause: "Pause",
-    atlasTourStartAria: "Start guided constellation tour",
-    atlasTourStopAria: "Pause guided constellation tour",
+    atlasTourStartAria: "Start guided tour",
+    atlasTourStopAria: "Pause guided tour",
     captionAtlas:
-      "Interactive constellation map and curated showcase mapping official Google AI agent repositories across 12 GitHub organizations with open JSON telemetry under data/.",
-    eyebrowLayer: (idx, total) =>
-      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Architectural Layer`,
-    eyebrowOrg: (idx, total) =>
-      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Google Organization`,
+      "Independent AI Skill Atlas mapping official Google, Anthropic, OpenAI & open-source learning resources with transparent JSON shards under data/.",
+    captionBuilder:
+      "Interactive multi-vendor Stack & Learning Path Builder generating toolkits, skill checklists, quickstart commands, and shareable URLs.",
+    eyebrowLayer: (idx, total) => `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Layer`,
+    eyebrowOrg: (idx, total) => `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Org`,
     navHint: (idx, total) => `${idx} / ${total} · drag or ← →`,
     navHintMobile: (idx, total) => `${idx} / ${total} · swipe`,
     prevStation: "Previous section",
     nextStation: "Next section",
     curatorDotLegend: "Curator's Field Note",
     archivedBadge: "Archived",
-    stackHeading: "Stack Blueprint",
+    stackHeading: "Tools Blueprint",
     stackSubtitle:
-      "Five architectural layers paired with engineering notes from real production builds.",
+      "Flagship official repositories across Google, Claude, OpenAI, MCP, and Open Source with Field Notes.",
     notesCountLabel: (n) => `${n} field ${n === 1 ? "note" : "notes"}`,
     connectionsCount: (n) => `${n} ${n === 1 ? "link" : "links"}`,
-    pulseHeading: "Momentum Radar",
+    pulseHeading: "Momentum & Community",
     pulseSubtitle:
-      "Daily GitHub telemetry across official Google agent repositories and organizations.",
+      "Daily GitHub telemetry across official Google agent repos, verified community registry, and builders directory.",
     pulseKpiActive7: "Active ≤7d",
     pulseKpiStars: "Total Stars",
     pulseKpiReleases: "Tagged Releases",
     pulseKpiNew: "New in Orgs",
     pulseCadenceLabel: "Push Cadence",
+    pulseSubRadar: "Radar",
+    pulseSubCommunity: "Community",
+    pulseSubBuilders: "Builders",
     searchHints: "↑↓ Navigate · ↵ Open · Esc Close",
     captionStack:
-      "Complete 5-layer architectural blueprint covering Skills, Foundation, Infra, Security, and Kits — enriched with experience-backed Curator's Field Notes by @hasanyahsitr.",
+      "Concentric monogram ring and 5-layer blueprint comparing Google, Claude, OpenAI, and open-source agent tools with @hasanyahsitr Field Notes.",
     captionPulse:
-      "Daily automated momentum radar powered by GitHub Actions and transparent in-repo JSON snapshots under data/. Track star deltas, latest releases, recent pushes, and newly discovered repos.",
+      "Automated GitHub Actions radar, weekly ecosystem digest, strict community PR registry, and searchable human builders directory.",
     kpiRepos: "Repos",
     kpiLayers: "Layers",
     kpiStars: "Stars",
@@ -282,7 +386,7 @@ export const I18N: Record<Locale, Dictionary> = {
     pulseSyncedPrefix: "Snapshot",
     pulseOpenData: "Open JSON",
     pulseDialAria:
-      "Astronomical momentum dial ordering tracked Google agent repositories clockwise by most recent push date.",
+      "Astronomical momentum dial ordering tracked official Google agent repositories clockwise by most recent push date.",
     pulseDialLegend: { d7: "≤7d", d30: "≤30d", older: ">30d" },
     pulseDialActive7: (n) => `${n} active ≤7d`,
     pulseRisingTitle: "Rising Momentum",
@@ -301,7 +405,7 @@ export const I18N: Record<Locale, Dictionary> = {
     pulseTabDiscovered: "New in Orgs",
     pulseNoDiscovered:
       "No additional high-signal agent repos discovered outside the curated list for this filter.",
-    pulseLedgerHeading: "Live Repository Momentum Ledger",
+    pulseLedgerHeading: "Live Google Repository Momentum Ledger",
     pulseEmptyLedger: "No repositories match the active layer, org, or recency filter.",
     win7d: "7d",
     win30d: "30d",
@@ -333,23 +437,37 @@ export const I18N: Record<Locale, Dictionary> = {
     copyFailed: "Copy failed",
     rdOpenGh: "Open on GitHub",
     rdOpenRelease: "Release notes",
+    rdOpenResource: "Open resource",
+    rdDocsLink: "Docs",
+    rdQuickstartLabel: "Quickstart / Install",
+    rdCompareBtn: "Compare",
+    rdTopicsLabel: "Topics (click to search)",
     copyCloneAria: (name) => `Copy clone command for ${name}`,
     markExplored: "Mark explored",
     exploredDone: "Explored",
     exploredLabel: "explored",
+    masteredLabel: "mastered",
+    markMastered: "Mark mastered",
+    masteredDone: "Mastered",
     resetExplored: "Reset",
-    resetExploredAria: "Clear explored repository progress",
-    noResults: "No matching repos, orgs, layers, or builders found.",
-    emptyFilterTitle: "No repositories match the active filters.",
+    resetExploredAria: "Clear saved learning progress",
+    noResults: "No matching disciplines, skills, tools, or resources found.",
+    emptyFilterTitle: "No entries match the active filters.",
     emptyFilterReset: "Reset filters",
     reposLabel: "repos",
     repoCount: (n) => `${n} ${n === 1 ? "repo" : "repos"}`,
     starsUnit: "stars",
     orgsUnit: "orgs",
     layersUnit: "layers",
+    disciplinesUnit: "disciplines",
+    skillsUnit: "skills",
+    resourcesUnit: "resources",
     orgTag: "Org filter →",
     layerTag: "Layer filter →",
     builderTag: "Top repo →",
+    disciplineTag: "Discipline →",
+    skillTag: "Skill library →",
+    resourceTag: "Open →",
     daysAgo: (d) => (d === 0 ? "Today" : `${d}d ago`),
     footerMaintainer: "Curated & maintained by Hasan Yahşi (@hasanyahsitr)",
     footerWebsite: "hasanyahsi.com",
@@ -358,53 +476,125 @@ export const I18N: Record<Locale, Dictionary> = {
     footerDataShort: "Open JSON",
     footerSponsorCta: "Sponsor @hasanyahsitr",
     footerDisclaimer:
-      "Independent community-curated developer resource. Not affiliated with, sponsored by, or endorsed by Google LLC. Metadata belongs to respective repository owners via public GitHub APIs.",
-    footerDisclaimerShort: "Not affiliated with Google LLC",
-    footerMetaPrefix: "GitHub API",
-    atlasTagline: "Every Google AI agent repo,",
-    atlasTaglineSub: "mapped across 12 orgs.",
-    backToFullMap: "Back to full map",
+      "Independent community-curated atlas. Not affiliated with, sponsored by, or endorsed by Google LLC, Anthropic, or OpenAI. Metadata pulled from public official APIs and open documentation.",
+    footerDisclaimerShort: "Independent · Not Google/Anthropic/OpenAI",
+    footerMetaPrefix: "Open APIs",
+    atlasTagline: "Every AI skill & free resource,",
+    atlasTaglineSub: "mapped across Google, Claude, OpenAI & OSS.",
+    backToFullMap: "Back to full tree",
     backToStation: (title) => `Back to ${title}`,
     markAllExplored: (n) => `Mark all ${n} explored`,
     unmarkAllExplored: (n) => `Clear ${n} explored`,
+    markAllSkillsMastered: (n) => `Mark all ${n} skills mastered`,
+    unmarkAllSkillsMastered: (n) => `Clear ${n} mastered skills`,
     connectedSectors: "Connected Layers",
     connectedOrgs: "Connected Orgs",
+    connectedDisciplines: "Connected Disciplines",
     stackRingMode: "Ring",
     stackGridMode: "Blueprint",
-    stackCenterTitle: "AGENT STACK",
-    stackDirectoryFilter: "Filter repositories...",
+    stackLabelsOn: "Labels on",
+    stackLabelsOff: "Labels",
+    stackCenterTitle: "AI TOOL STACK",
+    stackDirectoryFilter: "Filter entries...",
     stackAllBadge: (n) => `All (${n})`,
-    stackSearchPlaceholder: "Filter stack...",
+    stackSearchPlaceholder: "Filter tools...",
     contributeTitle: "Open Source & Community",
     contributeBody:
-      "Google Agent Atlas is an independent MIT-licensed observatory synced daily from GitHub. Propose a repo, report stale telemetry, or support ongoing curation.",
+      "AI Skill Atlas is MIT-licensed and updated automatically from GitHub, official SKILL.md catalogs, and arXiv. Propose a verified resource or support curation.",
     contributeGhBtn: "View on GitHub",
     contributeGuideBtn: "Contributing Guide",
-    directoryOpenHint: "Open checklist",
+    directoryOpenHint: "Open skill library",
     reposCountWord: "official repos",
     stationStatsLine: (repos, stars) => `${repos} repos · ${stars} stars`,
+    disciplineStatsLine: (skills, resources) => `${skills} skills · ${resources} free resources`,
+    loadingResources: "Loading verified resources...",
+    loadResourcesError: "Could not load this discipline shard.",
+    retryBtn: "Retry",
+    loadMoreBtn: (remaining) => `Load more (${remaining} left)`,
+    showingOf: (shown, total) => `Showing ${shown} of ${total}`,
+    compareTitle: "Compare AI Tools Side-by-Side",
+    compareSubtitle: "Compare Google, Claude, OpenAI, and open-source frameworks, CLIs, and protocols.",
+    compareLeftLabel: "Tool A",
+    compareRightLabel: "Tool B",
+    compareMetric: "Metric",
+    comparePresets: "Quick presets",
+    compareInstall: "Install",
+    compareEcosystem: "Ecosystem",
+    compareLicense: "License",
+    compareNote: "Curator Note",
+    builderHeading: "Stack & Learning Path Builder",
+    builderSubtitle:
+      "Choose your ecosystem, language, pattern, and integrations to get a recommended toolkit and matching free learning path.",
+    builderPresets: "Starter Blueprints",
+    builderEcosystem: "Ecosystem",
+    builderLanguage: "Language",
+    builderPattern: "Pattern",
+    builderIntegrations: "Integrations",
+    builderRecommendedTools: "Recommended Tool Stack",
+    builderLearningPath: "Matched Learning Path (Skills)",
+    builderArchFlow: "Minimal Architecture Flow",
+    builderQuickstart: "Combined Quickstart",
+    builderCopyUrl: "Copy shareable URL",
+    digestTitle: "Weekly Ecosystem Digest",
+    digestSubtitle: "Auto-generated Markdown summary ready to share on X or LinkedIn.",
+    digestCopyMd: "Copy Markdown",
+    digestOpenFile: "Open digest",
+    communityTitle: "Verified Community Registry",
+    communitySubtitle:
+      "Zero fabricated entries: community repos appear here only after passing automated CI checks and manual review by @hasanyahsitr.",
+    communityOfficialBadge: "Official",
+    communityBadge: "Community",
+    communityEmptyTitle: "Ready for first verified community PRs",
+    communityEmptyBody:
+      "Submit an active, OSI-licensed AI skill or agent repository via pull request to data/community-repos.json. Automated CI validates URLs, license, schema, and duplicates.",
+    communityRulesTitle: "Strict Quality Bar",
+    communityCopyJson: "Copy JSON Template",
+    communityOpenPr: "Submit via GitHub PR",
+    buildersTitle: "Human Builders Directory",
+    buildersSubtitle:
+      "Searchable directory of real non-bot contributors across Google's tracked official AI agent repositories.",
+    buildersSearchPlaceholder: "Search contributor login or repo...",
+    buildersCommitsUnit: "commits",
+    buildersReposUnit: "repos",
   },
   tr: {
     skipToContent: "Ana içeriğe geç",
     docTitle: {
-      atlas: "Google Agent Atlas — Ufuk Haritası, Yığın & Pulse",
-      stack: "Mimari Harita & Saha Notları — Google Agent Atlas",
-      pulse: "Canlı İvme Radarı — Google Agent Atlas",
+      atlas: "AI Skill Atlas — Ücretsiz AI Kursları, Skill'ler ve Ajan Gözlemevi",
+      stack: "Öne Çıkan Araç Halkası — AI Skill Atlas",
+      builder: "Stack & Öğrenme Yolu Oluşturucu — AI Skill Atlas",
+      pulse: "Canlı Radar, Topluluk ve Katkıcılar — AI Skill Atlas",
     },
     tabLabel: "Görünüm seçici",
-    tabs: { atlas: "Atlas", stack: "Stack", pulse: "Pulse" },
+    tabs: { atlas: "Beceriler", stack: "Araçlar", builder: "Oluşturucu", pulse: "Pulse" },
+    scopeDisciplines: "Ağaç",
     scopeLayers: "Katman",
     scopeOrgs: "Org",
-    scopeAria: "Takımyıldız gruplaması",
+    scopeAria: "Ufuk çarkı gruplaması",
     allLayers: "Tüm Katmanlar",
     allLangs: "Tüm Diller",
-    notesFilter: "Küratör Notları",
+    allEcosystems: "Tümü",
+    ecoGoogle: "Google",
+    ecoClaude: "Claude",
+    ecoOpenai: "OpenAI",
+    ecoOpen: "Açık Kaynak",
+    kindAll: "Tümü",
+    kindCourse: "Kurs",
+    kindDocs: "Doküman",
+    kindSkill: "SKILL.md",
+    kindRepo: "Repo",
+    kindPaper: "Makale",
+    levelAll: "Tüm seviyeler",
+    levelBeginner: "Başlangıç",
+    levelIntermediate: "Orta",
+    levelAdvanced: "İleri",
+    notesFilter: "Saha Notu",
     exploredFilter: "İncelenen",
     orgFilterActive: (org) => `Org: ${org}`,
     clearOrgFilter: "Org filtresini temizle",
     findBtn: "Ara",
-    findTitle: "Atlas'ta Ara",
-    findPlaceholder: "Repo, org, katman, katkıcı veya not ara...",
+    findTitle: "AI Skill Atlas'ta Ara",
+    findPlaceholder: "16 disiplin, 72 beceri, kurs, SKILL.md, repo veya makale ara...",
     themeSwitchToDark: "Karanlık temaya geç",
     themeSwitchToLight: "Aydınlık temaya geç",
     langToggleLabel: "EN",
@@ -415,62 +605,64 @@ export const I18N: Record<Locale, Dictionary> = {
     layerStripAria: "Mimari katmana göre filtrele",
     closeLabel: "Kapat",
     backLabel: "Geri",
-    sidebarSearchPlaceholder: "Repolar içinde ara...",
-    sidebarSearchAria: "Repoları filtrele",
+    sidebarSearchPlaceholder: "İçeride filtrele...",
+    sidebarSearchAria: "Panel öğelerini filtrele",
     atlasCanvasAria:
-      "Resmi Google AI ajan repolarını ve ekosistem bağlantılarını gösteren etkileşimli yörünge takımyıldız haritası.",
-    atlasHeroTitle: "Google Agent Atlas",
+      "Google, Claude, OpenAI ve Açık Kaynak ekosistemlerindeki 16 AI disiplini, 72 beceri ve binlerce ücretsiz kaynağı gösteren etkileşimli ufuk çarkı.",
+    atlasHeroTitle: "AI Skill Atlas",
     atlasHeroSubtitle:
-      "12 resmi Google organizasyonundaki 44 repo — günlük GitHub telemetrisiyle tek açık haritada.",
-    atlasMapAria:
-      "5 katman ve 12 organizasyondaki 44 Google ajan reposunu bağlayan etkileşimli takımyıldız grafiği. Bağlantıları incelemek için bir düğüme tıklayın, tam detay için çift tıklayın.",
-    atlasScrollShowcase: "Öne Çıkanları Keşfet",
+      "Google, Claude, OpenAI ve Açık Kaynak genelinde 16 disiplin, 72 beceri ve binlerce doğrulanmış ücretsiz kurs, SKILL.md, repo ve makale.",
+    atlasMapAria: "Etkileşimli yörünge ufuk haritası.",
+    atlasScrollShowcase: "Vitrini Keşfet",
     atlasInspectorFull: "Tüm detaylar",
-    atlasLocateOnMap: "Haritada bul",
-    atlasViewAllStack: "Tüm Stack'i Gör →",
+    atlasLocateOnMap: "Bul",
+    atlasViewAllStack: "Tüm Araçları Gör →",
     atlasLivePush: "Son push",
     atlasZoomIn: "Yakınlaştır",
     atlasZoomOut: "Uzaklaştır",
-    atlasZoomReset: "Yakınlaştırmayı sıfırla",
+    atlasZoomReset: "Sıfırla",
     atlasMapScale: "Ölçek",
     atlasSelectedConnections: (n) => `Bağlantılar (${n})`,
     atlasNoConnections: "Bu anlık görüntüde bağımsız repo.",
-    atlasShowcaseSearchPlaceholder: "Repo, org veya @hasanyahsitr notlarında ara...",
+    atlasShowcaseSearchPlaceholder: "Araç, org veya @hasanyahsitr notu ara...",
     atlasAllOrgs: "Tüm Org'lar",
     atlasTourPlay: "Tur",
     atlasTourPause: "Duraklat",
-    atlasTourStartAria: "Otomatik takımyıldız turunu başlat",
-    atlasTourStopAria: "Otomatik takımyıldız turunu duraklat",
+    atlasTourStartAria: "Turu başlat",
+    atlasTourStopAria: "Turu duraklat",
     captionAtlas:
-      "12 GitHub organizasyonundaki resmi Google AI ajan repolarını data/ altındaki açık JSON telemetrisiyle haritalayan etkileşimli takımyıldız ve küratörlü vitrin.",
-    eyebrowLayer: (idx, total) =>
-      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Mimari Katman`,
-    eyebrowOrg: (idx, total) =>
-      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Google Organizasyonu`,
+      "data/ altındaki parçalı açık JSON verisiyle Google, Anthropic, OpenAI ve açık kaynak öğrenme kaynaklarını haritalayan bağımsız AI Skill Atlas.",
+    captionBuilder:
+      "Çok sağlayıcılı araç yığını, beceri öğrenme yolu, kurulum komutları ve paylaşılabilir URL üreten etkileşimli oluşturucu.",
+    eyebrowLayer: (idx, total) => `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Katman`,
+    eyebrowOrg: (idx, total) => `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Org`,
     navHint: (idx, total) => `${idx} / ${total} · sürükle veya ← →`,
     navHintMobile: (idx, total) => `${idx} / ${total} · kaydır`,
     prevStation: "Önceki bölüm",
     nextStation: "Sonraki bölüm",
     curatorDotLegend: "Küratör Saha Notu",
     archivedBadge: "Arşivlendi",
-    stackHeading: "Mimari Yığın",
+    stackHeading: "Araç Mimarisi",
     stackSubtitle:
-      "Gerçek geliştirme deneyiminden saha notlarıyla zenginleştirilmiş 5 mimari katman.",
+      "Google, Claude, OpenAI, MCP ve Açık Kaynak ekosistemindeki öne çıkan resmi araçlar ve saha notları.",
     notesCountLabel: (n) => `${n} saha notu`,
     connectionsCount: (n) => `${n} bağlantı`,
-    pulseHeading: "İvme Radarı",
+    pulseHeading: "İvme ve Topluluk",
     pulseSubtitle:
-      "Resmi Google ajan repoları ve organizasyonlarında günlük GitHub telemetrisi.",
+      "Resmi Google ajan repolarında günlük GitHub telemetrisi, doğrulanmış topluluk kaydı ve katkıcı dizini.",
     pulseKpiActive7: "Aktif ≤7g",
     pulseKpiStars: "Toplam Yıldız",
     pulseKpiReleases: "Sürüm Etiketi",
     pulseKpiNew: "Yeni Keşif",
     pulseCadenceLabel: "Push Dağılımı",
+    pulseSubRadar: "Radar",
+    pulseSubCommunity: "Topluluk",
+    pulseSubBuilders: "Katkıcılar",
     searchHints: "↑↓ Gezin · ↵ Aç · Esc Kapat",
     captionStack:
-      "Yetenekler, Temel, Altyapı & SDK, Güvenlik ve Kitler & Live katmanlarında tam mimari harita — @hasanyahsitr tarafından hazırlanan saha deneyimi notlarıyla birlikte.",
+      "@hasanyahsitr saha notlarıyla Google, Claude, OpenAI ve açık kaynak ajan araçlarını karşılaştıran iç içe monogram halkası ve mimari liste.",
     captionPulse:
-      "GitHub Actions ile günlük güncellenen ve data/ altındaki şeffaf JSON anlık görüntüleriyle çalışan canlı ivme radarı. Yıldız farklarını, sürümleri ve yeni keşfedilen repoları takip edin.",
+      "Otomatik GitHub Actions radarı, haftalık ekosistem özeti, sıkı topluluk PR kaydı ve aranabilir insan katkıcı dizini.",
     kpiRepos: "Repo",
     kpiLayers: "Katman",
     kpiStars: "Yıldız",
@@ -483,16 +675,16 @@ export const I18N: Record<Locale, Dictionary> = {
     pulseSyncedPrefix: "Güncelleme",
     pulseOpenData: "Açık JSON",
     pulseDialAria:
-      "İzlenen Google ajan repolarını son push tarihine göre saat yönünde sıralayan astronomik ivme kadranı.",
+      "İzlenen resmi Google ajan repolarını son push tarihine göre saat yönünde sıralayan ivme kadranı.",
     pulseDialLegend: { d7: "≤7g", d30: "≤30g", older: ">30g" },
     pulseDialActive7: (n) => `${n} repo son 7g`,
     pulseRisingTitle: "Yükselen İvme",
     pulseRisingBaseline: (date) =>
-      `Başlangıç kaydı oluşturuldu (${date}). Yıldız artışları (Δ) bir sonraki günlük senkronizasyondan itibaren otomatik görünür.`,
+      `Başlangıç kaydı oluşturuldu (${date}). Yıldız farkları bir sonraki günlük senkronizasyonda açılır.`,
     pulseRisingWindowNote: (date, days) => `${date} tarihine göre (${days}g aralık)`,
     pulseNoRising30: (days) =>
-      `30 günlük yıldız farkları geçmiş veri 14+ güne ulaştığında otomatik açılır (şu an ${days}g).`,
-    pulseNoRising: "Bu filtre aralığında pozitif yıldız artışı yok.",
+      `30 günlük farklar geçmiş veri 14+ güne ulaştığında otomatik açılır (şu an ${days}g).`,
+    pulseNoRising: "Bu filtrede pozitif yıldız artışı yok.",
     pulseTopActiveSub: "Son 7 günde aktif en çok yıldızlı repolar:",
     pulseReleasesTitle: "Son Sürümler",
     pulseNoReleases: "Henüz etiketlenmiş sürüm bulunamadı.",
@@ -500,10 +692,9 @@ export const I18N: Record<Locale, Dictionary> = {
     pulseNoPushes: "Bu filtrede son 7 günde push kaydı yok.",
     pulseTabPushes: "Push ≤7g",
     pulseTabDiscovered: "Yeni Keşifler",
-    pulseNoDiscovered:
-      "Bu filtrede küratörlü liste dışında yüksek sinyalli yeni ajan reposu tespit edilmedi.",
-    pulseLedgerHeading: "Canlı Repo İvme Defteri",
-    pulseEmptyLedger: "Seçili katman, org veya güncellik filtresiyle eşleşen repo yok.",
+    pulseNoDiscovered: "Bu filtrede yeni keşfedilen repo yok.",
+    pulseLedgerHeading: "Canlı Google Repo İvme Defteri",
+    pulseEmptyLedger: "Seçili filtreyle eşleşen repo yok.",
     win7d: "7g",
     win30d: "30g",
     sortLabel: "Sırala:",
@@ -534,23 +725,37 @@ export const I18N: Record<Locale, Dictionary> = {
     copyFailed: "Kopyalanamadı",
     rdOpenGh: "GitHub'da Aç",
     rdOpenRelease: "Sürüm notları",
+    rdOpenResource: "Kaynağı aç",
+    rdDocsLink: "Doküman",
+    rdQuickstartLabel: "Hızlı Kurulum",
+    rdCompareBtn: "Karşılaştır",
+    rdTopicsLabel: "Konular (aramak için tıkla)",
     copyCloneAria: (name) => `${name} için klonlama komutunu kopyala`,
     markExplored: "İşaretle",
     exploredDone: "İncelendi",
     exploredLabel: "incelendi",
+    masteredLabel: "tamamlandı",
+    markMastered: "Tamamlandı işaretle",
+    masteredDone: "Tamamlandı",
     resetExplored: "Sıfırla",
-    resetExploredAria: "İncelenen repo ilerlemesini temizle",
-    noResults: "Eşleşen repo, org, katman veya katkıcı bulunamadı.",
-    emptyFilterTitle: "Seçili filtrelerle eşleşen repo bulunamadı.",
+    resetExploredAria: "Kayıtlı öğrenme ilerlemesini temizle",
+    noResults: "Eşleşen disiplin, beceri, araç veya kaynak bulunamadı.",
+    emptyFilterTitle: "Seçili filtrelerle eşleşen kayıt bulunamadı.",
     emptyFilterReset: "Filtreleri sıfırla",
     reposLabel: "repo",
     repoCount: (n) => `${n} repo`,
     starsUnit: "yıldız",
     orgsUnit: "org",
     layersUnit: "katman",
+    disciplinesUnit: "disiplin",
+    skillsUnit: "beceri",
+    resourcesUnit: "kaynak",
     orgTag: "Org filtresi →",
     layerTag: "Katman filtresi →",
     builderTag: "Ana repo →",
+    disciplineTag: "Disiplin →",
+    skillTag: "Beceri arşivi →",
+    resourceTag: "Aç →",
     daysAgo: (d) => (d === 0 ? "Bugün" : `${d}g önce`),
     footerMaintainer: "Hazırlayan ve sürdüren: Hasan Yahşi (@hasanyahsitr)",
     footerWebsite: "hasanyahsi.com",
@@ -559,31 +764,86 @@ export const I18N: Record<Locale, Dictionary> = {
     footerDataShort: "Açık JSON",
     footerSponsorCta: "@hasanyahsitr'a Sponsor Ol",
     footerDisclaimer:
-      "Bağımsız ve topluluk kürasyonlu geliştirici kaynağıdır. Google LLC ile bağlantılı değildir veya desteklenmemektedir. Depo metaverileri açık GitHub API üzerinden ilgili sahiplerine aittir.",
-    footerDisclaimerShort: "Google ile bağlantısızdır",
-    footerMetaPrefix: "GitHub API",
-    atlasTagline: "Tüm Google AI ajan repoları,",
-    atlasTaglineSub: "12 organizasyonda tek haritada.",
-    backToFullMap: "Tam haritaya dön",
+      "Bağımsız topluluk kürasyonlu atlas. Google LLC, Anthropic veya OpenAI ile bağlantılı değildir. Tüm metaveriler açık resmi API ve dokümanlardan alınmıştır.",
+    footerDisclaimerShort: "Bağımsız · Resmi kurumlarla bağlantısız",
+    footerMetaPrefix: "Açık API",
+    atlasTagline: "Tüm AI beceri ve ücretsiz kaynaklar,",
+    atlasTaglineSub: "Google, Claude, OpenAI ve Açık Kaynak.",
+    backToFullMap: "Tam ağaca dön",
     backToStation: (title) => `${title} listesine dön`,
     markAllExplored: (n) => `${n} reponun tümünü işaretle`,
     unmarkAllExplored: (n) => `${n} işareti kaldır`,
+    markAllSkillsMastered: (n) => `${n} beceriyi tamamla`,
+    unmarkAllSkillsMastered: (n) => `${n} işareti kaldır`,
     connectedSectors: "Bağlı Katmanlar",
     connectedOrgs: "Bağlı Organizasyonlar",
+    connectedDisciplines: "Bağlı Disiplinler",
     stackRingMode: "Halka",
     stackGridMode: "Liste",
-    stackCenterTitle: "AJAN YIĞINI",
-    stackDirectoryFilter: "Repoları filtrele...",
+    stackLabelsOn: "Etiket açık",
+    stackLabelsOff: "Etiket",
+    stackCenterTitle: "AI ARAÇ YIĞINI",
+    stackDirectoryFilter: "Kayıtları filtrele...",
     stackAllBadge: (n) => `Tümü (${n})`,
-    stackSearchPlaceholder: "Yığında ara...",
+    stackSearchPlaceholder: "Araçlarda ara...",
     contributeTitle: "Açık Kaynak & Topluluk",
     contributeBody:
-      "Google Agent Atlas, GitHub'dan günlük senkronize edilen MIT lisanslı bağımsız bir gözlemevidir. Repo önerin, eksik telemetri bildirin veya kürasyonu destekleyin.",
+      "AI Skill Atlas, MIT lisanslıdır; GitHub, resmi SKILL.md katalogları ve arXiv'den otomatik güncellenir. Doğrulanmış kaynak önerebilir veya projeyi destekleyebilirsiniz.",
     contributeGhBtn: "GitHub'da Gör",
     contributeGuideBtn: "Katkı Rehberi",
-    directoryOpenHint: "Listeyi aç",
+    directoryOpenHint: "Beceri arşivini aç",
     reposCountWord: "resmi repo",
     stationStatsLine: (repos, stars) => `${repos} repo · ${stars} yıldız`,
+    disciplineStatsLine: (skills, resources) => `${skills} beceri · ${resources} ücretsiz kaynak`,
+    loadingResources: "Doğrulanmış kaynaklar yükleniyor...",
+    loadResourcesError: "Bu disiplin paketi yüklenemedi.",
+    retryBtn: "Tekrar dene",
+    loadMoreBtn: (remaining) => `Daha fazla yükle (${remaining} kaldı)`,
+    showingOf: (shown, total) => `${total} kayıttan ${shown} gösteriliyor`,
+    compareTitle: "AI Araçlarını Yan Yana Karşılaştır",
+    compareSubtitle: "Google, Claude, OpenAI ve açık kaynak çatı, CLI ve protokolleri karşılaştırın.",
+    compareLeftLabel: "Araç A",
+    compareRightLabel: "Araç B",
+    compareMetric: "Metrik",
+    comparePresets: "Hızlı seçimler",
+    compareInstall: "Kurulum",
+    compareEcosystem: "Ekosistem",
+    compareLicense: "Lisans",
+    compareNote: "Küratör Notu",
+    builderHeading: "Stack & Öğrenme Yolu Oluşturucu",
+    builderSubtitle:
+      "Ekosistem, dil, mimari kalıp ve entegrasyon seçin; önerilen araç yığını ve eşleşen ücretsiz öğrenme yolunu alın.",
+    builderPresets: "Hazır Şablonlar",
+    builderEcosystem: "Ekosistem",
+    builderLanguage: "Dil",
+    builderPattern: "Mimari Kalıp",
+    builderIntegrations: "Entegrasyonlar",
+    builderRecommendedTools: "Önerilen Araç Yığını",
+    builderLearningPath: "Eşleşen Öğrenme Yolu (Beceriler)",
+    builderArchFlow: "Minimal Mimari Akışı",
+    builderQuickstart: "Birleşik Hızlı Kurulum",
+    builderCopyUrl: "Paylaşılabilir URL'yi kopyala",
+    digestTitle: "Haftalık Ekosistem Özeti",
+    digestSubtitle: "X ve LinkedIn'de paylaşmaya hazır otomatik Markdown özeti.",
+    digestCopyMd: "Markdown Kopyala",
+    digestOpenFile: "Özeti aç",
+    communityTitle: "Doğrulanmış Topluluk Kaydı",
+    communitySubtitle:
+      "Sıfır uydurma kayıt: topluluk repoları yalnızca otomatik CI doğrulaması ve @hasanyahsitr incelemesinden sonra listelenir.",
+    communityOfficialBadge: "Resmi",
+    communityBadge: "Topluluk",
+    communityEmptyTitle: "İlk doğrulanmış topluluk PR'larına hazır",
+    communityEmptyBody:
+      "Aktif ve OSI lisanslı AI skill veya ajan reponuzu data/community-repos.json için PR olarak gönderin. Otomatik CI URL, lisans, şema ve tekrar kontrolü yapar.",
+    communityRulesTitle: "Sıkı Kalite Çıtası",
+    communityCopyJson: "JSON Şablonunu Kopyala",
+    communityOpenPr: "GitHub PR ile Gönder",
+    buildersTitle: "İnsan Katkıcılar Dizini",
+    buildersSubtitle:
+      "İzlenen resmi Google AI ajan repolarındaki gerçek (bot dışı) katkıcıların aranabilir dizini.",
+    buildersSearchPlaceholder: "Katkıcı veya repo ara...",
+    buildersCommitsUnit: "commit",
+    buildersReposUnit: "repo",
   },
 };
 

@@ -1,4 +1,11 @@
-import type { LayerDefinition, Locale, RepoRecord } from "../types/atlas";
+import type {
+  CatalogManifest,
+  DisciplineManifest,
+  LayerDefinition,
+  Locale,
+  RepoRecord,
+  SkillManifest,
+} from "../types/atlas";
 
 export const ZENITH_ANGLE = -Math.PI / 2; // 12 o'clock glowing eclipse crest
 
@@ -24,6 +31,31 @@ export interface ArchStation {
   stars: number;
   repos: RepoRecord[];
   orgUrl?: string;
+  /** Present when station comes from the 16-discipline AI Skill Atlas wheel */
+  discipline?: DisciplineManifest;
+  skills?: SkillManifest[];
+  links?: string[];
+}
+
+/**
+ * Build the 16 Discipline stations from the AI Skill Atlas catalog manifest.
+ */
+export function buildDisciplineStations(
+  manifest: CatalogManifest,
+  locale: Locale
+): ArchStation[] {
+  return manifest.disciplines.map((d) => ({
+    id: d.id,
+    title: locale === "tr" ? d.title_tr : d.title_en,
+    shortTitle: locale === "tr" ? d.short_tr : d.short_en,
+    subtitle: locale === "tr" ? d.desc_tr : d.desc_en,
+    count: d.resource_count,
+    stars: d.resource_count, // displayed metric slot on wheel rim = verified free resources
+    repos: [],
+    discipline: d,
+    skills: d.skills,
+    links: d.links,
+  }));
 }
 
 /**

@@ -9,7 +9,7 @@ import {
 const dataset = latestData as unknown as AtlasDataset;
 
 describe("constellation-layout", () => {
-  it("lays out all 44 repos cleanly with finite coordinates and non-overlapping spacing in layers mode", () => {
+  it("lays out all repos cleanly with finite coordinates and non-overlapping spacing in layers mode", () => {
     const graph = buildConstellationLayout(dataset, "layers", "en");
     expect(graph.nodes).toHaveLength(dataset.repos.length);
     expect(graph.sectors).toHaveLength(5);
@@ -38,7 +38,7 @@ describe("constellation-layout", () => {
     expect(minDist).toBeGreaterThanOrEqual(0.09);
   });
 
-  it("lays out all 44 repos across 12 org sectors cleanly in orgs mode", () => {
+  it("lays out all repos across 12 org sectors cleanly in orgs mode", () => {
     const graph = buildConstellationLayout(dataset, "orgs", "tr");
     expect(graph.nodes).toHaveLength(dataset.repos.length);
     expect(graph.sectors).toHaveLength(12);

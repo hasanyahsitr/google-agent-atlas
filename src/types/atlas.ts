@@ -1,8 +1,14 @@
 export type LayerId = "skills" | "foundation" | "infra" | "security" | "kits";
 
-export type ViewId = "atlas" | "stack" | "pulse";
+export type ViewId = "atlas" | "stack" | "builder" | "pulse";
 
 export type Locale = "en" | "tr";
+
+export type EcosystemId = "google" | "claude" | "openai" | "open";
+
+export type ResourceKind = "course" | "docs" | "skill" | "repo" | "paper";
+
+export type SkillLevel = "beginner" | "intermediate" | "advanced";
 
 export type RecencyFilter = "all" | "7" | "30" | "old";
 
@@ -27,8 +33,14 @@ export interface RepoRecord {
   org: string;
   name: string;
   layer: LayerId;
+  ecosystem?: EcosystemId;
+  monogram?: string;
+  install?: string;
+  docsUrl?: string;
   desc_tr: string;
   desc_en: string;
+  note_en?: string;
+  note_tr?: string;
   stars: number;
   forks: number;
   issues: number;
@@ -43,6 +55,29 @@ export interface RepoRecord {
   latest_release?: ReleaseInfo | null;
   delta_stars_7d?: number | null;
   delta_stars_30d?: number | null;
+}
+
+export interface FlagshipTool {
+  full_name: string;
+  org: string;
+  name: string;
+  layer: LayerId;
+  ecosystem: EcosystemId;
+  monogram: string;
+  install: string;
+  docsUrl?: string;
+  desc_en: string;
+  desc_tr: string;
+  note_en?: string;
+  note_tr?: string;
+  stars: number;
+  forks: number;
+  issues: number;
+  lang: string;
+  license: string;
+  pushed_at: string;
+  topics?: string[];
+  url: string;
 }
 
 export interface ReleaseFeedItem extends ReleaseInfo {
@@ -127,3 +162,96 @@ export interface BuilderSummary {
   repos: string[];
   commits: number;
 }
+
+export interface SkillManifest {
+  id: string;
+  discipline_id: string;
+  title_en: string;
+  title_tr: string;
+  short_en: string;
+  short_tr: string;
+  desc_en: string;
+  desc_tr: string;
+  resource_count: number;
+  kinds: Partial<Record<ResourceKind, number>>;
+  ecosystems: Partial<Record<EcosystemId, number>>;
+  top_ids: string[];
+}
+
+export interface DisciplineManifest {
+  id: string;
+  title_en: string;
+  title_tr: string;
+  short_en: string;
+  short_tr: string;
+  desc_en: string;
+  desc_tr: string;
+  links: string[];
+  resource_count: number;
+  kinds: Record<ResourceKind, number>;
+  ecosystems: Record<EcosystemId, number>;
+  skills: SkillManifest[];
+}
+
+export interface CatalogStats {
+  disciplines: number;
+  skills: number;
+  resources: number;
+  official_skills: number;
+  flagship_tools: number;
+  google_repos: number;
+  kinds: Record<ResourceKind, number>;
+  ecosystems: Record<EcosystemId, number>;
+}
+
+export interface CatalogManifest {
+  schema_version: number;
+  snapshot_date: string;
+  generated_at: string;
+  stats: CatalogStats;
+  disciplines: DisciplineManifest[];
+  featured_tools: FlagshipTool[];
+}
+
+export interface CatalogResource {
+  id: string;
+  title: string;
+  url: string;
+  kind: ResourceKind;
+  ecosystem: EcosystemId;
+  discipline_id: string;
+  skill_id: string;
+  level: SkillLevel;
+  provider: string;
+  summary: string;
+  install?: string;
+  stars?: number;
+  year?: number;
+  lang?: string;
+  pushed_at?: string;
+  topics?: string[];
+  featured?: boolean;
+}
+
+export interface DisciplineShard {
+  id: string;
+  snapshot_date: string;
+  resource_count: number;
+  resources: CatalogResource[];
+}
+
+/**
+ * Compact tuple from /data/catalog/search-index.json:
+ * [id, title, kind, ecosystem, discipline_id, skill_id, metric(stars|year), url, summaryShort]
+ */
+export type SearchTuple = [
+  string,
+  string,
+  ResourceKind,
+  EcosystemId,
+  string,
+  string,
+  number,
+  string,
+  string,
+];

@@ -1,6 +1,6 @@
 import type { ViewId } from "../types/atlas";
 
-const VALID_VIEWS = new Set<ViewId>(["atlas", "stack", "pulse"]);
+const VALID_VIEWS = new Set<ViewId>(["atlas", "stack", "builder", "pulse"]);
 
 export function getInitialViewFromUrl(): ViewId {
   const params = new URLSearchParams(window.location.search);
@@ -15,6 +15,14 @@ export function getInitialRepoFromUrl(): string | null {
   return repo && repo.includes("/") ? repo : null;
 }
 
+export function getInitialSkillFromUrl(): { discipline: string | null; skill: string | null } {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    discipline: params.get("discipline"),
+    skill: params.get("skill"),
+  };
+}
+
 export function syncUrlState(
   view: ViewId,
   repo: string | null,
@@ -24,8 +32,34 @@ export function syncUrlState(
   if (view === "atlas") url.searchParams.delete("view");
   else url.searchParams.set("view", view);
 
-  if (repo) url.searchParams.set("repo", repo);
-  else url.searchParams.delete("repo");
+  if (repo) {
+    url.searchParams.set("repo", repo);
+    url.searchParams.delete("discipline");
+    url.searchParams.delete("skill");
+  } else {
+    url.searchParams.delete("repo");
+  }
+
+  const next = `${url.pathname}${url.search}${url.hash}`;
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (next !== current) {
+    if (mode === "push") window.history.pushState(null, "", next);
+    else window.history.replaceState(null, "", next);
+  }
+}
+
+export function syncSkillUrlState(
+  view: ViewId,
+  disciplineId: string,
+  skillId: string,
+  mode: "push" | "replace" = "push"
+): void {
+  const url = new URL(window.location.href);
+  if (view === "atlas") url.searchParams.delete("view");
+  else url.searchParams.set("view", view);
+  url.searchParams.delete("repo");
+  url.searchParams.set("discipline", disciplineId);
+  url.searchParams.set("skill", skillId);
 
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;

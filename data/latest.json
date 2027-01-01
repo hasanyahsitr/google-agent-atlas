@@ -1,10 +1,10 @@
 {
   "snapshot_date": "2027-01-01",
-  "generated_at": "2027-01-01T13:04:57.530Z",
+  "generated_at": "2027-01-01T15:45:37.931Z",
   "stats": {
-    "repos": 44,
-    "stars": 447084,
-    "forks": 58026,
+    "repos": 56,
+    "stars": 452285,
+    "forks": 59217,
     "orgs": 12
   },
   "orgs": [
@@ -29,7 +29,7 @@
       "layer": "skills",
       "desc_tr": "Resmi Google ürün ve teknoloji Agent Skills kütüphanesi",
       "desc_en": "Agent Skills for Google products and technologies",
-      "stars": 28053,
+      "stars": 28061,
       "forks": 2329,
       "issues": 63,
       "lang": "Python",
@@ -68,8 +68,8 @@
       "layer": "skills",
       "desc_tr": "Gemini API, SDK ve ajan etkileşim skill'leri",
       "desc_en": "Skills for the Gemini API, SDK and model/agent interactions",
-      "stars": 8935,
-      "forks": 862,
+      "stars": 8945,
+      "forks": 863,
       "issues": 30,
       "lang": "Python",
       "license": "Apache-2.0",
@@ -107,7 +107,7 @@
       "layer": "skills",
       "desc_tr": "Kodlama ajanları için kalıcı tasarım sistemi (DESIGN.md) standardı",
       "desc_en": "A format specification for describing a visual identity to coding agents. DESIGN.md gives agents a persistent, structured understanding of a design system.",
-      "stars": 30455,
+      "stars": 30459,
       "forks": 2382,
       "issues": 50,
       "lang": "TypeScript",
@@ -147,9 +147,9 @@
       "layer": "skills",
       "desc_tr": "Google Stitch MCP ile tasarım-kod Agent Skills kütüphanesi",
       "desc_en": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
-      "stars": 19261,
-      "forks": 1671,
-      "issues": 23,
+      "stars": 19272,
+      "forks": 1672,
+      "issues": 24,
       "lang": "TypeScript",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-22",
@@ -358,9 +358,9 @@
       "layer": "foundation",
       "desc_tr": "Antigravity akıl yürütme ve orkestrasyon motoru CLI",
       "desc_en": "Antigravity CLI brings the reasoning, execution, and orchestration capabilities of Antigravity agent harness directly into your terminal.",
-      "stars": 3993,
+      "stars": 3995,
       "forks": 350,
-      "issues": 1640,
+      "issues": 1649,
       "lang": "Multi",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -442,9 +442,9 @@
       "layer": "foundation",
       "desc_tr": "Terminalde açık kaynak Gemini AI kodlama ajanı",
       "desc_en": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
-      "stars": 110511,
-      "forks": 15289,
-      "issues": 951,
+      "stars": 110513,
+      "forks": 15290,
+      "issues": 952,
       "lang": "TypeScript",
       "license": "Apache-2.0",
       "pushed_at": "2027-01-01",
@@ -491,8 +491,8 @@
       "desc_tr": "Code-first Python Agent Development Kit (ADK)",
       "desc_en": "An open-source, code-first Python toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
       "stars": 22903,
-      "forks": 4680,
-      "issues": 916,
+      "forks": 4681,
+      "issues": 919,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -588,9 +588,9 @@
       "layer": "foundation",
       "desc_tr": "Go için Agent Development Kit (ADK)",
       "desc_en": "An open-source, code-first Go toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
-      "stars": 9153,
-      "forks": 1033,
-      "issues": 458,
+      "stars": 9154,
+      "forks": 1034,
+      "issues": 459,
       "lang": "Go",
       "license": "Apache-2.0",
       "pushed_at": "2027-01-01",
@@ -639,7 +639,7 @@
       "desc_en": "An open-source, code-first Java toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
       "stars": 1848,
       "forks": 487,
-      "issues": 164,
+      "issues": 166,
       "lang": "Java",
       "license": "Apache-2.0",
       "pushed_at": "2027-01-01",
@@ -735,7 +735,7 @@
       "layer": "foundation",
       "desc_tr": "Ajanlar arası iletişim açık protokolü (Agent2Agent)",
       "desc_en": "Agent2Agent (A2A) is an open protocol enabling communication and interoperability between opaque agentic applications.",
-      "stars": 27147,
+      "stars": 27148,
       "forks": 2805,
       "issues": 451,
       "lang": "Shell",
@@ -1027,7 +1027,7 @@
       "layer": "infra",
       "desc_tr": "Postgres, Cloud SQL, BigQuery ve Firestore için resmi MCP Toolbox",
       "desc_en": "MCP Toolbox for Databases is an open source MCP server for databases.",
-      "stars": 17408,
+      "stars": 17409,
       "forks": 1885,
       "issues": 493,
       "lang": "Go",
@@ -1076,8 +1076,8 @@
       "layer": "infra",
       "desc_tr": "Gemini API medya, analiz ve derin araştırma CLI aracı",
       "desc_en": "An (experimental) CLI for the Gemini API",
-      "stars": 6389,
-      "forks": 476,
+      "stars": 6406,
+      "forks": 479,
       "issues": 72,
       "lang": "Go",
       "license": "Apache-2.0",
@@ -1266,7 +1266,7 @@
       "layer": "security",
       "desc_tr": "AI kodlama ajanları için otonom zafiyet bulma, çoğaltma ve yama aracı",
       "desc_en": "A modular, stack-agnostic toolkit for AI coding agents to autonomously find, reproduce, and patch vulnerabilities.",
-      "stars": 3060,
+      "stars": 3062,
       "forks": 287,
       "issues": 51,
       "lang": "Python",
@@ -1310,8 +1310,8 @@
       "layer": "security",
       "desc_tr": "OSV veritabanı ile açık kaynak bağımlılık zafiyet tarayıcısı",
       "desc_en": "Vulnerability scanner written in Go which uses the data provided by https://osv.dev",
-      "stars": 12412,
-      "forks": 969,
+      "stars": 12454,
+      "forks": 971,
       "issues": 123,
       "lang": "Go",
       "license": "Apache-2.0",
@@ -1520,8 +1520,8 @@
       "layer": "kits",
       "desc_tr": "Gemini model demoları için skill, prompt ve yeniden üretim betikleri",
       "desc_en": "Skills, prompts, and scripts used to build and reproduce Gemini model demos",
-      "stars": 12374,
-      "forks": 761,
+      "stars": 12393,
+      "forks": 762,
       "issues": 15,
       "lang": "JavaScript",
       "license": "Apache-2.0",
@@ -1594,7 +1594,7 @@
       "layer": "kits",
       "desc_tr": "Gemini + LangGraph ile tam yığın ajan hızlı başlangıç şablonu",
       "desc_en": "Get started with building Fullstack Agents using Gemini 2.5 and LangGraph",
-      "stars": 18458,
+      "stars": 18457,
       "forks": 3059,
       "issues": 80,
       "lang": "Jupyter Notebook",
@@ -1780,7 +1780,7 @@
       "layer": "kits",
       "desc_tr": "Çoklu ajan Agent2Agent (A2A) örnek uygulamaları",
       "desc_en": "Samples using the Agent2Agent (A2A) Protocol",
-      "stars": 1892,
+      "stars": 1893,
       "forks": 801,
       "issues": 221,
       "lang": "Jupyter Notebook",
@@ -1906,6 +1906,494 @@
         "published_at": "2026-02-02",
         "url": "https://github.com/gemini-cli-extensions/ralph/releases/tag/v1.0.1"
       },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "GoogleCloudPlatform/knowledge-compiler",
+      "org": "GoogleCloudPlatform",
+      "name": "knowledge-compiler",
+      "layer": "skills",
+      "desc_tr": "Kodlama ajanları için kalıcı yerel bellek: sunum, PDF, doküman ve sohbetleri OKF v0.3 Markdown wiki ve 3D WebGL grafiğine derler.",
+      "desc_en": "Persistent local memory for AI coding agents: compiles decks, PDFs, docs, and chats into an OKF v0.3 Markdown wiki and 3D WebGL graph.",
+      "stars": 1220,
+      "forks": 76,
+      "issues": 9,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-29",
+      "created_at": "2026-11-04",
+      "archived": false,
+      "topics": [
+        "agent-memory",
+        "agent-skills",
+        "ai-agents",
+        "antigravity",
+        "gemini-cli",
+        "knowledge-base",
+        "knowledge-graph",
+        "llm-wiki"
+      ],
+      "url": "https://github.com/GoogleCloudPlatform/knowledge-compiler",
+      "contributors": [
+        {
+          "login": "adriantodorov",
+          "commits": 42
+        },
+        {
+          "login": "Hughhhhcoder",
+          "commits": 9
+        },
+        {
+          "login": "ppcvote",
+          "commits": 2
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.4.7",
+        "name": "v1.4.7",
+        "published_at": "2026-12-27",
+        "url": "https://github.com/GoogleCloudPlatform/knowledge-compiler/releases/tag/v1.4.7"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-js",
+      "org": "a2aproject",
+      "name": "a2a-js",
+      "layer": "infra",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi JavaScript / TypeScript SDK.",
+      "desc_en": "Official JavaScript / TypeScript SDK for the Agent2Agent (A2A) Protocol.",
+      "stars": 670,
+      "forks": 213,
+      "issues": 153,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-30",
+      "created_at": "2025-05-27",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/a2aproject/a2a-js",
+      "contributors": [
+        {
+          "login": "bartek-gralewicz",
+          "commits": 89
+        },
+        {
+          "login": "ishymko",
+          "commits": 85
+        },
+        {
+          "login": "JakubWorek",
+          "commits": 65
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.3.0",
+        "name": "v1.3.0",
+        "published_at": "2026-09-29",
+        "url": "https://github.com/a2aproject/a2a-js/releases/tag/v1.3.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/jot-gemini-transcribe-macOS",
+      "org": "google-gemini",
+      "name": "jot-gemini-transcribe-macOS",
+      "layer": "kits",
+      "desc_tr": "Gemini 3.5 Transcribe tabanlı akıllı macOS dikte demosu — tuşa bas, konuş ve yazsın.",
+      "desc_en": "Smart macOS dictation demo powered by Gemini 3.5 Transcribe — hold a key, speak, and it types.",
+      "stars": 564,
+      "forks": 64,
+      "issues": 13,
+      "lang": "Swift",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-08-27",
+      "created_at": "2026-08-19",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-gemini/jot-gemini-transcribe-macOS",
+      "contributors": [
+        {
+          "login": "ammaarreshi",
+          "commits": 61
+        },
+        {
+          "login": "thorwebdev",
+          "commits": 1
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.4.0",
+        "name": "Jot 0.4.0 — live transcription",
+        "published_at": "2026-08-27",
+        "url": "https://github.com/google-gemini/jot-gemini-transcribe-macOS/releases/tag/v0.4.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-go",
+      "org": "a2aproject",
+      "name": "a2a-go",
+      "layer": "infra",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi Go SDK.",
+      "desc_en": "Official Go SDK for the Agent2Agent (A2A) Protocol.",
+      "stars": 537,
+      "forks": 138,
+      "issues": 44,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-29",
+      "created_at": "2025-05-30",
+      "archived": false,
+      "topics": [
+        "a2a",
+        "a2a-client",
+        "a2a-protocol",
+        "a2a-server",
+        "agent-server",
+        "agent-to-agent",
+        "agents",
+        "ai"
+      ],
+      "url": "https://github.com/a2aproject/a2a-go",
+      "contributors": [
+        {
+          "login": "yarolegovich",
+          "commits": 168
+        },
+        {
+          "login": "nahapetyan-serob",
+          "commits": 55
+        },
+        {
+          "login": "Harshil-1603",
+          "commits": 16
+        }
+      ],
+      "latest_release": {
+        "tag": "v2.9.0",
+        "name": "v2.9.0",
+        "published_at": "2026-11-17",
+        "url": "https://github.com/a2aproject/a2a-go/releases/tag/v2.9.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-java",
+      "org": "a2aproject",
+      "name": "a2a-java",
+      "layer": "infra",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi Java SDK.",
+      "desc_en": "Official Java SDK for the Agent2Agent (A2A) Protocol.",
+      "stars": 535,
+      "forks": 222,
+      "issues": 108,
+      "lang": "Java",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-28",
+      "created_at": "2025-05-02",
+      "archived": false,
+      "topics": [
+        "a2a",
+        "a2a-client",
+        "a2a-server",
+        "agent2agent",
+        "ai",
+        "ai-agents",
+        "hacktoberfest",
+        "java"
+      ],
+      "url": "https://github.com/a2aproject/a2a-java",
+      "contributors": [
+        {
+          "login": "kabir",
+          "commits": 396
+        },
+        {
+          "login": "fjuma",
+          "commits": 215
+        },
+        {
+          "login": "ehsavoie",
+          "commits": 179
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.6.0.Final",
+        "name": "v1.6.0.Final",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/a2aproject/a2a-java/releases/tag/v1.6.0.Final"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-inspector",
+      "org": "a2aproject",
+      "name": "a2a-inspector",
+      "layer": "security",
+      "desc_tr": "A2A ajanları için doğrulama ve protokol uyumluluk denetleme araçları.",
+      "desc_en": "Validation and protocol conformance inspector tools for A2A agents.",
+      "stars": 524,
+      "forks": 164,
+      "issues": 10,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "created_at": "2025-06-10",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/a2aproject/a2a-inspector",
+      "contributors": [
+        {
+          "login": "holtskinner",
+          "commits": 24
+        },
+        {
+          "login": "JakubWorek",
+          "commits": 12
+        },
+        {
+          "login": "pankaj-bind",
+          "commits": 7
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.2.0",
+        "name": "v0.2.0",
+        "published_at": "2026-10-27",
+        "url": "https://github.com/a2aproject/a2a-inspector/releases/tag/v0.2.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-dotnet",
+      "org": "a2aproject",
+      "name": "a2a-dotnet",
+      "layer": "infra",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi C# / .NET SDK.",
+      "desc_en": "Official C# / .NET SDK for the Agent2Agent (A2A) Protocol.",
+      "stars": 276,
+      "forks": 77,
+      "issues": 30,
+      "lang": "C#",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-28",
+      "created_at": "2025-05-29",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/a2aproject/a2a-dotnet",
+      "contributors": [
+        {
+          "login": "SergeyMenshykh",
+          "commits": 35
+        },
+        {
+          "login": "tracyboehrer",
+          "commits": 32
+        },
+        {
+          "login": "rokonec",
+          "commits": 24
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-cli",
+      "org": "a2aproject",
+      "name": "a2a-cli",
+      "layer": "skills",
+      "desc_tr": "A2A uyumlu ajanlarla etkileşim için resmi komut satırı arayüzü (CLI).",
+      "desc_en": "Official command-line interface for interacting with A2A-compatible agents.",
+      "stars": 216,
+      "forks": 40,
+      "issues": 25,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-11",
+      "created_at": "2026-07-28",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/a2aproject/a2a-cli",
+      "contributors": [
+        {
+          "login": "yarolegovich",
+          "commits": 34
+        },
+        {
+          "login": "ConnorMoss02",
+          "commits": 19
+        },
+        {
+          "login": "msampathkumar",
+          "commits": 15
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.5.0",
+        "name": "v0.5.0",
+        "published_at": "2026-11-19",
+        "url": "https://github.com/a2aproject/a2a-cli/releases/tag/v0.5.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "genkit-ai/genkit-dart",
+      "org": "genkit-ai",
+      "name": "genkit-dart",
+      "layer": "foundation",
+      "desc_tr": "Dart ve Flutter için Genkit ajan uygulama çatısı SDK.",
+      "desc_en": "Genkit agentic application framework SDK for Dart and Flutter.",
+      "stars": 178,
+      "forks": 39,
+      "issues": 127,
+      "lang": "Dart",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-18",
+      "created_at": "2025-05-13",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/genkit-ai/genkit-dart",
+      "contributors": [
+        {
+          "login": "pavelgj",
+          "commits": 359
+        },
+        {
+          "login": "adesinah",
+          "commits": 49
+        },
+        {
+          "login": "kevmoo",
+          "commits": 45
+        }
+      ],
+      "latest_release": {
+        "tag": "genkit-v1.0.3",
+        "name": "Genkit Dart 1.0.3",
+        "published_at": "2026-11-19",
+        "url": "https://github.com/genkit-ai/genkit-dart/releases/tag/genkit-v1.0.3"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/api-examples",
+      "org": "google-gemini",
+      "name": "api-examples",
+      "layer": "kits",
+      "desc_tr": "Gemini API için resmi Go örnek kodları ve referans şablonları.",
+      "desc_en": "Official Go example code and reference patterns for the Gemini API.",
+      "stars": 149,
+      "forks": 70,
+      "issues": 39,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-16",
+      "created_at": "2025-02-21",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-gemini/api-examples",
+      "contributors": [
+        {
+          "login": "kinarr",
+          "commits": 66
+        },
+        {
+          "login": "pcoet",
+          "commits": 65
+        },
+        {
+          "login": "markmcd",
+          "commits": 37
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-rs",
+      "org": "a2aproject",
+      "name": "a2a-rs",
+      "layer": "infra",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi Rust SDK.",
+      "desc_en": "Official Rust SDK for the Agent2Agent (A2A) Protocol.",
+      "stars": 137,
+      "forks": 46,
+      "issues": 108,
+      "lang": "Rust",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-28",
+      "created_at": "2026-04-03",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/a2aproject/a2a-rs",
+      "contributors": [
+        {
+          "login": "muscariello",
+          "commits": 224
+        },
+        {
+          "login": "msardara",
+          "commits": 19
+        },
+        {
+          "login": "JakubWorek",
+          "commits": 10
+        }
+      ],
+      "latest_release": {
+        "tag": "a2a-cli-v0.5.1",
+        "name": "a2a-cli-v0.5.1",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/a2aproject/a2a-rs/releases/tag/a2a-cli-v0.5.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/gemini-live-translate-livekit",
+      "org": "google-gemini",
+      "name": "gemini-live-translate-livekit",
+      "layer": "kits",
+      "desc_tr": "Gemini Live API ve LiveKit tabanlı gerçek zamanlı yayın çevirisi uygulaması.",
+      "desc_en": "Real-time broadcast translation powered by the Gemini Live API and LiveKit.",
+      "stars": 75,
+      "forks": 31,
+      "issues": 7,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-30",
+      "created_at": "2026-05-13",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-gemini/gemini-live-translate-livekit",
+      "contributors": [
+        {
+          "login": "thorwebdev",
+          "commits": 63
+        },
+        {
+          "login": "cdzdd",
+          "commits": 6
+        },
+        {
+          "login": "Giom-V",
+          "commits": 1
+        }
+      ],
+      "latest_release": null,
       "delta_stars_7d": null,
       "delta_stars_30d": null
     }
@@ -2086,140 +2574,208 @@
     [
       "google/adk-recipes",
       "GoogleCloudPlatform/agent-starter-pack"
+    ],
+    [
+      "GoogleCloudPlatform/knowledge-compiler",
+      "google-gemini/gemini-cli"
+    ],
+    [
+      "GoogleCloudPlatform/knowledge-compiler",
+      "google/skills"
+    ],
+    [
+      "a2aproject/a2a-cli",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-inspector",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-inspector",
+      "a2aproject/a2a-cli"
+    ],
+    [
+      "a2aproject/a2a-js",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-js",
+      "google/adk-js"
+    ],
+    [
+      "a2aproject/a2a-go",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-go",
+      "google/adk-go"
+    ],
+    [
+      "a2aproject/a2a-java",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-java",
+      "google/adk-java"
+    ],
+    [
+      "a2aproject/a2a-dotnet",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-rs",
+      "a2aproject/A2A"
+    ],
+    [
+      "genkit-ai/genkit-dart",
+      "genkit-ai/genkit"
+    ],
+    [
+      "google-gemini/api-examples",
+      "googleapis/go-genai"
+    ],
+    [
+      "google-gemini/gemini-live-translate-livekit",
+      "google-gemini/gemini-live-api-examples"
+    ],
+    [
+      "google-gemini/jot-gemini-transcribe-macOS",
+      "google-gemini/gemini-api-cli"
     ]
   ],
   "newly_discovered": [
     {
-      "full_name": "GoogleCloudPlatform/knowledge-compiler",
-      "org": "GoogleCloudPlatform",
-      "name": "knowledge-compiler",
-      "description": "Give AI coding agents persistent, local memory across sessions: compile decks, PDFs, docs, and chats into an OKF v0.3 Markdown wiki and 3D WebGL graph.",
-      "stars": 1216,
+      "full_name": "genkit-ai/skills",
+      "org": "genkit-ai",
+      "name": "skills",
+      "description": "Agent Skills that teach AI coding agents how to build applications with the Genkit framework (JS/TS, Go, Dart).",
+      "stars": 46,
       "lang": "Python",
-      "pushed_at": "2026-12-29",
-      "created_at": "2026-11-04",
-      "url": "https://github.com/GoogleCloudPlatform/knowledge-compiler"
+      "pushed_at": "2026-12-17",
+      "created_at": "2026-01-28",
+      "url": "https://github.com/genkit-ai/skills"
     },
     {
-      "full_name": "a2aproject/a2a-js",
+      "full_name": "genkit-ai/docsite",
+      "org": "genkit-ai",
+      "name": "docsite",
+      "description": "Genkit's documentation and website, built by Google on Astro",
+      "stars": 42,
+      "lang": "MDX",
+      "pushed_at": "2026-12-21",
+      "created_at": "2025-04-11",
+      "url": "https://github.com/genkit-ai/docsite"
+    },
+    {
+      "full_name": "a2aproject/agentbridge",
       "org": "a2aproject",
-      "name": "a2a-js",
-      "description": "Official JavaScript SDK for the Agent2Agent (A2A) Protocol",
-      "stars": 670,
-      "lang": "TypeScript",
-      "pushed_at": "2026-12-30",
-      "created_at": "2025-05-27",
-      "url": "https://github.com/a2aproject/a2a-js"
+      "name": "agentbridge",
+      "description": "General-purpose agent interconnect over A2A",
+      "stars": 38,
+      "lang": "Rust",
+      "pushed_at": "2026-12-23",
+      "created_at": "2026-11-19",
+      "url": "https://github.com/a2aproject/agentbridge"
     },
     {
-      "full_name": "google-gemini/jot-gemini-transcribe-macOS",
-      "org": "google-gemini",
-      "name": "jot-gemini-transcribe-macOS",
-      "description": "Gemini 3.5 Transcribe demo. Hold a key. Speak. It types. Smart dictation for macOS.",
-      "stars": 564,
-      "lang": "Swift",
-      "pushed_at": "2026-08-27",
-      "created_at": "2026-08-19",
-      "url": "https://github.com/google-gemini/jot-gemini-transcribe-macOS"
+      "full_name": "genkit-ai/genkit-go",
+      "org": "genkit-ai",
+      "name": "genkit-go",
+      "description": "AI SDK for Go: Build production-ready AI apps with a unified API for text generation, structured output, streaming, tool calling, and agentic workflows. Built by Google.",
+      "stars": 30,
+      "lang": "Multi",
+      "pushed_at": "2026-10-10",
+      "created_at": "2026-02-26",
+      "url": "https://github.com/genkit-ai/genkit-go"
     },
     {
-      "full_name": "a2aproject/a2a-go",
+      "full_name": "a2aproject/polis",
       "org": "a2aproject",
-      "name": "a2a-go",
-      "description": "Golang SDK for A2A Protocol",
-      "stars": 537,
-      "lang": "Go",
-      "pushed_at": "2026-12-29",
-      "created_at": "2025-05-30",
-      "url": "https://github.com/a2aproject/a2a-go"
+      "name": "polis",
+      "description": "POLIS: POlicy Layer for the Internet of agentS. Governance for multi-agent systems",
+      "stars": 28,
+      "lang": "Rust",
+      "pushed_at": "2026-12-23",
+      "created_at": "2026-11-26",
+      "url": "https://github.com/a2aproject/polis"
     },
     {
-      "full_name": "a2aproject/a2a-java",
-      "org": "a2aproject",
-      "name": "a2a-java",
-      "description": "Official Java SDK for the Agent2Agent (A2A) Protocol",
-      "stars": 535,
+      "full_name": "genkit-ai/genkit-java",
+      "org": "genkit-ai",
+      "name": "genkit-java",
+      "description": "Unofficial port of Genkit in Java - Work in Progress",
+      "stars": 28,
       "lang": "Java",
       "pushed_at": "2026-12-28",
-      "created_at": "2025-05-02",
-      "url": "https://github.com/a2aproject/a2a-java"
+      "created_at": "2025-12-22",
+      "url": "https://github.com/genkit-ai/genkit-java"
     },
     {
-      "full_name": "a2aproject/a2a-inspector",
-      "org": "a2aproject",
-      "name": "a2a-inspector",
-      "description": "Validation Tools for A2A Agents",
-      "stars": 524,
+      "full_name": "GoogleCloudPlatform/dgem",
+      "org": "GoogleCloudPlatform",
+      "name": "dgem",
+      "description": "Zero-shot decision model on DiffusionGemma: policy templates answered in one forward pass, with a probability for every option, a hesitation score and per-policy calibration. CLI, MCP server, HTTP gateway and web Studio.",
+      "stars": 26,
       "lang": "Go",
-      "pushed_at": "2027-01-01",
-      "created_at": "2025-06-10",
-      "url": "https://github.com/a2aproject/a2a-inspector"
-    },
-    {
-      "full_name": "a2aproject/a2a-dotnet",
-      "org": "a2aproject",
-      "name": "a2a-dotnet",
-      "description": "C#/.NET SDK for A2A Protocol",
-      "stars": 276,
-      "lang": "C#",
-      "pushed_at": "2026-12-28",
-      "created_at": "2025-05-29",
-      "url": "https://github.com/a2aproject/a2a-dotnet"
-    },
-    {
-      "full_name": "a2aproject/a2a-cli",
-      "org": "a2aproject",
-      "name": "a2a-cli",
-      "description": "The official command-line interface for interacting with A2A (Agent2Agent) compatible agents.",
-      "stars": 216,
-      "lang": "Go",
-      "pushed_at": "2026-12-11",
-      "created_at": "2026-07-28",
-      "url": "https://github.com/a2aproject/a2a-cli"
-    },
-    {
-      "full_name": "genkit-ai/genkit-dart",
-      "org": "genkit-ai",
-      "name": "genkit-dart",
-      "description": "Genkit for Dart and Flutter",
-      "stars": 178,
-      "lang": "Dart",
-      "pushed_at": "2026-12-18",
-      "created_at": "2025-05-13",
-      "url": "https://github.com/genkit-ai/genkit-dart"
-    },
-    {
-      "full_name": "google-gemini/api-examples",
-      "org": "google-gemini",
-      "name": "api-examples",
-      "description": "Example code for the Gemini API",
-      "stars": 149,
-      "lang": "Go",
-      "pushed_at": "2026-12-16",
-      "created_at": "2025-02-21",
-      "url": "https://github.com/google-gemini/api-examples"
-    },
-    {
-      "full_name": "a2aproject/a2a-rs",
-      "org": "a2aproject",
-      "name": "a2a-rs",
-      "description": "A2A Rust SDK",
-      "stars": 137,
-      "lang": "Rust",
-      "pushed_at": "2026-12-28",
-      "created_at": "2026-04-03",
-      "url": "https://github.com/a2aproject/a2a-rs"
-    },
-    {
-      "full_name": "google-gemini/gemini-live-translate-livekit",
-      "org": "google-gemini",
-      "name": "gemini-live-translate-livekit",
-      "description": "Real-time broadcast translation powered by the Gemini Live API and LiveKit.",
-      "stars": 75,
-      "lang": "TypeScript",
       "pushed_at": "2026-12-30",
-      "created_at": "2026-05-13",
-      "url": "https://github.com/google-gemini/gemini-live-translate-livekit"
+      "created_at": "2026-10-29",
+      "url": "https://github.com/GoogleCloudPlatform/dgem"
+    },
+    {
+      "full_name": "gemini-cli-extensions/vertex",
+      "org": "gemini-cli-extensions",
+      "name": "vertex",
+      "description": "A Gemini CLI extension provides tools to manage prompts in Vertex AI",
+      "stars": 23,
+      "lang": "Python",
+      "pushed_at": "2026-10-28",
+      "created_at": "2025-11-17",
+      "url": "https://github.com/gemini-cli-extensions/vertex"
+    },
+    {
+      "full_name": "google-gemini/gemini-managed-agents-workshop",
+      "org": "google-gemini",
+      "name": "gemini-managed-agents-workshop",
+      "description": "AIE Code Summit 40-min Hands-On Workshop: Build a GitHub PR Reviewer with Gemini Managed Agents, Skills, Credentials API, and Remote MCP",
+      "stars": 17,
+      "lang": "HTML",
+      "pushed_at": "2026-11-11",
+      "created_at": "2026-11-09",
+      "url": "https://github.com/google-gemini/gemini-managed-agents-workshop"
+    },
+    {
+      "full_name": "genkit-ai/opentelemetry-go-plugin",
+      "org": "genkit-ai",
+      "name": "opentelemetry-go-plugin",
+      "description": "Official plugin to use Opentelemetry with Genkit",
+      "stars": 14,
+      "lang": "Go",
+      "pushed_at": "2026-12-21",
+      "created_at": "2025-08-05",
+      "url": "https://github.com/genkit-ai/opentelemetry-go-plugin"
+    },
+    {
+      "full_name": "a2aproject/experimental-cpb-slimrpc",
+      "org": "a2aproject",
+      "name": "experimental-cpb-slimrpc",
+      "description": "SLIMRPC custom protocol binding for A2A.",
+      "stars": 13,
+      "lang": "Go",
+      "pushed_at": "2026-12-21",
+      "created_at": "2026-05-14",
+      "url": "https://github.com/a2aproject/experimental-cpb-slimrpc"
+    },
+    {
+      "full_name": "genkit-ai/aws-bedrock-go-plugin",
+      "org": "genkit-ai",
+      "name": "aws-bedrock-go-plugin",
+      "description": "Official Genkit Go plugin for AWS Bedrock",
+      "stars": 13,
+      "lang": "Go",
+      "pushed_at": "2026-12-28",
+      "created_at": "2025-07-31",
+      "url": "https://github.com/genkit-ai/aws-bedrock-go-plugin"
     }
   ],
   "pulse": {
@@ -2241,6 +2797,15 @@
         "tag": "1.6.7",
         "published_at": "2026-12-31",
         "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7"
+      },
+      {
+        "full_name": "GoogleCloudPlatform/knowledge-compiler",
+        "org": "GoogleCloudPlatform",
+        "name": "v1.4.7",
+        "layer": "skills",
+        "tag": "v1.4.7",
+        "published_at": "2026-12-27",
+        "url": "https://github.com/GoogleCloudPlatform/knowledge-compiler/releases/tag/v1.4.7"
       },
       {
         "full_name": "google/osv-scanner",
@@ -2324,6 +2889,24 @@
         "url": "https://github.com/googleapis/python-genai/releases/tag/v3.12.0"
       },
       {
+        "full_name": "a2aproject/a2a-java",
+        "org": "a2aproject",
+        "name": "v1.6.0.Final",
+        "layer": "infra",
+        "tag": "v1.6.0.Final",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/a2aproject/a2a-java/releases/tag/v1.6.0.Final"
+      },
+      {
+        "full_name": "a2aproject/a2a-rs",
+        "org": "a2aproject",
+        "name": "a2a-cli-v0.5.1",
+        "layer": "infra",
+        "tag": "a2a-cli-v0.5.1",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/a2aproject/a2a-rs/releases/tag/a2a-cli-v0.5.1"
+      },
+      {
         "full_name": "google-gemini/gemini-api-cli",
         "org": "google-gemini",
         "name": "v0.8.0",
@@ -2369,6 +2952,33 @@
         "url": "https://github.com/a2aproject/a2a-python/releases/tag/v1.4.1"
       },
       {
+        "full_name": "a2aproject/a2a-cli",
+        "org": "a2aproject",
+        "name": "v0.5.0",
+        "layer": "skills",
+        "tag": "v0.5.0",
+        "published_at": "2026-11-19",
+        "url": "https://github.com/a2aproject/a2a-cli/releases/tag/v0.5.0"
+      },
+      {
+        "full_name": "genkit-ai/genkit-dart",
+        "org": "genkit-ai",
+        "name": "Genkit Dart 1.0.3",
+        "layer": "foundation",
+        "tag": "genkit-v1.0.3",
+        "published_at": "2026-11-19",
+        "url": "https://github.com/genkit-ai/genkit-dart/releases/tag/genkit-v1.0.3"
+      },
+      {
+        "full_name": "a2aproject/a2a-go",
+        "org": "a2aproject",
+        "name": "v2.9.0",
+        "layer": "infra",
+        "tag": "v2.9.0",
+        "published_at": "2026-11-17",
+        "url": "https://github.com/a2aproject/a2a-go/releases/tag/v2.9.0"
+      },
+      {
         "full_name": "GoogleCloudPlatform/agent-starter-pack",
         "org": "GoogleCloudPlatform",
         "name": "v1.0.0",
@@ -2376,6 +2986,33 @@
         "tag": "v1.0.0",
         "published_at": "2026-11-15",
         "url": "https://github.com/GoogleCloudPlatform/agent-starter-pack/releases/tag/v1.0.0"
+      },
+      {
+        "full_name": "a2aproject/a2a-inspector",
+        "org": "a2aproject",
+        "name": "v0.2.0",
+        "layer": "security",
+        "tag": "v0.2.0",
+        "published_at": "2026-10-27",
+        "url": "https://github.com/a2aproject/a2a-inspector/releases/tag/v0.2.0"
+      },
+      {
+        "full_name": "a2aproject/a2a-js",
+        "org": "a2aproject",
+        "name": "v1.3.0",
+        "layer": "infra",
+        "tag": "v1.3.0",
+        "published_at": "2026-09-29",
+        "url": "https://github.com/a2aproject/a2a-js/releases/tag/v1.3.0"
+      },
+      {
+        "full_name": "google-gemini/jot-gemini-transcribe-macOS",
+        "org": "google-gemini",
+        "name": "Jot 0.4.0 — live transcription",
+        "layer": "kits",
+        "tag": "v0.4.0",
+        "published_at": "2026-08-27",
+        "url": "https://github.com/google-gemini/jot-gemini-transcribe-macOS/releases/tag/v0.4.0"
       },
       {
         "full_name": "google-labs-code/design.md",

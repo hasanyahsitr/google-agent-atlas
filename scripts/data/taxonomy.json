@@ -1,0 +1,1920 @@
+{
+  "schema_version": 1,
+  "disciplines": [
+    {
+      "id": "agent-engineering",
+      "title_en": "Agent Engineering",
+      "title_tr": "Ajan Mühendisliği",
+      "short_en": "Agents",
+      "short_tr": "Ajanlar",
+      "desc_en": "Architect single-agent loops, multi-agent orchestration, durable memory, tool calling, and production runtimes.",
+      "desc_tr": "Tekil ajan döngüleri, çoklu ajan orkestrasyonu, kalıcı bellek, araç çağrısı ve üretim çalışma zamanları.",
+      "links": [
+        "agent-skills-protocols",
+        "rag-knowledge",
+        "evals-safety",
+        "cloud-mlops"
+      ],
+      "skills": [
+        {
+          "id": "agent-frameworks",
+          "title_en": "Agent Frameworks & SDKs",
+          "title_tr": "Ajan Çatıları ve SDK'lar",
+          "short_en": "Frameworks",
+          "short_tr": "Çatılar",
+          "desc_en": "Google ADK, Genkit, OpenAI Agents SDK, LangGraph, PydanticAI, CrewAI, and smolagents.",
+          "desc_tr": "Google ADK, Genkit, OpenAI Agents SDK, LangGraph, PydanticAI, CrewAI ve smolagents.",
+          "keywords": [
+            "adk",
+            "genkit",
+            "langgraph",
+            "openai-agents",
+            "crewai",
+            "pydantic-ai",
+            "smolagents",
+            "agent framework",
+            "agentic framework",
+            "agent sdk"
+          ]
+        },
+        {
+          "id": "multi-agent-orchestration",
+          "title_en": "Multi-Agent Orchestration",
+          "title_tr": "Çoklu Ajan Orkestrasyonu",
+          "short_en": "Multi-Agent",
+          "short_tr": "Çoklu Ajan",
+          "desc_en": "Coordinator patterns, swarms, delegation graphs, hierarchical teams, and agent handoffs.",
+          "desc_tr": "Koordinatör kalıpları, swarm yapıları, görev devri grafikleri ve hiyerarşik ajan takımları.",
+          "keywords": [
+            "multi-agent",
+            "multiagent",
+            "autogen",
+            "swarm",
+            "orchestrat",
+            "handoff",
+            "supervisor",
+            "collaboration",
+            "cooperative agent"
+          ]
+        },
+        {
+          "id": "agent-memory-state",
+          "title_en": "Memory & Long-Horizon State",
+          "title_tr": "Bellek ve Uzun Vadeli Durum",
+          "short_en": "Memory",
+          "short_tr": "Bellek",
+          "desc_en": "Episodic memory, semantic recall, knowledge compilers, state checkpoints, and context compaction.",
+          "desc_tr": "Epizodik bellek, anlamsal geri çağırma, bilgi derleyiciler, durum kaydı ve bağlam sıkıştırma.",
+          "keywords": [
+            "memory",
+            "mem0",
+            "letta",
+            "zep",
+            "long-term",
+            "episodic",
+            "state",
+            "checkpoint",
+            "knowledge-compiler",
+            "persistent"
+          ]
+        },
+        {
+          "id": "tool-use-browser",
+          "title_en": "Tool Use & Browser Agents",
+          "title_tr": "Araç Kullanımı ve Tarayıcı Ajanları",
+          "short_en": "Browser Use",
+          "short_tr": "Tarayıcı",
+          "desc_en": "Function calling, computer-use loops, Playwright automation, and headless web navigation.",
+          "desc_tr": "Fonksiyon çağırma, bilgisayar kullanımı döngüleri, Playwright otomasyonu ve web navigasyonu.",
+          "keywords": [
+            "browser-use",
+            "computer-use",
+            "browser agent",
+            "web agent",
+            "playwright",
+            "gui agent",
+            "function call",
+            "tool call",
+            "desktop agent"
+          ]
+        },
+        {
+          "id": "agent-planning-reasoning",
+          "title_en": "Planning & Reasoning Loops",
+          "title_tr": "Planlama ve Akıl Yürütme",
+          "short_en": "Planning",
+          "short_tr": "Planlama",
+          "desc_en": "ReAct, tree-of-thought, self-reflection, task decomposition, and test-time search.",
+          "desc_tr": "ReAct, düşünce ağacı, öz-değerlendirme, görev ayrıştırma ve test zamanı arama.",
+          "keywords": [
+            "reasoning",
+            "react",
+            "tree of thought",
+            "planning",
+            "reflection",
+            "chain-of-thought",
+            "test-time",
+            "mcts",
+            "verifier",
+            "deep research"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:ai-agents stars:>200 archived:false fork:false",
+        "topic:multi-agent stars:>80 archived:false fork:false",
+        "(\"agent memory\" OR \"browser agent\" OR \"computer use\") stars:>100 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.AI+AND+(all:\"AI+agent\"+OR+all:\"multi-agent\"+OR+all:\"LLM+agent\"+OR+all:\"tool+use\")"
+    },
+    {
+      "id": "ai-coding-agents",
+      "title_en": "AI Coding Agents",
+      "title_tr": "AI Kodlama Ajanları",
+      "short_en": "Coding",
+      "short_tr": "Kodlama",
+      "desc_en": "Terminal coding harnesses, autonomous repo editing, spec-driven workflows, PR review, and SWE benchmarks.",
+      "desc_tr": "Terminal kodlama araçları, otonom repo düzenleme, spec odaklı akışlar, PR inceleme ve SWE ölçütleri.",
+      "links": [
+        "agent-skills-protocols",
+        "evals-safety",
+        "ui-design-frontend"
+      ],
+      "skills": [
+        {
+          "id": "terminal-coding-agents",
+          "title_en": "Terminal Coding Harnesses",
+          "title_tr": "Terminal Kodlama Ajanları",
+          "short_en": "CLI Agents",
+          "short_tr": "CLI Ajan",
+          "desc_en": "Gemini CLI, Antigravity CLI, Claude Code, OpenAI Codex, Aider, OpenCode, and OpenHands.",
+          "desc_tr": "Gemini CLI, Antigravity CLI, Claude Code, OpenAI Codex, Aider, OpenCode ve OpenHands.",
+          "keywords": [
+            "gemini-cli",
+            "claude-code",
+            "codex",
+            "antigravity",
+            "aider",
+            "openhands",
+            "opencode",
+            "cline",
+            "coding agent",
+            "code agent",
+            "terminal agent",
+            "goose"
+          ]
+        },
+        {
+          "id": "ide-pair-programming",
+          "title_en": "IDE Workflows & Rules",
+          "title_tr": "IDE Akışları ve Kurallar",
+          "short_en": "IDE Rules",
+          "short_tr": "IDE",
+          "desc_en": "Cursor/Antigravity rules, AGENTS.md conventions, subagent delegation, and editor integrations.",
+          "desc_tr": "IDE kuralları, AGENTS.md standartları, alt-ajan görevlendirme ve editör entegrasyonları.",
+          "keywords": [
+            "cursor",
+            "agents.md",
+            "claude.md",
+            "vscode",
+            "editor",
+            "copilot",
+            "continue",
+            "windsurf",
+            "neovim",
+            "ide"
+          ]
+        },
+        {
+          "id": "spec-driven-dev",
+          "title_en": "Spec-Driven Development",
+          "title_tr": "Spec Odaklı Geliştirme",
+          "short_en": "Spec-Dev",
+          "short_tr": "Spec",
+          "desc_en": "Conductor, Ralph loops, structured plans, PR templates, and deterministic build verification.",
+          "desc_tr": "Conductor, Ralph döngüleri, yapılandırılmış planlar ve deterministik derleme doğrulaması.",
+          "keywords": [
+            "conductor",
+            "ralph",
+            "spec-driven",
+            "prd",
+            "blueprint",
+            "plan",
+            "superpowers",
+            "workflow",
+            "orchestrate"
+          ]
+        },
+        {
+          "id": "code-review-ci",
+          "title_en": "Code Review & CI Agents",
+          "title_tr": "Kod İnceleme ve CI Ajanları",
+          "short_en": "PR & CI",
+          "short_tr": "PR & CI",
+          "desc_en": "GitHub Actions bots, automated PR reviewers, bug triage, refactoring, and dependency updates.",
+          "desc_tr": "GitHub Actions botları, otomatik PR inceleyiciler, hata ayıklama ve refaktör ajanları.",
+          "keywords": [
+            "code-review",
+            "pr-agent",
+            "github action",
+            "jules",
+            "autofix",
+            "lint",
+            "refactor",
+            "ci/cd",
+            "dependabot",
+            "migration"
+          ]
+        },
+        {
+          "id": "repo-indexing-swe",
+          "title_en": "Codebase Indexing & SWE Evals",
+          "title_tr": "Kod Tabanı İndeksleme & SWE",
+          "short_en": "Code Graph",
+          "short_tr": "Kod Graf",
+          "desc_en": "AST/tree-sitter context graphs, repo maps, semantic code search, and SWE-bench harnesses.",
+          "desc_tr": "AST/tree-sitter bağlam grafikleri, repo haritaları, anlamsal kod arama ve SWE-bench.",
+          "keywords": [
+            "swe-bench",
+            "tree-sitter",
+            "ast",
+            "repomix",
+            "code search",
+            "codebase",
+            "repo map",
+            "code generation",
+            "program synthesis",
+            "debugging"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:coding-agent stars:>80 archived:false fork:false",
+        "topic:claude-code stars:>80 archived:false fork:false",
+        "(\"code review\" llm OR \"swe-bench\" OR \"AGENTS.md\") stars:>80 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.SE+AND+(all:\"coding+agent\"+OR+all:\"code+generation\"+OR+all:\"SWE-bench\"+OR+all:\"software+engineering\"+AND+all:LLM)"
+    },
+    {
+      "id": "agent-skills-protocols",
+      "title_en": "Skills & Open Protocols",
+      "title_tr": "Skill'ler ve Açık Protokoller",
+      "short_en": "Skills",
+      "short_tr": "Skill'ler",
+      "desc_en": "Portable SKILL.md libraries from Google, Anthropic & OpenAI plus MCP, A2A, and database tool servers.",
+      "desc_tr": "Google, Anthropic ve OpenAI SKILL.md kütüphaneleri ile MCP, A2A ve veritabanı araç sunucuları.",
+      "links": [
+        "agent-engineering",
+        "ai-coding-agents",
+        "data-automation"
+      ],
+      "skills": [
+        {
+          "id": "google-official-skills",
+          "title_en": "Google & Gemini SKILL.md",
+          "title_tr": "Google ve Gemini SKILL.md",
+          "short_en": "Google Skills",
+          "short_tr": "Google",
+          "desc_en": "289+ official skills covering Gemini API, Cloud Run, Firebase, Stitch, and Workspace.",
+          "desc_tr": "Gemini API, Cloud Run, Firebase, Stitch ve Workspace için 289+ resmi skill.",
+          "keywords": [
+            "google/skills",
+            "gemini-skills",
+            "firebase/agent-skills",
+            "stitch-skills",
+            "google-cloud",
+            "bigquery",
+            "cloud-run",
+            "vertex",
+            "workspace",
+            "gws",
+            "android",
+            "flutter"
+          ]
+        },
+        {
+          "id": "claude-codex-skills",
+          "title_en": "Claude & OpenAI SKILL.md",
+          "title_tr": "Claude ve OpenAI SKILL.md",
+          "short_en": "Claude/OAI",
+          "short_tr": "Claude/OAI",
+          "desc_en": "Official Agent Skills from anthropics/skills and openai/skills plus open-standard packs.",
+          "desc_tr": "anthropics/skills ve openai/skills resmi paketleri ile açık standart koleksiyonlar.",
+          "keywords": [
+            "anthropics/skills",
+            "openai/skills",
+            "agent-skills",
+            "agentskills",
+            "skill.md",
+            "claude skill",
+            "codex skill",
+            "docx",
+            "pptx",
+            "xlsx"
+          ]
+        },
+        {
+          "id": "mcp-servers-tools",
+          "title_en": "MCP Servers & Toolboxes",
+          "title_tr": "MCP Sunucuları ve Toolbox",
+          "short_en": "MCP Servers",
+          "short_tr": "MCP Sunucu",
+          "desc_en": "Model Context Protocol servers for databases, browsers, GitHub, Slack, Drive, and APIs.",
+          "desc_tr": "Veritabanları, tarayıcılar, GitHub, Slack, Drive ve API'ler için resmi MCP sunucuları.",
+          "keywords": [
+            "mcp-server",
+            "mcp server",
+            "mcp-toolbox",
+            "modelcontextprotocol/servers",
+            "awesome-mcp",
+            "fastmcp",
+            "mcp",
+            "toolbox"
+          ]
+        },
+        {
+          "id": "mcp-sdk-security",
+          "title_en": "MCP SDKs & Auth Patterns",
+          "title_tr": "MCP SDK ve Yetkilendirme",
+          "short_en": "MCP SDK",
+          "short_tr": "MCP SDK",
+          "desc_en": "Build custom MCP clients/servers in Python, TypeScript, Go, and Rust with OAuth 2.1.",
+          "desc_tr": "Python, TypeScript, Go ve Rust ile OAuth 2.1 destekli özel MCP sunucu ve istemcileri.",
+          "keywords": [
+            "mcp sdk",
+            "mcp-sdk",
+            "python-sdk",
+            "typescript-sdk",
+            "fastmcp",
+            "model-context-protocol",
+            "streamable http",
+            "stdio"
+          ]
+        },
+        {
+          "id": "a2a-agent-interop",
+          "title_en": "A2A & Interoperability",
+          "title_tr": "A2A ve Birlikte Çalışabilirlik",
+          "short_en": "A2A",
+          "short_tr": "A2A",
+          "desc_en": "Agent2Agent (A2A) protocol specs, multi-language SDKs, CLI, inspectors, and agent cards.",
+          "desc_tr": "Agent2Agent (A2A) protokol şartnamesi, çok dilli SDK'lar, CLI ve denetleyiciler.",
+          "keywords": [
+            "a2a",
+            "agent2agent",
+            "a2aproject",
+            "acp",
+            "agent card",
+            "interoperability",
+            "protocol"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:mcp-server stars:>180 archived:false fork:false",
+        "topic:model-context-protocol stars:>120 archived:false fork:false",
+        "(\"SKILL.md\" OR \"mcp-sdk\" OR \"fastmcp\" OR \"agent2agent\") stars:>40 archived:false fork:false"
+      ],
+      "arxiv_query": "all:\"Model+Context+Protocol\"+OR+all:\"Agent2Agent\"+OR+all:\"agent+protocol\"+OR+all:\"agent+skill\""
+    },
+    {
+      "id": "prompt-context",
+      "title_en": "Prompt & Context Eng.",
+      "title_tr": "Prompt ve Bağlam Müh.",
+      "short_en": "Prompting",
+      "short_tr": "Prompt",
+      "desc_en": "Structured prompting, programmatic optimization with DSPy, context packing, and schema-safe outputs.",
+      "desc_tr": "Yapılandırılmış prompt tasarımı, DSPy optimizasyonu, bağlam paketleme ve şema güvenli çıktılar.",
+      "links": [
+        "agent-engineering",
+        "rag-knowledge",
+        "evals-safety"
+      ],
+      "skills": [
+        {
+          "id": "prompt-design-patterns",
+          "title_en": "Prompt Design Patterns",
+          "title_tr": "Prompt Tasarım Kalıpları",
+          "short_en": "Patterns",
+          "short_tr": "Kalıplar",
+          "desc_en": "System prompts, few-shot templates, interactive tutorials, and meta-prompting guides.",
+          "desc_tr": "Sistem promptları, few-shot şablonlar, etkileşimli rehberler ve meta-prompt teknikleri.",
+          "keywords": [
+            "prompt engineering",
+            "prompt-eng",
+            "prompts",
+            "system prompt",
+            "few-shot",
+            "meta-prompt",
+            "fabric",
+            "cookbook"
+          ]
+        },
+        {
+          "id": "context-engineering",
+          "title_en": "Context Engineering",
+          "title_tr": "Bağlam Mühendisliği",
+          "short_en": "Context",
+          "short_tr": "Bağlam",
+          "desc_en": "Progressive disclosure, context packing, token budgeting, caching, and long-context grounding.",
+          "desc_tr": "Kademeli açılım, bağlam paketleme, token bütçeleme, önbellekleme ve uzun bağlam.",
+          "keywords": [
+            "context engineering",
+            "context window",
+            "long-context",
+            "kv cache",
+            "prompt caching",
+            "compression",
+            "llmlingua",
+            "gitingest",
+            "token"
+          ]
+        },
+        {
+          "id": "structured-outputs",
+          "title_en": "Structured Outputs & JSON",
+          "title_tr": "Yapılandırılmış Çıktı ve JSON",
+          "short_en": "Schemas",
+          "short_tr": "Şema",
+          "desc_en": "Constrained decoding, Zod/Pydantic schemas, Instructor, Outlines, and grammar enforcement.",
+          "desc_tr": "Kısıtlı çözümleme, Zod/Pydantic şemaları, Instructor, Outlines ve gramer doğrulaması.",
+          "keywords": [
+            "structured output",
+            "instructor",
+            "outlines",
+            "baml",
+            "json schema",
+            "pydantic",
+            "zod",
+            "constrained",
+            "grammar",
+            "guidance"
+          ]
+        },
+        {
+          "id": "prompt-optimization-dspy",
+          "title_en": "DSPy & Prompt Optimization",
+          "title_tr": "DSPy ve Prompt Optimizasyonu",
+          "short_en": "DSPy",
+          "short_tr": "DSPy",
+          "desc_en": "Programmatic LM pipelines, automated prompt tuning, compilation, and few-shot bootstrapping.",
+          "desc_tr": "Programatik LM hatları, otomatik prompt iyileştirme, derleme ve few-shot bootstrapping.",
+          "keywords": [
+            "dspy",
+            "prompt optim",
+            "textgrad",
+            "mipro",
+            "opik",
+            "signature",
+            "automatic prompt"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:prompt-engineering stars:>250 archived:false fork:false",
+        "(\"dspy\" OR \"prompt optimization\" OR \"textgrad\" OR \"structured output\" llm) stars:>80 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.CL+AND+(all:\"prompt+engineering\"+OR+all:\"in-context+learning\"+OR+all:\"context+compression\"+OR+all:\"structured+output\")"
+    },
+    {
+      "id": "rag-knowledge",
+      "title_en": "RAG & Knowledge",
+      "title_tr": "RAG ve Bilgi Sistemleri",
+      "short_en": "RAG",
+      "short_tr": "RAG",
+      "desc_en": "Document ingestion, embeddings, hybrid vector search, GraphRAG, and citation-grounded retrieval.",
+      "desc_tr": "Belge ayrıştırma, embedding modelleri, hibrit vektör arama, GraphRAG ve kaynaklı geri çağırma.",
+      "links": [
+        "agent-engineering",
+        "data-automation",
+        "evals-safety"
+      ],
+      "skills": [
+        {
+          "id": "rag-pipelines",
+          "title_en": "RAG Architectures & Engines",
+          "title_tr": "RAG Mimarileri ve Motorları",
+          "short_en": "RAG Flow",
+          "short_tr": "RAG",
+          "desc_en": "LlamaIndex, RAGFlow, LangChain retrieval, agentic RAG, query rewriting, and reranking.",
+          "desc_tr": "LlamaIndex, RAGFlow, ajansal RAG, sorgu yeniden yazma ve reranking hatları.",
+          "keywords": [
+            "rag",
+            "ragflow",
+            "llamaindex",
+            "llama_index",
+            "retrieval",
+            "rerank",
+            "colbert",
+            "hybrid search",
+            "bm25",
+            "haystack",
+            "kotaemon"
+          ]
+        },
+        {
+          "id": "vector-databases",
+          "title_en": "Vector DBs & Embeddings",
+          "title_tr": "Vektör VT ve Embeddings",
+          "short_en": "Vectors",
+          "short_tr": "Vektör",
+          "desc_en": "Qdrant, Chroma, Milvus, pgvector, FAISS, sentence-transformers, and multilingual embeddings.",
+          "desc_tr": "Qdrant, Chroma, Milvus, pgvector, FAISS, sentence-transformers ve çok dilli gömme.",
+          "keywords": [
+            "vector",
+            "qdrant",
+            "chroma",
+            "milvus",
+            "weaviate",
+            "pgvector",
+            "faiss",
+            "embedding",
+            "lancedb",
+            "pinecone",
+            "sentence-transformer"
+          ]
+        },
+        {
+          "id": "graph-rag-kg",
+          "title_en": "GraphRAG & Knowledge Graphs",
+          "title_tr": "GraphRAG ve Bilgi Grafikleri",
+          "short_en": "GraphRAG",
+          "short_tr": "GraphRAG",
+          "desc_en": "Entity extraction, Neo4j/graph memory, LightRAG, community summarization, and ontology mapping.",
+          "desc_tr": "Varlık çıkarımı, Neo4j/graf bellek, LightRAG, topluluk özetleme ve ontoloji eşleme.",
+          "keywords": [
+            "graphrag",
+            "lightrag",
+            "knowledge graph",
+            "knowledge-graph",
+            "neo4j",
+            "ontology",
+            "cognee",
+            "graphiti",
+            "entity"
+          ]
+        },
+        {
+          "id": "document-ocr-parsing",
+          "title_en": "PDF, OCR & Doc Parsing",
+          "title_tr": "PDF, OCR ve Belge Ayrıştırma",
+          "short_en": "Doc Parse",
+          "short_tr": "OCR/PDF",
+          "desc_en": "Docling, Marker, MinerU, Unstructured, table extraction, and layout-aware chunking.",
+          "desc_tr": "Docling, Marker, MinerU, Unstructured, tablo çıkarımı ve düzen duyarlı parçalama.",
+          "keywords": [
+            "docling",
+            "marker",
+            "mineru",
+            "pdf",
+            "ocr",
+            "markdown",
+            "markitdown",
+            "unstructured",
+            "chunk",
+            "parse",
+            "crawl4ai",
+            "firecrawl",
+            "scrape"
+          ]
+        },
+        {
+          "id": "deep-research-search",
+          "title_en": "AI Search & Deep Research",
+          "title_tr": "AI Arama ve Derin Araştırma",
+          "short_en": "Search",
+          "short_tr": "Araştırma",
+          "desc_en": "Open-source Perplexity clones, web crawling, citation verification, and multi-hop synthesis.",
+          "desc_tr": "Açık kaynak AI arama motorları, web tarama, atıf doğrulama ve çok adımlı sentez.",
+          "keywords": [
+            "perplexity",
+            "search engine",
+            "searxng",
+            "deep-research",
+            "citation",
+            "grounding",
+            "web search",
+            "tavily",
+            "research assistant"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:rag stars:>300 archived:false fork:false",
+        "topic:vector-database stars:>200 archived:false fork:false",
+        "(\"graphrag\" OR \"docling\" OR \"ocr llm\" OR \"pdf markdown\" llm) stars:>120 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.IR+AND+(all:\"retrieval-augmented\"+OR+all:GraphRAG+OR+all:\"dense+retrieval\"+OR+all:\"reranking\")"
+    },
+    {
+      "id": "llm-foundations",
+      "title_en": "LLM & ML Foundations",
+      "title_tr": "LLM ve ML Temelleri",
+      "short_en": "Foundations",
+      "short_tr": "Temeller",
+      "desc_en": "Transformers, PyTorch, JAX, attention math, pretraining recipes, diffusion models, and open curricula.",
+      "desc_tr": "Transformer mimarisi, PyTorch, JAX, dikkat matematiği, ön-eğitim ve açık ders müfredatları.",
+      "links": [
+        "fine-tuning-rl",
+        "local-edge-ai",
+        "voice-multimodal"
+      ],
+      "skills": [
+        {
+          "id": "math-ml-basics",
+          "title_en": "Math & Classical ML",
+          "title_tr": "Matematik ve Klasik ML",
+          "short_en": "Math & ML",
+          "short_tr": "Matematik",
+          "desc_en": "Linear algebra, probability, calculus, gradient descent, scikit-learn, and tabular ML.",
+          "desc_tr": "Lineer cebir, olasılık, kalkülüs, gradyan inişi, scikit-learn ve tablo verisi ML.",
+          "keywords": [
+            "scikit-learn",
+            "xgboost",
+            "lightgbm",
+            "linear algebra",
+            "calculus",
+            "statistics",
+            "probability",
+            "machine-learning",
+            "course",
+            "tutorial",
+            "from-scratch",
+            "ml-for-beginners"
+          ]
+        },
+        {
+          "id": "deep-learning-frameworks",
+          "title_en": "PyTorch, JAX & Deep Learning",
+          "title_tr": "PyTorch, JAX ve Derin Öğrenme",
+          "short_en": "PyTorch/JAX",
+          "short_tr": "PyTorch",
+          "desc_en": "Autograd, neural nets from scratch, PyTorch, JAX/Flax, Triton kernels, and CUDA optimization.",
+          "desc_tr": "Autograd, sıfırdan sinir ağları, PyTorch, JAX/Flax, Triton çekirdekleri ve CUDA.",
+          "keywords": [
+            "pytorch",
+            "jax",
+            "flax",
+            "keras",
+            "tensorflow",
+            "triton",
+            "cuda",
+            "flash-attention",
+            "deep-learning",
+            "neural network",
+            "micrograd",
+            "autograd"
+          ]
+        },
+        {
+          "id": "transformers-architectures",
+          "title_en": "Transformers, MoE & SSMs",
+          "title_tr": "Transformer, MoE ve SSM",
+          "short_en": "Transformers",
+          "short_tr": "Transformer",
+          "desc_en": "Attention, RoPE, KV-cache, Mixture-of-Experts, Mamba, and modern foundation model architectures.",
+          "desc_tr": "Attention, RoPE, KV-cache, Mixture-of-Experts, Mamba ve modern temel model mimarileri.",
+          "keywords": [
+            "transformers",
+            "transformer",
+            "mamba",
+            "moe",
+            "mixture of experts",
+            "attention",
+            "nanogpt",
+            "llms-from-scratch",
+            "architecture",
+            "state space",
+            "kv-cache"
+          ]
+        },
+        {
+          "id": "diffusion-image-video",
+          "title_en": "Diffusion, Image & Video Gen",
+          "title_tr": "Difüzyon, Görsel ve Video",
+          "short_en": "Diffusion",
+          "short_tr": "Difüzyon",
+          "desc_en": "Diffusers, ComfyUI, flow matching, LoRA visual workflows, and controllable video generation.",
+          "desc_tr": "Diffusers, ComfyUI, flow matching, görsel LoRA akışları ve kontrollü video üretimi.",
+          "keywords": [
+            "diffusion",
+            "diffusers",
+            "comfyui",
+            "stable-diffusion",
+            "flux",
+            "image generation",
+            "video generation",
+            "sora",
+            "flow matching",
+            "dit",
+            "controlnet"
+          ]
+        },
+        {
+          "id": "open-ai-curricula",
+          "title_en": "University Courses & Books",
+          "title_tr": "Üniversite Dersleri ve Kitaplar",
+          "short_en": "Courses",
+          "short_tr": "Dersler",
+          "desc_en": "Free Stanford, MIT, Berkeley, Fast.ai, Karpathy, and Microsoft handbooks & interactive repos.",
+          "desc_tr": "Ücretsiz Stanford, MIT, Berkeley, Fast.ai, Karpathy ve Microsoft rehber repoları.",
+          "keywords": [
+            "handbook",
+            "roadmap",
+            "awesome-llm",
+            "course",
+            "curriculum",
+            "beginners",
+            "stanford",
+            "mit",
+            "book",
+            "zero-to-hero",
+            "guide",
+            "learn",
+            "paper"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:deep-learning stars:>2000 archived:false fork:false",
+        "topic:transformers stars:>800 archived:false fork:false",
+        "topic:diffusion stars:>400 archived:false fork:false",
+        "(\"machine learning course\" OR \"llm course\" OR \"deep learning book\") stars:>300 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.LG+AND+(all:transformer+OR+all:\"foundation+model\"+OR+all:\"mixture+of+experts\"+OR+all:diffusion)"
+    },
+    {
+      "id": "fine-tuning-rl",
+      "title_en": "Fine-Tuning & RL",
+      "title_tr": "İnce Ayar ve RL",
+      "short_en": "Fine-Tune",
+      "short_tr": "İnce Ayar",
+      "desc_en": "LoRA/QLoRA adaptation, DPO/GRPO post-training, reinforcement learning, and synthetic dataset pipelines.",
+      "desc_tr": "LoRA/QLoRA uyarlama, DPO/GRPO son-eğitim, pekiştirmeli öğrenme ve sentetik veri hatları.",
+      "links": [
+        "llm-foundations",
+        "evals-safety",
+        "local-edge-ai"
+      ],
+      "skills": [
+        {
+          "id": "lora-sft-training",
+          "title_en": "SFT, LoRA & QLoRA",
+          "title_tr": "SFT, LoRA ve QLoRA",
+          "short_en": "LoRA/SFT",
+          "short_tr": "LoRA/SFT",
+          "desc_en": "Unsloth, Axolotl, PEFT, TRL, LLaMA-Factory, and memory-efficient supervised fine-tuning.",
+          "desc_tr": "Unsloth, Axolotl, PEFT, TRL, LLaMA-Factory ve düşük bellekli denetimli ince ayar.",
+          "keywords": [
+            "lora",
+            "qlora",
+            "peft",
+            "unsloth",
+            "axolotl",
+            "llama-factory",
+            "llamafactory",
+            "fine-tun",
+            "finetun",
+            "sft",
+            "trl",
+            "torchtune"
+          ]
+        },
+        {
+          "id": "rlhf-dpo-grpo",
+          "title_en": "RLHF, DPO & GRPO",
+          "title_tr": "RLHF, DPO ve GRPO",
+          "short_en": "DPO/GRPO",
+          "short_tr": "DPO/GRPO",
+          "desc_en": "Preference optimization, verifiable rewards, reasoning RL (GRPO/PPO), and alignment training.",
+          "desc_tr": "Tercih optimizasyonu, doğrulanabilir ödüller, akıl yürütme RL (GRPO/PPO) ve hizalama.",
+          "keywords": [
+            "rlhf",
+            "dpo",
+            "grpo",
+            "ppo",
+            "alignment",
+            "verl",
+            "openrlhf",
+            "reward model",
+            "post-training",
+            "preference"
+          ]
+        },
+        {
+          "id": "synthetic-data-curation",
+          "title_en": "Synthetic Data & Curation",
+          "title_tr": "Sentetik Veri ve Kürasyon",
+          "short_en": "Synth Data",
+          "short_tr": "Sentetik",
+          "desc_en": "Distilabel, data filtering, deduplication, tokenization, and quality scoring pipelines.",
+          "desc_tr": "Distilabel, veri filtreleme, tekilleştirme, tokenizasyon ve kalite puanlama hatları.",
+          "keywords": [
+            "synthetic",
+            "distilabel",
+            "dataset",
+            "curation",
+            "datatrove",
+            "dedup",
+            "tokenizer",
+            "tiktoken",
+            "sentencepiece",
+            "distill"
+          ]
+        },
+        {
+          "id": "classic-deep-rl",
+          "title_en": "Deep RL & Simulation",
+          "title_tr": "Derin RL ve Simülasyon",
+          "short_en": "Deep RL",
+          "short_tr": "Derin RL",
+          "desc_en": "Gymnasium, Stable-Baselines3, MuJoCo, self-play, and multi-agent reinforcement learning.",
+          "desc_tr": "Gymnasium, Stable-Baselines3, MuJoCo, self-play ve çoklu ajan pekiştirmeli öğrenme.",
+          "keywords": [
+            "reinforcement-learning",
+            "reinforcement learning",
+            "gymnasium",
+            "stable-baselines",
+            "mujoco",
+            "marl",
+            "rllib",
+            "alpha",
+            "world model"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:fine-tuning stars:>250 archived:false fork:false",
+        "topic:reinforcement-learning stars:>500 archived:false fork:false",
+        "(\"unsloth\" OR \"qlora\" OR \"GRPO\" OR \"DPO\" llm) stars:>80 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.LG+AND+(all:GRPO+OR+all:DPO+OR+all:RLHF+OR+all:QLoRA+OR+all:\"fine-tuning\"+AND+all:LLM)"
+    },
+    {
+      "id": "local-edge-ai",
+      "title_en": "Local & Edge AI",
+      "title_tr": "Yerel ve Uç (Edge) AI",
+      "short_en": "Local AI",
+      "short_tr": "Yerel AI",
+      "desc_en": "Quantized GGUF weights, Ollama, llama.cpp, vLLM, WebGPU/ONNX browser inference, and self-hosted UIs.",
+      "desc_tr": "Kuantize GGUF modeller, Ollama, llama.cpp, vLLM, WebGPU/ONNX ve kendi sunucunda AI arayüzleri.",
+      "links": [
+        "cloud-mlops",
+        "fine-tuning-rl",
+        "robotics-physical"
+      ],
+      "skills": [
+        {
+          "id": "local-runners-gguf",
+          "title_en": "Ollama, llama.cpp & MLX",
+          "title_tr": "Ollama, llama.cpp ve MLX",
+          "short_en": "Local LLM",
+          "short_tr": "Yerel LLM",
+          "desc_en": "Run open-weight LLMs locally on CPU, Metal/MLX, and consumer GPUs with GGUF & EXL2.",
+          "desc_tr": "Açık ağırlıklı LLM'leri CPU, Apple MLX ve GPU'larda GGUF ile yerel çalıştırma.",
+          "keywords": [
+            "ollama",
+            "llama.cpp",
+            "gguf",
+            "mlx",
+            "jan",
+            "lmstudio",
+            "kobold",
+            "local llm",
+            "local-llm",
+            "localai",
+            "whisper.cpp"
+          ]
+        },
+        {
+          "id": "quantization-compression",
+          "title_en": "Quantization & Pruning",
+          "title_tr": "Kuantizasyon ve Budama",
+          "short_en": "Quant",
+          "short_tr": "Kuantize",
+          "desc_en": "AWQ, GPTQ, FP8/INT4 quantization, speculative decoding, distillation, and model merging.",
+          "desc_tr": "AWQ, GPTQ, FP8/INT4 kuantizasyon, spekülatif çözümleme ve model birleştirme.",
+          "keywords": [
+            "quantiz",
+            "awq",
+            "gptq",
+            "bitsandbytes",
+            "speculative",
+            "pruning",
+            "mergekit",
+            "ggml",
+            "fp8",
+            "int4",
+            "tensorrt"
+          ]
+        },
+        {
+          "id": "browser-mobile-onnx",
+          "title_en": "WebGPU, ONNX & Mobile AI",
+          "title_tr": "WebGPU, ONNX ve Mobil AI",
+          "short_en": "Edge/Web",
+          "short_tr": "Edge/Web",
+          "desc_en": "transformers.js, WebLLM, ONNX Runtime, Core ML, LiteRT, and offline Android/iOS inference.",
+          "desc_tr": "transformers.js, WebLLM, ONNX Runtime, Core ML, LiteRT ve çevrimdışı mobil çıkarım.",
+          "keywords": [
+            "onnx",
+            "webgpu",
+            "webllm",
+            "transformers.js",
+            "litert",
+            "tflite",
+            "coreml",
+            "edge",
+            "mobile",
+            "wasm",
+            "executorch",
+            "ncnn"
+          ]
+        },
+        {
+          "id": "self-hosted-chat-uis",
+          "title_en": "Self-Hosted AI Workspaces",
+          "title_tr": "Kendi Sunucunda AI Arayüzleri",
+          "short_en": "Self-Host",
+          "short_tr": "Self-Host",
+          "desc_en": "Open WebUI, LibreChat, AnythingLLM, private team chat portals, and local gateways.",
+          "desc_tr": "Open WebUI, LibreChat, AnythingLLM, özel ekip sohbet portalları ve yerel ağ geçitleri.",
+          "keywords": [
+            "open-webui",
+            "librechat",
+            "anythingllm",
+            "lobechat",
+            "chatgpt-next-web",
+            "self-host",
+            "private",
+            "chat ui",
+            "webui",
+            "ollama ui"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:local-llm stars:>180 archived:false fork:false",
+        "topic:ollama stars:>300 archived:false fork:false",
+        "(\"onnx\" llm OR \"webgpu\" llm OR \"transformers.js\" OR \"webllm\") stars:>80 archived:false fork:false",
+        "(\"open-webui\" OR \"librechat\" OR \"self-hosted\" llm OR \"llama.cpp\") stars:>120 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.LG+AND+(all:quantization+OR+all:\"speculative+decoding\"+OR+all:\"on-device+LLM\"+OR+all:\"small+language+model\")"
+    },
+    {
+      "id": "voice-multimodal",
+      "title_en": "Voice & Multimodal",
+      "title_tr": "Ses ve Çok Modlu AI",
+      "short_en": "Multimodal",
+      "short_tr": "Çok Modlu",
+      "desc_en": "Gemini Live real-time duplex voice, ASR/TTS pipelines, LiveKit WebRTC, and vision-language models.",
+      "desc_tr": "Gemini Live gerçek zamanlı ses, ASR/TTS hatları, LiveKit WebRTC ve görsel-dil modelleri.",
+      "links": [
+        "agent-engineering",
+        "robotics-physical",
+        "ui-design-frontend"
+      ],
+      "skills": [
+        {
+          "id": "realtime-voice-live",
+          "title_en": "Realtime Voice & WebRTC",
+          "title_tr": "Gerçek Zamanlı Ses ve WebRTC",
+          "short_en": "Live Voice",
+          "short_tr": "Canlı Ses",
+          "desc_en": "Gemini Live API, OpenAI Realtime, LiveKit, Pipecat, VAD, barge-in, and voice agent stacks.",
+          "desc_tr": "Gemini Live API, OpenAI Realtime, LiveKit, Pipecat, VAD ve kesilebilir ses ajanları.",
+          "keywords": [
+            "livekit",
+            "pipecat",
+            "live-api",
+            "realtime",
+            "voice agent",
+            "webrtc",
+            "duplex",
+            "vad",
+            "telephony",
+            "live-translate",
+            "conversational ai"
+          ]
+        },
+        {
+          "id": "asr-speech-to-text",
+          "title_en": "Speech-to-Text & Dictation",
+          "title_tr": "Konuşmadan Metne (ASR)",
+          "short_en": "ASR / STT",
+          "short_tr": "ASR",
+          "desc_en": "Whisper, faster-whisper, Gemini Transcribe, diarization, captions, and smart dictation apps.",
+          "desc_tr": "Whisper, faster-whisper, Gemini Transcribe, konuşmacı ayrıştırma ve akıllı dikte.",
+          "keywords": [
+            "whisper",
+            "asr",
+            "speech-to-text",
+            "stt",
+            "transcrib",
+            "dictation",
+            "diarization",
+            "caption",
+            "jot-gemini"
+          ]
+        },
+        {
+          "id": "tts-voice-synthesis",
+          "title_en": "TTS, Cloning & Music AI",
+          "title_tr": "TTS, Ses Klonlama ve Müzik",
+          "short_en": "TTS / Audio",
+          "short_tr": "TTS",
+          "desc_en": "Kokoro, Chatterbox, Piper, F5-TTS, expressive speech generation, and audio transformers.",
+          "desc_tr": "Kokoro, Chatterbox, Piper, F5-TTS, doğal konuşma sentezi ve müzik üretimi.",
+          "keywords": [
+            "tts",
+            "text-to-speech",
+            "voice clon",
+            "kokoro",
+            "piper",
+            "f5-tts",
+            "audio",
+            "music",
+            "speech synthesis",
+            "bark",
+            "cosyvoice"
+          ]
+        },
+        {
+          "id": "vision-vlm-video",
+          "title_en": "VLMs, OCR & Video Understanding",
+          "title_tr": "VLM ve Video Anlama",
+          "short_en": "Vision/VLM",
+          "short_tr": "VLM",
+          "desc_en": "Multimodal Gemini/Claude/Qwen-VL, object detection, YOLO, SAM, and video frame indexing.",
+          "desc_tr": "Çok modlu VLM modelleri, nesne algılama, YOLO, SAM ve video kare anlama.",
+          "keywords": [
+            "vlm",
+            "vision-language",
+            "multimodal",
+            "yolo",
+            "sam",
+            "segment",
+            "computer-vision",
+            "object detection",
+            "qwen-vl",
+            "llava",
+            "video understanding"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:text-to-speech stars:>250 archived:false fork:false",
+        "topic:whisper stars:>250 archived:false fork:false",
+        "(\"voice agent\" OR \"livekit\" agent OR \"pipecat\" OR \"vision language model\") stars:>100 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.SD+OR+(cat:cs.CV+AND+all:\"vision-language+model\")+OR+all:\"speech+language+model\""
+    },
+    {
+      "id": "evals-safety",
+      "title_en": "Evals & AI Safety",
+      "title_tr": "Değerlendirme ve Güvenlik",
+      "short_en": "Evals/Safety",
+      "short_tr": "Güvenlik",
+      "desc_en": "LLM eval suites, tracing/observability, prompt-injection defense, red-teaming, and code security scanners.",
+      "desc_tr": "LLM test setleri, izlenebilirlik, prompt injection savunması, red-teaming ve kod tarayıcılar.",
+      "links": [
+        "agent-engineering",
+        "ai-coding-agents",
+        "cloud-mlops"
+      ],
+      "skills": [
+        {
+          "id": "llm-eval-benchmarks",
+          "title_en": "LLM Evals & Benchmarks",
+          "title_tr": "LLM Test ve Ölçütleri",
+          "short_en": "Evals",
+          "short_tr": "Evals",
+          "desc_en": "Promptfoo, DeepEval, Ragas, Inspect AI, LLM-as-a-judge rubrics, and regression CI gates.",
+          "desc_tr": "Promptfoo, DeepEval, Ragas, Inspect AI, LLM-as-a-judge rubrikleri ve CI test kapıları.",
+          "keywords": [
+            "eval",
+            "promptfoo",
+            "deepeval",
+            "ragas",
+            "benchmark",
+            "lm-eval",
+            "inspect",
+            "judge",
+            "leaderboard",
+            "hallucination"
+          ]
+        },
+        {
+          "id": "observability-tracing",
+          "title_en": "Tracing & Observability",
+          "title_tr": "İzleme ve Gözlemlenebilirlik",
+          "short_en": "Tracing",
+          "short_tr": "İzleme",
+          "desc_en": "Langfuse, Arize Phoenix, OpenTelemetry GenAI spans, latency/cost dashboards, and replay logs.",
+          "desc_tr": "Langfuse, Arize Phoenix, OpenTelemetry GenAI, gecikme/maliyet panoları ve iz kaydı.",
+          "keywords": [
+            "langfuse",
+            "phoenix",
+            "opentelemetry",
+            "observability",
+            "tracing",
+            "telemetry",
+            "monitoring",
+            "helicone",
+            "litellm",
+            "logfire",
+            "arize"
+          ]
+        },
+        {
+          "id": "guardrails-redteam",
+          "title_en": "Guardrails & Red-Teaming",
+          "title_tr": "Korkuluklar ve Red-Teaming",
+          "short_en": "Guardrails",
+          "short_tr": "Red-Team",
+          "desc_en": "Prompt-injection mitigation, garak, PyRIT, NeMo Guardrails, sandboxing, and policy checks.",
+          "desc_tr": "Prompt injection önleme, garak, PyRIT, NeMo Guardrails, sandbox ve politika kontrolleri.",
+          "keywords": [
+            "guardrail",
+            "red-team",
+            "redteam",
+            "garak",
+            "pyrit",
+            "injection",
+            "jailbreak",
+            "safety",
+            "alignment",
+            "moderation",
+            "pii",
+            "sandbox"
+          ]
+        },
+        {
+          "id": "security-scanners-appsec",
+          "title_en": "AI AppSec & Vuln Scanners",
+          "title_tr": "AI AppSec ve Güvenlik Tarama",
+          "short_en": "AppSec",
+          "short_tr": "AppSec",
+          "desc_en": "OSV-Scanner, Google Mantis, Sec-Gemini, A2A Inspector, SAST, and supply-chain verification.",
+          "desc_tr": "OSV-Scanner, Google Mantis, Sec-Gemini, A2A Inspector, SAST ve tedarik zinciri kontrolü.",
+          "keywords": [
+            "osv-scanner",
+            "mantis",
+            "sec-gemini",
+            "inspector",
+            "security",
+            "vulnerability",
+            "cyber",
+            "sast",
+            "pentest",
+            "exploit",
+            "cve",
+            "static analysis"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:llm-evaluation stars:>100 archived:false fork:false",
+        "topic:llm-observability stars:>60 archived:false fork:false",
+        "(\"guardrails\" llm OR \"red teaming\" llm OR \"prompt injection\" OR \"langfuse\") stars:>80 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.CR+AND+(all:LLM+OR+all:\"prompt+injection\"+OR+all:jailbreak+OR+all:\"AI+agent+security\")"
+    },
+    {
+      "id": "cloud-mlops",
+      "title_en": "Cloud & MLOps",
+      "title_tr": "Bulut ve MLOps",
+      "short_en": "MLOps",
+      "short_tr": "MLOps",
+      "desc_en": "High-throughput inference serving, LLM gateways, serverless Cloud Run/GPU deploys, and Kubernetes ops.",
+      "desc_tr": "Yüksek verimli çıkarım sunumu, LLM ağ geçitleri, Cloud Run/GPU dağıtımı ve Kubernetes.",
+      "links": [
+        "local-edge-ai",
+        "agent-engineering",
+        "evals-safety"
+      ],
+      "skills": [
+        {
+          "id": "inference-serving-engines",
+          "title_en": "vLLM, SGLang & Serving",
+          "title_tr": "vLLM, SGLang ve Çıkarım",
+          "short_en": "Serving",
+          "short_tr": "Serving",
+          "desc_en": "vLLM, SGLang, TGI, Triton Inference Server, continuous batching, and PagedAttention.",
+          "desc_tr": "vLLM, SGLang, TGI, Triton sunucusu, sürekli batching ve PagedAttention optimizasyonu.",
+          "keywords": [
+            "vllm",
+            "sglang",
+            "tensorrt-llm",
+            "tgi",
+            "inference",
+            "serving",
+            "ray",
+            "pagedattention",
+            "triton",
+            "lmdeploy"
+          ]
+        },
+        {
+          "id": "llm-gateways-routers",
+          "title_en": "LLM Gateways & Routers",
+          "title_tr": "LLM Ağ Geçitleri ve Yönlendirme",
+          "short_en": "Gateways",
+          "short_tr": "Gateway",
+          "desc_en": "LiteLLM, Portkey, semantic caching, fallback routing, rate limits, and unified multi-vendor APIs.",
+          "desc_tr": "LiteLLM, Portkey, anlamsal önbellek, fallback yönlendirme ve çok sağlayıcılı API'ler.",
+          "keywords": [
+            "gateway",
+            "litellm",
+            "router",
+            "proxy",
+            "rate limit",
+            "load balanc",
+            "fallback",
+            "multi-provider",
+            "openrouter",
+            "bifrost"
+          ]
+        },
+        {
+          "id": "mlops-experiment-tracking",
+          "title_en": "MLOps & Experiment Tracking",
+          "title_tr": "MLOps ve Deney Takibi",
+          "short_en": "MLOps",
+          "short_tr": "MLOps",
+          "desc_en": "MLflow, ZenML, Kubeflow, DVC, model registries, reproducible pipelines, and feature stores.",
+          "desc_tr": "MLflow, ZenML, Kubeflow, DVC, model kayıtları ve tekrarlanabilir eğitim hatları.",
+          "keywords": [
+            "mlops",
+            "mlflow",
+            "kubeflow",
+            "dvc",
+            "zenml",
+            "airflow",
+            "metaflow",
+            "wandb",
+            "feature store",
+            "model registry",
+            "pipeline"
+          ]
+        },
+        {
+          "id": "cloud-run-k8s-deploy",
+          "title_en": "Cloud Run, Workers & K8s",
+          "title_tr": "Cloud Run, Workers ve K8s",
+          "short_en": "Deploy",
+          "short_tr": "Dağıtım",
+          "desc_en": "Agent Starter Pack, Terraform, Cloud Run, Cloudflare Workers AI, Docker sandboxes, and GPU K8s.",
+          "desc_tr": "Agent Starter Pack, Terraform, Cloud Run, Cloudflare Workers AI ve GPU Kubernetes.",
+          "keywords": [
+            "cloud run",
+            "terraform",
+            "kubernetes",
+            "k8s",
+            "docker",
+            "cloudflare",
+            "starter-pack",
+            "managed-agents",
+            "serverless",
+            "deploy",
+            "helm"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:mlops stars:>250 archived:false fork:false",
+        "(\"llm serving\" OR \"vllm\" OR \"sglang\" OR \"llm gateway\" OR \"litellm\") stars:>120 archived:false fork:false",
+        "(\"mlflow\" OR \"kubeflow\" OR \"experiment tracking\" ml) stars:>200 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.DC+AND+(all:\"LLM+inference\"+OR+all:\"LLM+serving\"+OR+all:PagedAttention+OR+all:MLOps)"
+    },
+    {
+      "id": "ui-design-frontend",
+      "title_en": "UI, Design & Frontend",
+      "title_tr": "Arayüz, Tasarım ve Frontend",
+      "short_en": "Design/UI",
+      "short_tr": "Tasarım",
+      "desc_en": "Generative UI, DESIGN.md specs, Stitch MCP workflows, streaming chat components, and 3D/canvas craft.",
+      "desc_tr": "Üretken arayüzler, DESIGN.md standardı, Stitch MCP, akışlı sohbet bileşenleri ve 3D/canvas.",
+      "links": [
+        "ai-coding-agents",
+        "voice-multimodal",
+        "agent-skills-protocols"
+      ],
+      "skills": [
+        {
+          "id": "design-systems-stitch",
+          "title_en": "Design Systems & DESIGN.md",
+          "title_tr": "Tasarım Sistemleri ve DESIGN.md",
+          "short_en": "DESIGN.md",
+          "short_tr": "DESIGN.md",
+          "desc_en": "Stitch Skills, Figma MCP bridges, design tokens, visual specs, and component guidelines.",
+          "desc_tr": "Stitch Skills, Figma MCP köprüleri, tasarım belirteçleri ve bileşen yönergeleri.",
+          "keywords": [
+            "design.md",
+            "stitch",
+            "figma",
+            "design system",
+            "design-system",
+            "tailwind",
+            "shadcn",
+            "token",
+            "ui-ux",
+            "branding"
+          ]
+        },
+        {
+          "id": "generative-streaming-ui",
+          "title_en": "Generative & Chat UI Kits",
+          "title_tr": "Üretken ve Sohbet Arayüzleri",
+          "short_en": "Gen UI",
+          "short_tr": "Gen UI",
+          "desc_en": "Vercel AI SDK UI, CopilotKit, AG-UI, artifact viewers, and streaming markdown components.",
+          "desc_tr": "Vercel AI SDK UI, CopilotKit, AG-UI, artifact görüntüleyiciler ve akışlı sohbet kitleri.",
+          "keywords": [
+            "copilotkit",
+            "ai sdk",
+            "generative ui",
+            "ag-ui",
+            "chat",
+            "assistant-ui",
+            "stream",
+            "artifact",
+            "react",
+            "nextjs",
+            "frontend",
+            "webui"
+          ]
+        },
+        {
+          "id": "canvas-3d-webgl-viz",
+          "title_en": "Canvas, 3D & Data Viz",
+          "title_tr": "Canvas, 3D ve Veri Görselleştirme",
+          "short_en": "3D / Viz",
+          "short_tr": "3D / Viz",
+          "desc_en": "WebGL/Three.js, D3, HiDPI Canvas dashboards, knowledge-graph rendering, and shader art.",
+          "desc_tr": "WebGL/Three.js, D3, HiDPI Canvas panoları, bilgi grafiği çizimi ve shader sanatı.",
+          "keywords": [
+            "webgl",
+            "three.js",
+            "threejs",
+            "canvas",
+            "d3",
+            "shader",
+            "visualiz",
+            "diagram",
+            "mermaid",
+            "graph",
+            "excalidraw",
+            "chart"
+          ]
+        },
+        {
+          "id": "a11y-perf-frontend",
+          "title_en": "Web Perf, A11y & Testing",
+          "title_tr": "Web Performans, A11y ve Test",
+          "short_en": "A11y/Perf",
+          "short_tr": "A11y/Perf",
+          "desc_en": "Lighthouse automation, Chrome DevTools MCP, WCAG contrast, Playwright E2E, and Core Web Vitals.",
+          "desc_tr": "Lighthouse otomasyonu, Chrome DevTools MCP, WCAG erişilebilirlik ve Playwright E2E.",
+          "keywords": [
+            "lighthouse",
+            "devtools",
+            "accessibility",
+            "a11y",
+            "wcag",
+            "performance",
+            "core web vitals",
+            "browser testing",
+            "e2e",
+            "screenshot"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:ai-ui stars:>80 archived:false fork:false",
+        "(\"three.js\" OR \"webgl\" visualization OR \"knowledge graph\" ui) stars:>500 archived:false fork:false",
+        "(\"generative ui\" OR \"copilotkit\" OR \"design system\" mcp OR \"vercel ai sdk\") stars:>80 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.HC+AND+(all:\"generative+UI\"+OR+all:\"LLM+interface\"+OR+all:\"design+generation\"+OR+all:\"human-AI+interaction\")"
+    },
+    {
+      "id": "data-automation",
+      "title_en": "Data & Workflow Auto.",
+      "title_tr": "Veri ve Akış Otomasyonu",
+      "short_en": "Automation",
+      "short_tr": "Otomasyon",
+      "desc_en": "Visual workflow builders (n8n, Dify), text-to-SQL analytics, web extraction, and Workspace/SaaS bots.",
+      "desc_tr": "Görsel iş akışı araçları (n8n, Dify), text-to-SQL analitiği, web veri çekme ve Workspace botları.",
+      "links": [
+        "rag-knowledge",
+        "agent-skills-protocols",
+        "finance-quant"
+      ],
+      "skills": [
+        {
+          "id": "workflow-builders-n8n-dify",
+          "title_en": "n8n, Dify & Visual Flows",
+          "title_tr": "n8n, Dify ve Görsel Akışlar",
+          "short_en": "n8n / Dify",
+          "short_tr": "n8n / Dify",
+          "desc_en": "Low-code agent workflows with n8n, Dify, Flowise, Langflow, Activepieces, and webhooks.",
+          "desc_tr": "n8n, Dify, Flowise, Langflow ve Activepieces ile düşük kodlu ajan iş akışları.",
+          "keywords": [
+            "n8n",
+            "dify",
+            "flowise",
+            "langflow",
+            "activepieces",
+            "zapier",
+            "workflow",
+            "automation",
+            "no-code",
+            "low-code",
+            "webhook"
+          ]
+        },
+        {
+          "id": "text-to-sql-bi",
+          "title_en": "Text-to-SQL & Analytics AI",
+          "title_tr": "Text-to-SQL ve Veri Analitiği",
+          "short_en": "SQL / BI",
+          "short_tr": "SQL / BI",
+          "desc_en": "Natural language querying over Postgres, BigQuery, DuckDB, Vanna, WrenAI, and pandas agents.",
+          "desc_tr": "Postgres, BigQuery, DuckDB, Vanna ve WrenAI üzerinde doğal dil ile SQL analizi.",
+          "keywords": [
+            "text-to-sql",
+            "text2sql",
+            "nl2sql",
+            "sql",
+            "vanna",
+            "wrenai",
+            "bigquery",
+            "duckdb",
+            "pandas",
+            "data analysis",
+            "bi",
+            "analytics",
+            "csv"
+          ]
+        },
+        {
+          "id": "web-scraping-etl",
+          "title_en": "Web Crawling & AI ETL",
+          "title_tr": "Web Tarama ve AI ETL",
+          "short_en": "Crawling",
+          "short_tr": "Tarama",
+          "desc_en": "Crawl4AI, Firecrawl, ScrapeGraphAI, RSS/news pipelines, and structured web extraction.",
+          "desc_tr": "Crawl4AI, Firecrawl, ScrapeGraphAI ve yapılandırılmış web veri çıkarma hatları.",
+          "keywords": [
+            "crawl4ai",
+            "firecrawl",
+            "scrape",
+            "scraper",
+            "crawler",
+            "etl",
+            "extract",
+            "selenium",
+            "puppeteer",
+            "rss",
+            "news"
+          ]
+        },
+        {
+          "id": "workspace-saas-ops",
+          "title_en": "Workspace, Slack & SaaS Ops",
+          "title_tr": "Workspace, Slack ve SaaS",
+          "short_en": "Workspace",
+          "short_tr": "Workspace",
+          "desc_en": "Automate Gmail, Drive, Docs, Sheets, Calendar, Notion, Linear, and email/CRM pipelines.",
+          "desc_tr": "Gmail, Drive, Docs, Sheets, Takvim, Notion, Linear ve e-posta/CRM otomasyonları.",
+          "keywords": [
+            "gmail",
+            "drive",
+            "sheets",
+            "calendar",
+            "notion",
+            "slack",
+            "discord",
+            "telegram",
+            "email",
+            "crm",
+            "workspace",
+            "google-workspace",
+            "calendar"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:workflow-automation stars:>300 archived:false fork:false",
+        "(\"text-to-sql\" OR \"nl2sql\" OR \"crawl4ai\" OR \"firecrawl\") stars:>120 archived:false fork:false",
+        "(\"n8n\" ai OR \"dify\" OR \"google workspace\" mcp) stars:>80 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.DB+AND+(all:\"text-to-SQL\"+OR+all:\"LLM+database\"+OR+all:\"data+agent\")"
+    },
+    {
+      "id": "robotics-physical",
+      "title_en": "Robotics & Edge HW",
+      "title_tr": "Robotik ve Fiziksel AI",
+      "short_en": "Robotics",
+      "short_tr": "Robotik",
+      "desc_en": "LeRobot, ROS2/Nav2, Vision-Language-Action (VLA) models, Home Assistant AI, and embedded IoT/MQTT.",
+      "desc_tr": "LeRobot, ROS2/Nav2, VLA modelleri, Home Assistant AI ve gömülü IoT/MQTT otomasyonları.",
+      "links": [
+        "voice-multimodal",
+        "local-edge-ai",
+        "fine-tuning-rl"
+      ],
+      "skills": [
+        {
+          "id": "ros2-navigation-control",
+          "title_en": "ROS2, Nav2 & Robot Control",
+          "title_tr": "ROS2, Nav2 ve Robot Kontrol",
+          "short_en": "ROS2",
+          "short_tr": "ROS2",
+          "desc_en": "ROS2 middleware, SLAM, autonomous navigation, drones, PX4, and kinematic planners.",
+          "desc_tr": "ROS2 altyapısı, SLAM, otonom navigasyon, drone, PX4 ve hareket planlayıcılar.",
+          "keywords": [
+            "ros2",
+            "ros",
+            "slam",
+            "nav2",
+            "drone",
+            "px4",
+            "navigation",
+            "kinematic",
+            "robot",
+            "robotics",
+            "lidar",
+            "autonomous"
+          ]
+        },
+        {
+          "id": "vla-lerobot-embodied",
+          "title_en": "VLA Models & LeRobot",
+          "title_tr": "VLA Modelleri ve LeRobot",
+          "short_en": "LeRobot/VLA",
+          "short_tr": "VLA",
+          "desc_en": "HuggingFace LeRobot, OpenVLA, imitation learning, manipulation datasets, and embodied agents.",
+          "desc_tr": "HuggingFace LeRobot, OpenVLA, taklit öğrenme, manipülasyon verileri ve bedensel ajanlar.",
+          "keywords": [
+            "lerobot",
+            "openvla",
+            "vla",
+            "embodied",
+            "manipulation",
+            "imitation learning",
+            "act",
+            "diffusion policy",
+            "aloha",
+            "humanoid"
+          ]
+        },
+        {
+          "id": "sim-gazebo-isaac",
+          "title_en": "Physics Sim & Digital Twins",
+          "title_tr": "Fizik Simülasyonu",
+          "short_en": "Simulation",
+          "short_tr": "Simülasyon",
+          "desc_en": "Genesis, Isaac Lab, MuJoCo, Gazebo, sim-to-real transfer, and synthetic robotics scenes.",
+          "desc_tr": "Genesis, Isaac Lab, MuJoCo, Gazebo, sim-to-real aktarımı ve dijital ikizler.",
+          "keywords": [
+            "isaac",
+            "gazebo",
+            "genesis",
+            "sim-to-real",
+            "simulator",
+            "simulation",
+            "digital twin",
+            "physics",
+            "urdf",
+            "mujoco"
+          ]
+        },
+        {
+          "id": "smart-home-iot-mqtt",
+          "title_en": "Smart Home, MQTT & IoT",
+          "title_tr": "Akıllı Ev, MQTT ve IoT",
+          "short_en": "Smart Home",
+          "short_tr": "Akıllı Ev",
+          "desc_en": "Home Assistant LLM intents, ESPHome, Frigate NVR vision, Matter, Zigbee, and Raspberry Pi.",
+          "desc_tr": "Home Assistant LLM otomasyonları, ESPHome, Frigate NVR, Matter, Zigbee ve Raspberry Pi.",
+          "keywords": [
+            "home-assistant",
+            "home assistant",
+            "esphome",
+            "frigate",
+            "mqtt",
+            "zigbee",
+            "matter",
+            "iot",
+            "raspberry",
+            "esp32",
+            "smart home",
+            "sensor"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:ros2 stars:>150 archived:false fork:false",
+        "topic:embodied-ai stars:>60 archived:false fork:false",
+        "(\"home assistant\" llm OR \"home-assistant\" ai OR \"esphome\" voice OR \"frigate\") stars:>60 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:cs.RO+AND+(all:\"vision-language-action\"+OR+all:embodied+OR+all:\"robotics\"+AND+all:LLM)"
+    },
+    {
+      "id": "finance-quant",
+      "title_en": "Finance & Quant AI",
+      "title_tr": "Finans ve Kantitatif AI",
+      "short_en": "Finance",
+      "short_tr": "Finans",
+      "desc_en": "Financial agents, time-series forecasting, backtesting/quant toolkits, SEC/earnings filings, and risk.",
+      "desc_tr": "Finansal ajanlar, zaman serisi tahmini, backtest/quant araçları, bilanço analizi ve risk.",
+      "links": [
+        "data-automation",
+        "agent-engineering",
+        "rag-knowledge"
+      ],
+      "skills": [
+        {
+          "id": "financial-research-agents",
+          "title_en": "Financial Research Agents",
+          "title_tr": "Finansal Araştırma Ajanları",
+          "short_en": "Fin Agents",
+          "short_tr": "Fin Ajan",
+          "desc_en": "SEC 10-K/earnings analysts, FinGPT, OpenBB, multi-agent trading research desks, and news triage.",
+          "desc_tr": "SEC/bilanço analistleri, FinGPT, OpenBB ve çoklu ajan finans araştırma masaları.",
+          "keywords": [
+            "fingpt",
+            "openbb",
+            "financial",
+            "finance",
+            "earnings",
+            "sec",
+            "10-k",
+            "equity",
+            "stock",
+            "investor",
+            "fundamental"
+          ]
+        },
+        {
+          "id": "quant-backtesting-algo",
+          "title_en": "Quant & Backtesting",
+          "title_tr": "Quant ve Backtesting",
+          "short_en": "Quant",
+          "short_tr": "Quant",
+          "desc_en": "Qlib, VectorBT, Freqtrade, portfolio optimization, factor research, and market simulators.",
+          "desc_tr": "Qlib, VectorBT, Freqtrade, portföy optimizasyonu, faktör araştırması ve piyasa simülasyonu.",
+          "keywords": [
+            "quant",
+            "qlib",
+            "backtest",
+            "trading",
+            "algorithmic",
+            "portfolio",
+            "factor",
+            "alpha",
+            "freqtrade",
+            "crypto",
+            "arbitrage"
+          ]
+        },
+        {
+          "id": "time-series-forecasting",
+          "title_en": "Time-Series Foundation Models",
+          "title_tr": "Zaman Serisi Temel Modelleri",
+          "short_en": "Time Series",
+          "short_tr": "Zaman Ser.",
+          "desc_en": "TimesFM, Chronos, Lag-Llama, anomaly detection, demand planning, and probabilistic forecasting.",
+          "desc_tr": "TimesFM, Chronos, Lag-Llama, anomali tespiti, talep planlama ve olasılıksal tahmin.",
+          "keywords": [
+            "time-series",
+            "timeseries",
+            "time series",
+            "timesfm",
+            "chronos",
+            "forecast",
+            "anomaly",
+            "prophet",
+            "chronicle"
+          ]
+        },
+        {
+          "id": "accounting-risk-compliance",
+          "title_en": "Accounting, Risk & Fraud",
+          "title_tr": "Muhasebe, Risk ve Uyum",
+          "short_en": "Risk/Audit",
+          "short_tr": "Risk/Uyum",
+          "desc_en": "Invoice OCR, bookkeeping copilots, credit scoring, AML/fraud detection, and tax workflows.",
+          "desc_tr": "Fatura OCR, muhasebe yardımcıları, kredi skorlama, dolandırıcılık tespiti ve vergi akışları.",
+          "keywords": [
+            "accounting",
+            "invoice",
+            "fraud",
+            "risk",
+            "credit",
+            "compliance",
+            "audit",
+            "tax",
+            "ledger",
+            "billing",
+            "fintech"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:algorithmic-trading stars:>400 archived:false fork:false",
+        "topic:time-series-forecasting stars:>250 archived:false fork:false",
+        "(\"financial agent\" OR \"fingpt\" OR \"fraud detection\" ml OR \"invoice ocr\" OR \"accounting\" ai) stars:>60 archived:false fork:false"
+      ],
+      "arxiv_query": "cat:q-fin.CP+OR+(cat:q-fin.ST+AND+all:LLM)+OR+(all:\"time+series+foundation+model\")"
+    },
+    {
+      "id": "professions-career",
+      "title_en": "AI for Professions",
+      "title_tr": "Meslekler İçin AI",
+      "short_en": "Professions",
+      "short_tr": "Meslekler",
+      "desc_en": "Applied AI playbooks for medicine & life sciences, law, marketing, education, science, and PM/ops.",
+      "desc_tr": "Tıp ve yaşam bilimleri, hukuk, pazarlama, eğitim, bilim, ürün yönetimi ve kariyer için AI.",
+      "links": [
+        "rag-knowledge",
+        "data-automation",
+        "evals-safety"
+      ],
+      "skills": [
+        {
+          "id": "healthcare-clinical-ai",
+          "title_en": "Healthcare & Clinical AI",
+          "title_tr": "Sağlık ve Klinik AI",
+          "short_en": "Health",
+          "short_tr": "Sağlık",
+          "desc_en": "Clinical NLP, medical imaging, FHIR/EHR copilots, PubMed synthesis, and diagnostic evals.",
+          "desc_tr": "Klinik NLP, tıbbi görüntüleme, FHIR/EHR yardımcıları, PubMed sentezi ve tanı ölçütleri.",
+          "keywords": [
+            "medical",
+            "clinical",
+            "health",
+            "healthcare",
+            "hospital",
+            "radiology",
+            "dicom",
+            "fhir",
+            "ehr",
+            "pubmed",
+            "biomed",
+            "patient",
+            "doctor"
+          ]
+        },
+        {
+          "id": "bio-chem-science-ai",
+          "title_en": "Bio, Drug Discovery & Science",
+          "title_tr": "Biyoloji, İlaç ve Bilim AI",
+          "short_en": "Bio/Science",
+          "short_tr": "Bilim",
+          "desc_en": "AlphaFold, protein design, chemistry agents, literature reviews, and autonomous lab tooling.",
+          "desc_tr": "AlphaFold, protein tasarımı, kimya ajanları, literatür tarama ve otonom laboratuvar.",
+          "keywords": [
+            "alphafold",
+            "protein",
+            "biology",
+            "drug",
+            "molecule",
+            "chemistry",
+            "genomics",
+            "science",
+            "scientific",
+            "bio",
+            "materials",
+            "physics"
+          ]
+        },
+        {
+          "id": "legal-contract-policy",
+          "title_en": "Legal, Contracts & Policy",
+          "title_tr": "Hukuk, Sözleşme ve Politika",
+          "short_en": "Legal",
+          "short_tr": "Hukuk",
+          "desc_en": "Contract review, legal RAG, case search, GDPR/KVKK compliance checkers, and policy drafting.",
+          "desc_tr": "Sözleşme inceleme, hukuki RAG, içtihat arama, KVKK/GDPR kontrolü ve politika taslakları.",
+          "keywords": [
+            "legal",
+            "law",
+            "contract",
+            "gdpr",
+            "privacy",
+            "policy",
+            "regulation",
+            "patent",
+            "attorney",
+            "court",
+            "clause"
+          ]
+        },
+        {
+          "id": "marketing-growth-seo",
+          "title_en": "Marketing, Growth & SEO",
+          "title_tr": "Pazarlama, Büyüme ve SEO",
+          "short_en": "Growth/SEO",
+          "short_tr": "Pazarlama",
+          "desc_en": "SEO/GEO audits, ad copy generation, content calendars, e-commerce catalogs, and social analytics.",
+          "desc_tr": "SEO/GEO denetimleri, reklam metni, içerik takvimi, e-ticaret ve sosyal medya analitiği.",
+          "keywords": [
+            "marketing",
+            "seo",
+            "geo",
+            "growth",
+            "ads",
+            "advertising",
+            "ecommerce",
+            "e-commerce",
+            "shopify",
+            "social media",
+            "content",
+            "copywriting",
+            "brand",
+            "newsletter"
+          ]
+        },
+        {
+          "id": "education-tutoring-ai",
+          "title_en": "Education & AI Tutors",
+          "title_tr": "Eğitim ve AI Eğitmenler",
+          "short_en": "Education",
+          "short_tr": "Eğitim",
+          "desc_en": "Socratic tutors, spaced repetition, quiz generators, curriculum design, and study notebooks.",
+          "desc_tr": "Sokratik eğitmenler, aralıklı tekrar, quiz üreticiler, müfredat ve çalışma defterleri.",
+          "keywords": [
+            "education",
+            "tutor",
+            "teaching",
+            "flashcard",
+            "quiz",
+            "anki",
+            "study",
+            "student",
+            "academic",
+            "notebook",
+            "lecture",
+            "language learning"
+          ]
+        },
+        {
+          "id": "product-writing-ops",
+          "title_en": "PM, Docs & Technical Writing",
+          "title_tr": "Ürün Yönetimi ve Doküman",
+          "short_en": "PM / Docs",
+          "short_tr": "PM / Yazım",
+          "desc_en": "PRD drafting, user research synthesis, release notes, meeting summaries, and doc generators.",
+          "desc_tr": "PRD hazırlama, kullanıcı araştırması sentezi, sürüm notları ve toplantı özetleri.",
+          "keywords": [
+            "product",
+            "writing",
+            "documentation",
+            "meeting",
+            "whisper note",
+            "presentation",
+            "slide",
+            "ppt",
+            "docx",
+            "resume",
+            "cv",
+            "career",
+            "interview"
+          ]
+        },
+        {
+          "id": "career-sales-hr",
+          "title_en": "Sales, Recruiting & Career",
+          "title_tr": "Satış, İK ve Kariyer",
+          "short_en": "Career/Sales",
+          "short_tr": "Kariyer",
+          "desc_en": "Resume tailoring, interview prep, lead enrichment, outreach copilots, and HR screening kits.",
+          "desc_tr": "Özgeçmiş uyarlama, mülakat hazırlığı, müşteri adayı zenginleştirme ve İK araçları.",
+          "keywords": [
+            "sales",
+            "recruiting",
+            "resume",
+            "job",
+            "hr",
+            "outreach",
+            "lead",
+            "cold email",
+            "interview",
+            "support",
+            "helpdesk",
+            "customer service"
+          ]
+        }
+      ],
+      "github_queries": [
+        "topic:bioinformatics stars:>400 archived:false fork:false",
+        "(\"medical llm\" OR \"clinical ai\" OR \"legal ai\" OR \"contract review\" ai) stars:>60 archived:false fork:false",
+        "(\"ai tutor\" OR \"seo\" ai OR \"ai resume\" OR \"meeting notes\" ai) stars:>80 archived:false fork:false"
+      ],
+      "arxiv_query": "(cat:cs.CY+OR+cat:q-bio.QM)+AND+(all:\"large+language+model\"+OR+all:\"clinical+LLM\"+OR+all:\"scientific+discovery\")"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import manifestData from "../../data/catalog/manifest.json";
 import seedData from "../../data/seed-repos.json";
 import { daysSince, formatCompact } from "../data/i18n";
-import type { AtlasDataset } from "../types/atlas";
+import type { AtlasDataset, CatalogManifest } from "../types/atlas";
 import {
   buildAtlasIndex,
   computeKpis,
@@ -9,6 +10,7 @@ import {
   filterRepos,
   foldSearch,
   isBotLogin,
+  safeExternalUrl,
   safeGithubUrl,
   searchAtlas,
   sortPulseRepos,
@@ -16,6 +18,7 @@ import {
 } from "./atlas-index";
 
 const dataset = seedData as unknown as AtlasDataset;
+const manifest = manifestData as unknown as CatalogManifest;
 
 describe("atlas-index", () => {
   it("filters bot and mirror accounts accurately", () => {
@@ -29,11 +32,20 @@ describe("atlas-index", () => {
     expect(isBotLogin("jpoehnelt")).toBe(false);
   });
 
-  it("allows only valid GitHub URLs", () => {
+  it("allows only valid GitHub URLs and https external URLs", () => {
     expect(safeGithubUrl("https://github.com/google/adk-python")).toBe(
       "https://github.com/google/adk-python"
     );
     expect(safeGithubUrl("javascript:alert(1)")).toBe(
+      "https://github.com/hasanyahsitr/google-agent-atlas"
+    );
+    expect(safeExternalUrl("https://arxiv.org/abs/2501.00001")).toBe(
+      "https://arxiv.org/abs/2501.00001"
+    );
+    expect(safeExternalUrl("http://insecure.example.com")).toBe(
+      "https://github.com/hasanyahsitr/google-agent-atlas"
+    );
+    expect(safeExternalUrl("javascript:alert(1)")).toBe(
       "https://github.com/hasanyahsitr/google-agent-atlas"
     );
   });
@@ -44,9 +56,12 @@ describe("atlas-index", () => {
     expect(foldSearch("İş Akışı")).toContain("is akisi");
   });
 
-  it("indexes 44 repos, 12 orgs, all 9 languages, and only human top builders", () => {
-    const index = buildAtlasIndex(dataset);
-    expect(index.dataset.repos).toHaveLength(44);
+  it("indexes all seeded repos, merges featured_tools, 12 orgs, and only human top builders", () => {
+    const index = buildAtlasIndex(dataset, manifest.featured_tools);
+    expect(index.dataset.repos).toHaveLength(dataset.repos.length);
+    expect(index.dataset.repos.length).toBeGreaterThanOrEqual(56);
+    expect(index.allTools.length).toBeGreaterThan(dataset.repos.length);
+    expect(index.toolMap.has("anthropics/claude-code")).toBe(true);
     expect(index.allOrgs).toHaveLength(12);
     expect(index.allLangs).toContain("Rust");
     expect(index.topBuilders.length).toBe(18);
@@ -75,7 +90,7 @@ describe("atlas-index", () => {
 
   it("computes KPIs and formats compact numbers per locale", () => {
     const kpis = computeKpis(dataset.repos, dataset.snapshot_date);
-    expect(kpis.repos).toBe(44);
+    expect(kpis.repos).toBe(dataset.repos.length);
     expect(kpis.layers).toBe(5);
     expect(kpis.stars).toBe(dataset.stats.stars);
     expect(formatCompact(22900, "en")).toBe("22.9K");
@@ -83,7 +98,7 @@ describe("atlas-index", () => {
   });
 
   it("searches Turkish İ/ü terms and Curator's Field Notes", () => {
-    const index = buildAtlasIndex(dataset);
+    const index = buildAtlasIndex(dataset, manifest.featured_tools);
     expect(
       searchAtlas(index, "dwd", "en").some(
         (h) => h.type === "repo" && h.repo.full_name === "googleworkspace/cli"

@@ -1,10 +1,12 @@
-import type { CuratorNote } from "../types/atlas";
+import type { CuratorNote, RepoRecord } from "../types/atlas";
 
 /**
  * Curator's Field Notes by Hasan Yahşi (@hasanyahsitr)
- * Short, experience-backed engineering guidance on key repositories across Google's agent stack.
+ * Short, experience-backed engineering guidance across Google's 56 official agent repositories
+ * and flagship Claude, OpenAI, MCP, and Open-Source tools.
  */
 export const FIELD_NOTES: Record<string, CuratorNote> = {
+  // Core 18 curated notes (preserved verbatim)
   "google/skills": {
     tag_en: "Workflow",
     tag_tr: "İş Akışı",
@@ -149,10 +151,249 @@ export const FIELD_NOTES: Record<string, CuratorNote> = {
     note_tr:
       "Çift yönlü Live API WebRTC/WebSocket akışlarını açmadan önce API anahtarını tarayıcıya sızdırmamak için backend'de kısa ömürlü geçici (ephemeral) token üretin.",
   },
+
+  // Remaining 38 official Google repositories (56/56 full coverage)
+  "google-gemini/gemini-skills": {
+    tag_en: "API Skills",
+    tag_tr: "API Skill",
+    note_en: "Drop these into Gemini CLI, Antigravity, or Claude Code so agents stop hallucinating outdated legacy SDK syntax.",
+    note_tr: "Ajanların eski SDK sözdizimini uydurmasını önlemek için bu skill'leri doğrudan CLI/IDE ortamınıza ekleyin.",
+  },
+  "google-antigravity/antigravity-sdk-python": {
+    tag_en: "SDK",
+    tag_tr: "SDK",
+    note_en: "Programmatic entry point for embedding Antigravity agent harnesses into backend workers and custom orchestrators.",
+    note_tr: "Antigravity ajan motorunu backend servislere ve özel orkestratörlere gömmek için programatik SDK.",
+  },
+  "google/adk-go": {
+    tag_en: "Go Runtime",
+    tag_tr: "Go",
+    note_en: "Low-latency compiled Go runtime for Cloud Run agent microservices needing predictable memory and high concurrency.",
+    note_tr: "Öngörülebilir bellek ve yüksek eşzamanlılık isteyen Cloud Run mikroservisleri için derlenmiş Go ajan çatısı.",
+  },
+  "google/adk-java": {
+    tag_en: "Enterprise",
+    tag_tr: "Kurumsal",
+    note_en: "Brings ADK agent graphs and A2A parity directly into JVM / Spring enterprise backend fleets.",
+    note_tr: "ADK ajan grafiklerini ve A2A uyumluluğunu doğrudan JVM / Spring kurumsal sistemlerine taşır.",
+  },
+  "googleapis/js-genai": {
+    tag_en: "TS SDK",
+    tag_tr: "TS SDK",
+    note_en: "Use @google/genai instead of deprecated @google/generative-ai for unified AI Studio and Vertex AI support.",
+    note_tr: "Eski @google/generative-ai yerine AI Studio ve Vertex AI'yi tek çatıdan kapsayan @google/genai paketini kullanın.",
+  },
+  "googleapis/go-genai": {
+    tag_en: "Go SDK",
+    tag_tr: "Go SDK",
+    note_en: "Clean idiomatic Go client pairing naturally with adk-go and mcp-toolbox inside single static containers.",
+    note_tr: "Tek statik konteynerde adk-go ve mcp-toolbox ile doğal uyum sağlayan resmi Go istemcisi.",
+  },
+  "googleapis/java-genai": {
+    tag_en: "Java SDK",
+    tag_tr: "Java SDK",
+    note_en: "Standard typed Gemini & Vertex AI client for enterprise Java backends.",
+    note_tr: "Kurumsal Java servisleri için resmi ve tip güvenli Gemini & Vertex AI istemcisi.",
+  },
+  "google-gemini/gemini-api-cli": {
+    tag_en: "CLI Tool",
+    tag_tr: "CLI Aracı",
+    note_en: "Handy shell utility for multimodal file analysis, TTS, image generation, and Deep Research without writing Python.",
+    note_tr: "Python yazmadan medya analizi, TTS, görsel üretimi ve Deep Research çalıştırmak için pratik kabuk aracı.",
+  },
+  "google-gemini/genai-processors": {
+    tag_en: "Streaming",
+    tag_tr: "Akış",
+    note_en: "Composable async pipelines for parallelizing audio, video frame, and document preprocessing ahead of Gemini.",
+    note_tr: "Gemini öncesinde ses, video karesi ve belge önişlemeyi paralelleştirmek için hafif Python hatları.",
+  },
+  "a2aproject/a2a-python": {
+    tag_en: "A2A SDK",
+    tag_tr: "A2A SDK",
+    note_en: "Reference Python server/client SDK for publishing Agent Cards and delegating long-running tasks.",
+    note_tr: "Agent Card yayınlamak ve uzun süren görevleri devretmek için referans Python A2A SDK'sı.",
+  },
+  "google-github-actions/run-gemini-cli": {
+    tag_en: "CI/CD",
+    tag_tr: "CI/CD",
+    note_en: "Enforce read-only permissions on PR triggers from forks; reserve write/comment tokens for trusted events.",
+    note_tr: "Fork PR tetikleyicilerinde salt okunur yetki kullanın; yazma token'larını yalnızca güvenilir olaylara açın.",
+  },
+  "google-labs-code/stitch-sdk": {
+    tag_en: "Design API",
+    tag_tr: "Tasarım API",
+    note_en: "Automate Stitch screen generation and token export inside CI pipelines or custom design-to-code tools.",
+    note_tr: "Stitch ekran üretimini ve tasarım belirteci aktarımını CI hatlarında otomatikleştirmek için SDK.",
+  },
+  "google/osv-scanner": {
+    tag_en: "Supply Chain",
+    tag_tr: "Tedarik Zinciri",
+    note_en: "Run on every PR before letting agents merge dependency bumps — fast, deterministic, zero LLM cost.",
+    note_tr: "Ajanların bağımlılık güncellemesi birleştirmesinden önce her PR'da çalıştırın; deterministik ve ücretsiz.",
+  },
+  "google/sec-gemini": {
+    tag_en: "Cyber AI",
+    tag_tr: "Siber AI",
+    note_en: "Experimental security research tooling combining threat intelligence with agentic vulnerability triage.",
+    note_tr: "Tehdit istihbaratını ajansal zafiyet ayıklamayla birleştiren deneysel güvenlik araştırma aracı.",
+  },
+  "gemini-cli-extensions/security": {
+    tag_en: "Security",
+    tag_tr: "Güvenlik",
+    note_en: "Adds quick local diff auditing and OWASP checklist sweeps right inside Gemini CLI sessions.",
+    note_tr: "Gemini CLI oturumlarına hızlı yerel diff denetimi ve OWASP güvenlik taraması ekler.",
+  },
+  "gemini-cli-extensions/code-review": {
+    tag_en: "PR Review",
+    tag_tr: "PR İnceleme",
+    note_en: "Useful sanity-check pass before opening pull requests, especially for spotting missing error handling.",
+    note_tr: "PR açmadan önce eksik hata yakalama ve kenar durumlarını yakalamak için pratik ön inceleme eklentisi.",
+  },
+  "google-gemini/cookbook": {
+    tag_en: "Recipes",
+    tag_tr: "Tarifler",
+    note_en: "Bookmark the live notebooks here when prototyping structured outputs, caching, audio, or embeddings.",
+    note_tr: "Yapılandırılmış çıktı, caching, ses ve embedding prototiplerinde güncel defterler için ilk durak.",
+  },
+  "google-gemini/live-api-web-console": {
+    tag_en: "Live Demo",
+    tag_tr: "Canlı Demo",
+    note_en: "Great starter React console for testing microphone audio, screen sharing, and tool calls over Live API.",
+    note_tr: "Live API üzerinden mikrofon, ekran paylaşımı ve araç çağrısını test etmek için hazır React konsolu.",
+  },
+  "google-gemini/gemini-fullstack-langgraph-quickstart": {
+    tag_en: "Research Kit",
+    tag_tr: "Araştırma Kiti",
+    note_en: "Shows clean separation between LangGraph research loops and a streaming React frontend.",
+    note_tr: "LangGraph araştırma döngüleri ile akışlı React arayüzü arasındaki temiz mimariyi gösterir.",
+  },
+  "google-gemini/computer-use-preview": {
+    tag_en: "GUI Agent",
+    tag_tr: "GUI Ajanı",
+    note_en: "Always run browser/desktop computer-use previews in disposable containers without logged-in personal sessions.",
+    note_tr: "Bilgisayar kullanımı demolarını her zaman kişisel oturum içermeyen yalıtılmış konteynerlerde çalıştırın.",
+  },
+  "google-gemini/demolab": {
+    tag_en: "Experiments",
+    tag_tr: "Deneyler",
+    note_en: "Reference sandboxes illustrating newer Gemini multimodal and interactive UI capabilities.",
+    note_tr: "Yeni Gemini çok modlu ve etkileşimli arayüz yeteneklerini gösteren referans deneme projeleri.",
+  },
+  "google/adk-recipes": {
+    tag_en: "Patterns",
+    tag_tr: "Kalıplar",
+    note_en: "Copy proven multi-agent, memory, and Cloud Run templates from here instead of starting from blank files.",
+    note_tr: "Sıfırdan başlamak yerine doğrulanmış çoklu ajan, bellek ve Cloud Run şablonlarını buradan uyarlayın.",
+  },
+  "a2aproject/a2a-samples": {
+    tag_en: "Interop Kit",
+    tag_tr: "Entegrasyon",
+    note_en: "Side-by-side examples wiring A2A agents across Python, JS, Go, ADK, and LangGraph.",
+    note_tr: "Python, JS, Go, ADK ve LangGraph ajanlarını A2A ile birbirine bağlayan uygulamalı örnekler.",
+  },
+  "gemini-cli-extensions/jules": {
+    tag_en: "Async Coding",
+    tag_tr: "Asenkron",
+    note_en: "Delegate long refactors or dependency sweeps asynchronously while keeping your main terminal session free.",
+    note_tr: "Uzun refaktör ve bağımlılık işlerini ana terminal oturumunu kilitlemeden asenkron devredin.",
+  },
+  "gemini-cli-extensions/ralph": {
+    tag_en: "Loop Pattern",
+    tag_tr: "Döngü Kalıbı",
+    note_en: "Pair iterative Ralph loops with strict test exit criteria and iteration caps to prevent runaway edits.",
+    note_tr: "Kontrolsüz değişiklikleri önlemek için Ralph döngülerine net test koşulları ve adım sınırı koyun.",
+  },
+  "google-gemini/gemini-managed-agents-templates": {
+    tag_en: "Templates",
+    tag_tr: "Şablonlar",
+    note_en: "Fastest scaffolding if you prefer hosted managed runtimes over maintaining self-deployed containers.",
+    note_tr: "Kendi konteynerinizi yönetmek yerine yönetilen çalışma zamanıyla hızlı çıkmak için hazır şablonlar.",
+  },
+  "GoogleCloudPlatform/knowledge-compiler": {
+    tag_en: "Agent Memory",
+    tag_tr: "Ajan Belleği",
+    note_en: "Turns scattered PDFs, decks, and notes into a structured local Markdown wiki agents can search accurately.",
+    note_tr: "Dağınık PDF, sunum ve notları ajanların güvenle arayabildiği yerel Markdown wiki belleğine derler.",
+  },
+  "a2aproject/a2a-js": {
+    tag_en: "A2A TS SDK",
+    tag_tr: "A2A TS",
+    note_en: "Official TypeScript client/server SDK for adding A2A Agent Cards to Node.js and web services.",
+    note_tr: "Node.js ve web servislerine A2A Agent Card eklemek için resmi TypeScript istemci/sunucu SDK'sı.",
+  },
+  "a2aproject/a2a-go": {
+    tag_en: "A2A Go SDK",
+    tag_tr: "A2A Go",
+    note_en: "Lightweight high-throughput Go implementation matching adk-go microservices cleanly.",
+    note_tr: "adk-go mikroservisleriyle temiz bütünleşen hafif ve yüksek performanslı Go A2A SDK'sı.",
+  },
+  "a2aproject/a2a-java": {
+    tag_en: "A2A Java SDK",
+    tag_tr: "A2A Java",
+    note_en: "Connect enterprise JVM systems into cross-vendor multi-agent meshes via standard A2A JSON-RPC.",
+    note_tr: "Kurumsal JVM servislerini standart A2A JSON-RPC ile çok sağlayıcılı ajan ağlarına bağlar.",
+  },
+  "a2aproject/a2a-dotnet": {
+    tag_en: "A2A .NET SDK",
+    tag_tr: "A2A .NET",
+    note_en: "First-class C#/.NET support for exposing ASP.NET services as interoperable A2A agents.",
+    note_tr: "ASP.NET servislerini uyumlu A2A ajanları olarak açmak için resmi C# / .NET SDK'sı.",
+  },
+  "a2aproject/a2a-rs": {
+    tag_en: "A2A Rust SDK",
+    tag_tr: "A2A Rust",
+    note_en: "Memory-safe Rust SDK ideal for low-overhead edge gateways and protocol proxies.",
+    note_tr: "Düşük kaynaklı edge ağ geçitleri ve protokol proxy'leri için bellek güvenli Rust A2A SDK'sı.",
+  },
+  "a2aproject/a2a-cli": {
+    tag_en: "A2A CLI",
+    tag_tr: "A2A CLI",
+    note_en: "Handy terminal debugger to inspect Agent Cards, send test tasks, and watch streaming SSE updates.",
+    note_tr: "Agent Card'ları incelemek, test görevleri göndermek ve akışları izlemek için pratik terminal aracı.",
+  },
+  "a2aproject/a2a-inspector": {
+    tag_en: "Conformance",
+    tag_tr: "Uyumluluk",
+    note_en: "Validate your A2A server schema and streaming edge cases before integrating external partner agents.",
+    note_tr: "Dış ortak ajanlarını bağlamadan önce A2A şemanızı ve akış kenar durumlarını doğrulayın.",
+  },
+  "genkit-ai/genkit-dart": {
+    tag_en: "Flutter/Dart",
+    tag_tr: "Flutter/Dart",
+    note_en: "Bring structured flows, tool calling, and typed model outputs straight to Flutter & Dart teams.",
+    note_tr: "Yapılandırılmış akışları ve tip güvenli çıktıları doğrudan Flutter ve Dart ekiplerine taşır.",
+  },
+  "google-gemini/api-examples": {
+    tag_en: "Go Examples",
+    tag_tr: "Go Örnekleri",
+    note_en: "Concise runnable Go snippets complementing the official go-genai SDK reference.",
+    note_tr: "Resmi go-genai SDK referansını tamamlayan kısa ve çalıştırılabilir Go örnekleri.",
+  },
+  "google-gemini/gemini-live-translate-livekit": {
+    tag_en: "LiveKit",
+    tag_tr: "LiveKit",
+    note_en: "Practical blueprint combining WebRTC SFU transport via LiveKit with Gemini Live real-time translation.",
+    note_tr: "LiveKit WebRTC altyapısını Gemini Live gerçek zamanlı çeviriyle birleştiren pratik mimari örneği.",
+  },
+  "google-gemini/jot-gemini-transcribe-macOS": {
+    tag_en: "macOS Demo",
+    tag_tr: "macOS Demo",
+    note_en: "Clean native Swift reference for push-to-talk smart dictation using Gemini transcription.",
+    note_tr: "Gemini transkripsiyonuyla bas-konuş akıllı dikte için temiz yerel Swift referans uygulaması.",
+  },
 };
 
-export function getCuratorNote(fullName: string): CuratorNote | null {
-  return FIELD_NOTES[fullName] ?? null;
+export function getCuratorNote(fullName: string, repo?: RepoRecord | null): CuratorNote | null {
+  if (FIELD_NOTES[fullName]) return FIELD_NOTES[fullName];
+  if (repo?.note_en || repo?.note_tr) {
+    return {
+      tag_en: repo.ecosystem ? `${repo.ecosystem.toUpperCase()} Pick` : "Field Note",
+      tag_tr: repo.ecosystem ? `${repo.ecosystem.toUpperCase()} Seçimi` : "Saha Notu",
+      note_en: repo.note_en || repo.note_tr || "",
+      note_tr: repo.note_tr || repo.note_en || "",
+    };
+  }
+  return null;
 }
 
 export const FIELD_NOTE_COUNT = Object.keys(FIELD_NOTES).length;

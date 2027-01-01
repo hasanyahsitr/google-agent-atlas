@@ -8,12 +8,16 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "validate:data": "node scripts/validate-data.mjs",
+    "validate:data": "node scripts/validate-data.mjs && node scripts/validate-catalog.mjs",
+    "validate:catalog": "node scripts/validate-catalog.mjs",
+    "validate:community": "node scripts/validate-community.mjs",
+    "harvest:catalog": "node scripts/harvest-catalog.mjs",
+    "generate:digest": "node scripts/generate-weekly-digest.mjs",
     "sync:data": "node scripts/sync-data.mjs",
     "sync:dry-run": "node scripts/sync-data.mjs --dry-run",
     "copy:open-data": "node scripts/copy-open-data.mjs",
     "generate:og": "node scripts/generate-og.mjs",
-    "build": "tsc --noEmit && node scripts/validate-data.mjs && vite build && node scripts/copy-open-data.mjs",
+    "build": "tsc --noEmit && node scripts/validate-data.mjs && node scripts/validate-catalog.mjs && vite build && node scripts/copy-open-data.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173"
   },
   "devDependencies": {

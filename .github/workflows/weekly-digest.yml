@@ -1,0 +1,49 @@
+name: Weekly Catalog & Digest
+
+on:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Refresh multi-source catalog shards (GitHub + SKILL.md + arXiv)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/harvest-catalog.mjs
+
+      - name: Generate weekly ecosystem Markdown digest
+        run: node scripts/generate-weekly-digest.mjs
+
+      - name: Validate datasets and catalog integrity
+        run: |
+          node scripts/validate-data.mjs
+          node scripts/validate-catalog.mjs
+          node scripts/validate-community.mjs
+
+      - name: Commit refreshed catalog & weekly digest
+        run: |
+          if [ -z "$(git status --porcelain -- data/)" ]; then
+            echo "No changes in data/ — skipping commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/catalog/ data/digests/
+          git commit -m "data: weekly catalog refresh & digest $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin main
+          git push origin main

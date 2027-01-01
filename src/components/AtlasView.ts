@@ -3,6 +3,7 @@ import { I18N, daysSince, formatCompact, formatNumber } from "../data/i18n";
 import { LAYERS } from "../data/layers";
 import {
   ZENITH_ANGLE,
+  buildDisciplineStations,
   buildLayerStations,
   buildOrgStations,
   modIndex,
@@ -12,9 +13,9 @@ import {
 import { type AtlasIndex } from "../lib/atlas-index";
 import { clearChildren, el, svgIcon } from "../lib/dom";
 import { getCanvasPalette } from "../lib/theme";
-import type { LayerId, Locale, RepoRecord } from "../types/atlas";
+import type { CatalogManifest, LayerId, Locale, RepoRecord, SkillManifest } from "../types/atlas";
 
-export type ArchScope = "layers" | "orgs";
+export type ArchScope = "disciplines" | "layers" | "orgs";
 
 export interface AtlasViewState {
   locale: Locale;
@@ -25,6 +26,7 @@ export interface AtlasViewState {
 export interface AtlasViewCallbacks {
   onOpenRepo: (fullName: string) => void;
   onOpenStation: (station: ArchStation, scope: ArchScope) => void;
+  onOpenSkill: (disciplineId: string, skillId: string) => void;
   onToggleExplored: (fullName: string) => Set<string>;
   onOpenSearch: () => void;
   onOpenStackLayer: (layer: LayerId) => void;
@@ -40,6 +42,7 @@ export interface AtlasViewRefs {
   redraw: () => void;
   pause: () => void;
   selectRepo: (fullName: string, openDrawer?: boolean) => void;
+  selectDiscipline: (disciplineId: string) => void;
   filterLayer: (layer: LayerId | "all") => void;
   filterOrg: (org: string) => void;
   setDrawerState: (open: boolean, activeRepo: string | null) => void;
@@ -48,7 +51,9 @@ export interface AtlasViewRefs {
 }
 
 interface BarHit {
-  repo: RepoRecord;
+  repo?: RepoRecord;
+  skill?: SkillManifest;
+  disciplineId?: string;
   stationIdx: number;
   x: number;
   y: number;
@@ -207,6 +212,11 @@ function repoBarCount(stars: number): number {
   return Math.max(2, Math.min(11, Math.round(scaled)));
 }
 
+function skillBarCount(resources: number): number {
+  const scaled = 2 + Math.log10(Math.max(resources, 1) + 1) * 3.1;
+  return Math.max(2, Math.min(11, Math.round(scaled)));
+}
+
 function drawCurvedText(
   ctx: CanvasRenderingContext2D,
   text: string,
@@ -237,7 +247,11 @@ function drawCurvedText(
   }
 }
 
-export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks): AtlasViewRefs {
+export function createAtlasView(
+  index: AtlasIndex,
+  manifest: CatalogManifest,
+  callbacks: AtlasViewCallbacks
+): AtlasViewRefs {
   const canvas = el("canvas", {
     id: "horizon-wheel-canvas",
     role: "img",
@@ -245,7 +259,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     class: "absolute inset-0 w-full h-full block",
   }) as HTMLCanvasElement;
 
-  const snapYear = String(index.dataset.snapshot_date || "").slice(0, 4);
+  const snapYear = String(manifest.snapshot_date || index.dataset.snapshot_date || "").slice(0, 4);
   const yearLeftDigits = /^\d{4}$/.test(snapYear) ? snapYear.slice(0, 2) : "20";
   const yearRightDigits = /^\d{4}$/.test(snapYear) ? snapYear.slice(2, 4) : "27";
 
@@ -323,7 +337,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       id: "horizon-prev",
       "aria-label": I18N.en.prevStation,
       class:
-        "absolute left-3 sm:left-5 top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
+        "absolute left-3 sm:left-5 top-[44%] sm:top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
     },
     [
       svgIcon(
@@ -340,7 +354,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       id: "horizon-next",
       "aria-label": I18N.en.nextStation,
       class:
-        "absolute right-3 sm:right-5 top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
+        "absolute right-3 sm:right-5 top-[44%] sm:top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
     },
     [
       svgIcon(
@@ -439,19 +453,34 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     const val = el("div", { class: "text-[18px] lg:text-[22px] font-medium tabular-nums tracking-[-0.03em] text-[var(--ink)] leading-none" }, [valText]);
     return { node: el("div", { class: "text-right space-y-1" }, [lbl, val]), lbl, val };
   }
-  const totalStarsAll = index.dataset.repos.reduce((s, r) => s + r.stars, 0);
-  const kLayers = bareKpi("layers", String(LAYERS.length));
-  const kOrgs = bareKpi("orgs", String(index.allOrgs.length));
-  const kRepos = bareKpi("repos", String(index.dataset.repos.length));
-  const kStars = bareKpi("stars", formatNumber(totalStarsAll, "en"));
+  const k1 = bareKpi("disciplines", String(manifest.stats.disciplines));
+  const k2 = bareKpi("skills", String(manifest.stats.skills));
+  const k3 = bareKpi("resources", formatNumber(manifest.stats.resources, "en"));
+  const k4 = bareKpi("mastered", `0/${manifest.stats.skills}`);
+
+  const progressFill = el("div", {
+    class: "h-full bg-[var(--accent)] transition-all duration-300",
+    style: "width: 0%",
+  });
+  const progressBar = el(
+    "div",
+    {
+      class: "w-full h-[2px] rounded-full bg-[var(--border)] overflow-hidden mt-1.5",
+      "aria-hidden": "true",
+    },
+    [progressFill]
+  );
 
   const bottomRight = el(
     "div",
     {
       class:
-        "hidden sm:flex items-end gap-5 lg:gap-7 absolute right-5 sm:right-6 bottom-4 sm:bottom-5 z-20 pointer-events-none",
+        "hidden sm:flex flex-col items-end absolute right-5 sm:right-6 bottom-4 sm:bottom-5 z-20 pointer-events-none",
     },
-    [kLayers.node, kOrgs.node, kRepos.node, kStars.node]
+    [
+      el("div", { class: "flex items-end gap-5 lg:gap-7" }, [k1.node, k2.node, k3.node, k4.node]),
+      progressBar,
+    ]
   );
 
   const stageInner = el(
@@ -482,9 +511,9 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
 
   let reducedMotion = motionQuery?.matches ?? false;
   let currentLocale: Locale = "en";
-  let currentScope: ArchScope = "layers";
+  let currentScope: ArchScope = "disciplines";
   let currentExplored = new Set<string>();
-  let stations: ArchStation[] = buildLayerStations(index.dataset.repos, LAYERS, "en");
+  let stations: ArchStation[] = buildDisciplineStations(manifest, "en");
   let stationLinks: Array<{ a: number; b: number; weight: number }> = [];
 
   // Continuous wheel index (e.g. 0..N-1 wrapping)
@@ -513,29 +542,63 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
   let barHits: BarHit[] = [];
   let stationHits: StationHit[] = [];
 
-  function rebuildStationLinks(): void {
-    const repoToStations = new Map<string, number[]>();
-    stations.forEach((st, idx) => {
-      for (const r of st.repos) {
-        const list = repoToStations.get(r.full_name) ?? [];
-        list.push(idx);
-        repoToStations.set(r.full_name, list);
+  function countMasteredSkills(): number {
+    let n = 0;
+    for (const d of manifest.disciplines) {
+      for (const s of d.skills) {
+        if (currentExplored.has(`skill:${s.id}`)) n++;
       }
-    });
+    }
+    return n;
+  }
+
+  function countExploredRepos(): number {
+    let n = 0;
+    for (const r of index.dataset.repos) {
+      if (currentExplored.has(r.full_name)) n++;
+    }
+    return n;
+  }
+
+  function rebuildStationLinks(): void {
     const pairWeight = new Map<string, number>();
-    for (const [aName, bName] of index.dataset.ensemble_links) {
-      const aList = repoToStations.get(aName) ?? [];
-      const bList = repoToStations.get(bName) ?? [];
-      for (const ai of aList) {
-        for (const bi of bList) {
-          if (ai === bi) continue;
-          const lo = Math.min(ai, bi);
-          const hi = Math.max(ai, bi);
+
+    if (currentScope === "disciplines") {
+      const idToIdx = new Map(stations.map((st, idx) => [st.id, idx]));
+      for (let i = 0; i < stations.length; i++) {
+        for (const targetId of stations[i].links || []) {
+          const j = idToIdx.get(targetId);
+          if (j === undefined || j === i) continue;
+          const lo = Math.min(i, j);
+          const hi = Math.max(i, j);
           const key = `${lo}:${hi}`;
           pairWeight.set(key, (pairWeight.get(key) ?? 0) + 1);
         }
       }
+    } else {
+      const repoToStations = new Map<string, number[]>();
+      stations.forEach((st, idx) => {
+        for (const r of st.repos) {
+          const list = repoToStations.get(r.full_name) ?? [];
+          list.push(idx);
+          repoToStations.set(r.full_name, list);
+        }
+      });
+      for (const [aName, bName] of index.dataset.ensemble_links) {
+        const aList = repoToStations.get(aName) ?? [];
+        const bList = repoToStations.get(bName) ?? [];
+        for (const ai of aList) {
+          for (const bi of bList) {
+            if (ai === bi) continue;
+            const lo = Math.min(ai, bi);
+            const hi = Math.max(ai, bi);
+            const key = `${lo}:${hi}`;
+            pairWeight.set(key, (pairWeight.get(key) ?? 0) + 1);
+          }
+        }
+      }
     }
+
     stationLinks = Array.from(pairWeight.entries()).map(([k, weight]) => {
       const [a, b] = k.split(":").map(Number);
       return { a, b, weight };
@@ -550,16 +613,74 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     heroTitle.textContent = station.title;
     heroTitleBtn.setAttribute("aria-label", `${station.title} — ${t.directoryOpenHint}`);
     heroSubtitle.textContent = station.subtitle;
+    clearChildren(pillsWrap);
+
+    if (currentScope === "disciplines" && station.skills) {
+      const maxSkills = stageW > 0 && stageW < 640 ? 4 : 7;
+      const shown = station.skills.slice(0, maxSkills);
+      const overflow = Math.max(0, station.skills.length - shown.length);
+
+      for (const sk of shown) {
+        const key = `skill:${sk.id}`;
+        const isDone = currentExplored.has(key);
+        const isSelected = activeRepoName === key;
+        const pill = el(
+          "button",
+          {
+            type: "button",
+            "data-skill": sk.id,
+            class: `repo-pill${isSelected ? " is-active" : ""}`,
+          },
+          [
+            isDone
+              ? el("span", { class: "text-[var(--accent)] text-[10px]", "aria-hidden": "true" }, ["✓"])
+              : null,
+            el("span", { class: "truncate max-w-[195px]" }, [
+              currentLocale === "tr" ? sk.title_tr : sk.title_en,
+            ]),
+            el(
+              "span",
+              { class: "font-mono text-[10.5px] text-[var(--accent)] tabular-nums shrink-0" },
+              [formatNumber(sk.resource_count, currentLocale)]
+            ),
+          ]
+        );
+        pill.addEventListener("pointerenter", () => {
+          hoveredRepoName = key;
+          draw();
+        });
+        pill.addEventListener("pointerleave", () => {
+          if (hoveredRepoName === key) {
+            hoveredRepoName = null;
+            draw();
+          }
+        });
+        pill.addEventListener("click", () => callbacks.onOpenSkill(station.id, sk.id));
+        pillsWrap.appendChild(pill);
+      }
+      if (overflow > 0) {
+        const moreBtn = el(
+          "button",
+          {
+            type: "button",
+            class: "repo-pill border-[var(--accent-border)] text-[var(--accent)]",
+          },
+          [`+${overflow} ${t.skillsUnit}`]
+        );
+        moreBtn.addEventListener("click", () => callbacks.onOpenStation(station, currentScope));
+        pillsWrap.appendChild(moreBtn);
+      }
+      return;
+    }
 
     const maxVisible = stageW > 0 && stageW < 640 ? 4 : station.repos.length <= 8 ? 8 : 7;
     const shown = station.repos.slice(0, maxVisible);
     const overflow = Math.max(0, station.repos.length - shown.length);
 
-    clearChildren(pillsWrap);
     for (const r of shown) {
       const isSelected = activeRepoName === r.full_name;
       const isDone = currentExplored.has(r.full_name);
-      const hasNote = Boolean(getCuratorNote(r.full_name));
+      const hasNote = Boolean(getCuratorNote(r.full_name, r));
 
       const pill = el(
         "button",
@@ -628,11 +749,32 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     creditSponsor.textContent = t.sponsorShort;
     creditData.textContent = t.footerDataShort;
     creditDisclaimer.textContent = t.footerDisclaimerShort;
-    kLayers.lbl.textContent = t.layersUnit;
-    kOrgs.lbl.textContent = t.orgsUnit;
-    kRepos.lbl.textContent = t.reposLabel;
-    kStars.lbl.textContent = t.starsUnit;
-    kStars.val.textContent = formatNumber(totalStarsAll, currentLocale);
+
+    if (currentScope === "disciplines") {
+      const done = countMasteredSkills();
+      const total = manifest.stats.skills;
+      k1.lbl.textContent = t.disciplinesUnit;
+      k1.val.textContent = String(manifest.stats.disciplines);
+      k2.lbl.textContent = t.skillsUnit;
+      k2.val.textContent = String(total);
+      k3.lbl.textContent = t.resourcesUnit;
+      k3.val.textContent = formatNumber(manifest.stats.resources, currentLocale);
+      k4.lbl.textContent = t.masteredLabel;
+      k4.val.textContent = `${done}/${total}`;
+      progressFill.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+    } else {
+      const done = countExploredRepos();
+      const total = index.dataset.repos.length;
+      k1.lbl.textContent = t.layersUnit;
+      k1.val.textContent = String(LAYERS.length);
+      k2.lbl.textContent = t.orgsUnit;
+      k2.val.textContent = String(index.allOrgs.length);
+      k3.lbl.textContent = t.reposLabel;
+      k3.val.textContent = String(total);
+      k4.lbl.textContent = t.exploredLabel;
+      k4.val.textContent = `${done}/${total}`;
+      progressFill.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+    }
   }
 
   function measureCanvas(): void {
@@ -665,7 +807,18 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     if (count === 0) return;
 
     const isMobile = W < 640;
-    const stepAngle = currentScope === "layers" ? (isMobile ? 0.62 : 0.49) : isMobile ? 0.5 : 0.36;
+    const stepAngle =
+      currentScope === "disciplines"
+        ? isMobile
+          ? 0.44
+          : 0.34
+        : currentScope === "layers"
+          ? isMobile
+            ? 0.62
+            : 0.49
+          : isMobile
+            ? 0.5
+            : 0.36;
     const R = isMobile
       ? Math.max(300, Math.min(W * 0.94, H * 0.56))
       : Math.max(410, Math.min(W * 0.46, H * 0.72, 640));
@@ -879,17 +1032,30 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       drawCurvedText(ctx, numStr, cx, cy, numR, v.angle, -0.35);
       ctx.restore();
 
-      // Segmented radial LED-bar equalizer columns (1 column per repo)
-      const repos = station.repos;
-      const colCount = repos.length;
-      const colArcSpan = Math.min(stepAngle * 0.64, Math.max(0.06, (colCount - 1) * (isMobile ? 0.044 : 0.033)));
+      // Segmented radial LED-bar equalizer columns (1 column per sub-skill or repo)
+      const isDiscMode = currentScope === "disciplines" && Boolean(station.skills);
+      const colItems = isDiscMode
+        ? (station.skills || []).map((skill) => ({
+            key: `skill:${skill.id}`,
+            bars: skillBarCount(skill.resource_count),
+            skill,
+            repo: undefined as RepoRecord | undefined,
+          }))
+        : station.repos.map((repo) => ({
+            key: repo.full_name,
+            bars: repoBarCount(repo.stars),
+            skill: undefined as SkillManifest | undefined,
+            repo,
+          }));
+      const colCount = colItems.length;
+      const colArcSpan = Math.min(stepAngle * 0.64, Math.max(0.06, (colCount - 1) * (isMobile ? 0.044 : 0.036)));
 
       for (let ri = 0; ri < colCount; ri++) {
-        const repo = repos[ri];
+        const item = colItems[ri];
         const frac = colCount <= 1 ? 0 : ri / (colCount - 1) - 0.5;
         const colAngle = v.angle + frac * colArcSpan;
-        const bars = repoBarCount(repo.stars);
-        const isRepoHi = hoveredRepoName === repo.full_name || activeRepoName === repo.full_name;
+        const bars = item.bars;
+        const isRepoHi = hoveredRepoName === item.key || activeRepoName === item.key;
 
         // Inner converging filament connecting active station bars into glowing focal orb
         const innerMostR = barOuterR - (bars - 1) * barStep - 6;
@@ -953,7 +1119,9 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
         if (isActiveSt || isHoveredSt) {
           const midBarR = barOuterR - ((bars - 1) * barStep) * 0.5;
           barHits.push({
-            repo,
+            repo: item.repo,
+            skill: item.skill,
+            disciplineId: isDiscMode ? station.id : undefined,
             stationIdx: i,
             x: cx + Math.cos(colAngle) * midBarR,
             y: cy + Math.sin(colAngle) * midBarR,
@@ -1244,17 +1412,29 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
 
     const bar = hitBar(mx, my);
     if (bar) {
-      hoveredRepoName = bar.repo.full_name;
-      hoveredStationIdx = null;
-      canvas.classList.add("is-hovering");
       const t = I18N[currentLocale];
-      const dAgo = daysSince(bar.repo.pushed_at, index.dataset.snapshot_date);
-      callbacks.onShowTooltip?.(e.clientX, e.clientY, [
-        el("div", { class: "font-medium" }, [bar.repo.full_name]),
-        el("div", { class: "font-mono text-[11px] text-[var(--accent)] tabular-nums mt-0.5" }, [
-          `${formatNumber(bar.repo.stars, currentLocale)} ${t.starsUnit} · ${t.daysAgo(dAgo)}`,
-        ]),
-      ]);
+      canvas.classList.add("is-hovering");
+      hoveredStationIdx = null;
+      if (bar.skill && bar.disciplineId) {
+        hoveredRepoName = `skill:${bar.skill.id}`;
+        callbacks.onShowTooltip?.(e.clientX, e.clientY, [
+          el("div", { class: "font-medium" }, [
+            currentLocale === "tr" ? bar.skill.title_tr : bar.skill.title_en,
+          ]),
+          el("div", { class: "font-mono text-[11px] text-[var(--accent)] tabular-nums mt-0.5" }, [
+            `${formatNumber(bar.skill.resource_count, currentLocale)} ${t.resourcesUnit}`,
+          ]),
+        ]);
+      } else if (bar.repo) {
+        hoveredRepoName = bar.repo.full_name;
+        const dAgo = daysSince(bar.repo.pushed_at, index.dataset.snapshot_date);
+        callbacks.onShowTooltip?.(e.clientX, e.clientY, [
+          el("div", { class: "font-medium" }, [bar.repo.full_name]),
+          el("div", { class: "font-mono text-[11px] text-[var(--accent)] tabular-nums mt-0.5" }, [
+            `${formatNumber(bar.repo.stars, currentLocale)} ${t.starsUnit} · ${t.daysAgo(dAgo)}`,
+          ]),
+        ]);
+      }
       draw();
       return;
     }
@@ -1298,7 +1478,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       const my = e.clientY - rect.top;
       const bar = hitBar(mx, my);
       if (bar) {
-        callbacks.onOpenRepo(bar.repo.full_name);
+        if (bar.skill && bar.disciplineId) {
+          callbacks.onOpenSkill(bar.disciplineId, bar.skill.id);
+        } else if (bar.repo) {
+          callbacks.onOpenRepo(bar.repo.full_name);
+        }
         return;
       }
       const sh = hitStation(mx, my);
@@ -1387,9 +1571,11 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     currentScope = nextScope;
     currentLocale = nextLocale;
     stations =
-      nextScope === "layers"
-        ? buildLayerStations(index.dataset.repos, LAYERS, nextLocale)
-        : buildOrgStations(index.dataset.repos, index.allOrgs, nextLocale);
+      nextScope === "disciplines"
+        ? buildDisciplineStations(manifest, nextLocale)
+        : nextScope === "layers"
+          ? buildLayerStations(index.dataset.repos, LAYERS, nextLocale)
+          : buildOrgStations(index.dataset.repos, index.allOrgs, nextLocale);
     rebuildStationLinks();
 
     let nextIdx = prevId ? stations.findIndex((s) => s.id === prevId) : 0;
@@ -1433,14 +1619,21 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
     selectRepo(fullName, openDrawer = false) {
       const repo = index.repoMap.get(fullName);
       if (!repo) return;
-      const targetId = currentScope === "layers" ? repo.layer : repo.org;
-      const idx = stations.findIndex((s) => s.id === targetId);
-      if (idx >= 0) snapToStation(idx, false);
+      if (currentScope !== "disciplines") {
+        const targetId = currentScope === "layers" ? repo.layer : repo.org;
+        const idx = stations.findIndex((s) => s.id === targetId);
+        if (idx >= 0) snapToStation(idx, false);
+      }
       activeRepoName = fullName;
       hoveredRepoName = fullName;
       renderHeroAndPills();
       draw();
       if (openDrawer) callbacks.onOpenRepo(fullName);
+    },
+    selectDiscipline(disciplineId) {
+      if (currentScope !== "disciplines") rebuildStations("disciplines", currentLocale, disciplineId);
+      const idx = stations.findIndex((s) => s.id === disciplineId);
+      if (idx >= 0) snapToStation(idx, true);
     },
     filterLayer(layer) {
       if (layer === "all") return;

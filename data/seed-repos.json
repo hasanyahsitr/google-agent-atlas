@@ -1,8 +1,8 @@
 {
   "snapshot_date": "2027-01-01",
   "stats": {
-    "repos": 44,
-    "stars": 446996,
+    "repos": 56,
+    "stars": 452073,
     "forks": 58014,
     "orgs": 12
   },
@@ -1296,6 +1296,198 @@
           "commits": 1
         }
       ]
+    },
+    {
+      "full_name": "GoogleCloudPlatform/knowledge-compiler",
+      "org": "GoogleCloudPlatform",
+      "name": "knowledge-compiler",
+      "layer": "skills",
+      "desc_en": "Persistent local memory for AI coding agents: compiles decks, PDFs, docs, and chats into an OKF v0.3 Markdown wiki and 3D WebGL graph.",
+      "desc_tr": "Kodlama ajanları için kalıcı yerel bellek: sunum, PDF, doküman ve sohbetleri OKF v0.3 Markdown wiki ve 3D WebGL grafiğine derler.",
+      "stars": 1216,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-29",
+      "url": "https://github.com/GoogleCloudPlatform/knowledge-compiler",
+      "contributors": []
+    },
+    {
+      "full_name": "a2aproject/a2a-js",
+      "org": "a2aproject",
+      "name": "a2a-js",
+      "layer": "infra",
+      "desc_en": "Official JavaScript / TypeScript SDK for the Agent2Agent (A2A) Protocol.",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi JavaScript / TypeScript SDK.",
+      "stars": 670,
+      "forks": 0,
+      "issues": 0,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-30",
+      "url": "https://github.com/a2aproject/a2a-js",
+      "contributors": []
+    },
+    {
+      "full_name": "google-gemini/jot-gemini-transcribe-macOS",
+      "org": "google-gemini",
+      "name": "jot-gemini-transcribe-macOS",
+      "layer": "kits",
+      "desc_en": "Smart macOS dictation demo powered by Gemini 3.5 Transcribe — hold a key, speak, and it types.",
+      "desc_tr": "Gemini 3.5 Transcribe tabanlı akıllı macOS dikte demosu — tuşa bas, konuş ve yazsın.",
+      "stars": 564,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Swift",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-08-27",
+      "url": "https://github.com/google-gemini/jot-gemini-transcribe-macOS",
+      "contributors": []
+    },
+    {
+      "full_name": "a2aproject/a2a-go",
+      "org": "a2aproject",
+      "name": "a2a-go",
+      "layer": "infra",
+      "desc_en": "Official Go SDK for the Agent2Agent (A2A) Protocol.",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi Go SDK.",
+      "stars": 537,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-29",
+      "url": "https://github.com/a2aproject/a2a-go",
+      "contributors": []
+    },
+    {
+      "full_name": "a2aproject/a2a-java",
+      "org": "a2aproject",
+      "name": "a2a-java",
+      "layer": "infra",
+      "desc_en": "Official Java SDK for the Agent2Agent (A2A) Protocol.",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi Java SDK.",
+      "stars": 535,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Java",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-28",
+      "url": "https://github.com/a2aproject/a2a-java",
+      "contributors": []
+    },
+    {
+      "full_name": "a2aproject/a2a-inspector",
+      "org": "a2aproject",
+      "name": "a2a-inspector",
+      "layer": "security",
+      "desc_en": "Validation and protocol conformance inspector tools for A2A agents.",
+      "desc_tr": "A2A ajanları için doğrulama ve protokol uyumluluk denetleme araçları.",
+      "stars": 524,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "url": "https://github.com/a2aproject/a2a-inspector",
+      "contributors": []
+    },
+    {
+      "full_name": "a2aproject/a2a-dotnet",
+      "org": "a2aproject",
+      "name": "a2a-dotnet",
+      "layer": "infra",
+      "desc_en": "Official C# / .NET SDK for the Agent2Agent (A2A) Protocol.",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi C# / .NET SDK.",
+      "stars": 276,
+      "forks": 0,
+      "issues": 0,
+      "lang": "C#",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-28",
+      "url": "https://github.com/a2aproject/a2a-dotnet",
+      "contributors": []
+    },
+    {
+      "full_name": "a2aproject/a2a-cli",
+      "org": "a2aproject",
+      "name": "a2a-cli",
+      "layer": "skills",
+      "desc_en": "Official command-line interface for interacting with A2A-compatible agents.",
+      "desc_tr": "A2A uyumlu ajanlarla etkileşim için resmi komut satırı arayüzü (CLI).",
+      "stars": 216,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-11",
+      "url": "https://github.com/a2aproject/a2a-cli",
+      "contributors": []
+    },
+    {
+      "full_name": "genkit-ai/genkit-dart",
+      "org": "genkit-ai",
+      "name": "genkit-dart",
+      "layer": "foundation",
+      "desc_en": "Genkit agentic application framework SDK for Dart and Flutter.",
+      "desc_tr": "Dart ve Flutter için Genkit ajan uygulama çatısı SDK.",
+      "stars": 178,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Dart",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-18",
+      "url": "https://github.com/genkit-ai/genkit-dart",
+      "contributors": []
+    },
+    {
+      "full_name": "google-gemini/api-examples",
+      "org": "google-gemini",
+      "name": "api-examples",
+      "layer": "kits",
+      "desc_en": "Official Go example code and reference patterns for the Gemini API.",
+      "desc_tr": "Gemini API için resmi Go örnek kodları ve referans şablonları.",
+      "stars": 149,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-16",
+      "url": "https://github.com/google-gemini/api-examples",
+      "contributors": []
+    },
+    {
+      "full_name": "a2aproject/a2a-rs",
+      "org": "a2aproject",
+      "name": "a2a-rs",
+      "layer": "infra",
+      "desc_en": "Official Rust SDK for the Agent2Agent (A2A) Protocol.",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi Rust SDK.",
+      "stars": 137,
+      "forks": 0,
+      "issues": 0,
+      "lang": "Rust",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-28",
+      "url": "https://github.com/a2aproject/a2a-rs",
+      "contributors": []
+    },
+    {
+      "full_name": "google-gemini/gemini-live-translate-livekit",
+      "org": "google-gemini",
+      "name": "gemini-live-translate-livekit",
+      "layer": "kits",
+      "desc_en": "Real-time broadcast translation powered by the Gemini Live API and LiveKit.",
+      "desc_tr": "Gemini Live API ve LiveKit tabanlı gerçek zamanlı yayın çevirisi uygulaması.",
+      "stars": 75,
+      "forks": 0,
+      "issues": 0,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-30",
+      "url": "https://github.com/google-gemini/gemini-live-translate-livekit",
+      "contributors": []
     }
   ],
   "ensemble_links": [
@@ -1474,6 +1666,74 @@
     [
       "google/adk-recipes",
       "GoogleCloudPlatform/agent-starter-pack"
+    ],
+    [
+      "GoogleCloudPlatform/knowledge-compiler",
+      "google-gemini/gemini-cli"
+    ],
+    [
+      "GoogleCloudPlatform/knowledge-compiler",
+      "google/skills"
+    ],
+    [
+      "a2aproject/a2a-cli",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-inspector",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-inspector",
+      "a2aproject/a2a-cli"
+    ],
+    [
+      "a2aproject/a2a-js",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-js",
+      "google/adk-js"
+    ],
+    [
+      "a2aproject/a2a-go",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-go",
+      "google/adk-go"
+    ],
+    [
+      "a2aproject/a2a-java",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-java",
+      "google/adk-java"
+    ],
+    [
+      "a2aproject/a2a-dotnet",
+      "a2aproject/A2A"
+    ],
+    [
+      "a2aproject/a2a-rs",
+      "a2aproject/A2A"
+    ],
+    [
+      "genkit-ai/genkit-dart",
+      "genkit-ai/genkit"
+    ],
+    [
+      "google-gemini/api-examples",
+      "googleapis/go-genai"
+    ],
+    [
+      "google-gemini/gemini-live-translate-livekit",
+      "google-gemini/gemini-live-api-examples"
+    ],
+    [
+      "google-gemini/jot-gemini-transcribe-macOS",
+      "google-gemini/gemini-api-cli"
     ]
   ]
 }

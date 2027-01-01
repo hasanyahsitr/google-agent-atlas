@@ -1,0 +1,22 @@
+name: Validate Community PR
+
+on:
+  pull_request:
+    paths:
+      - "data/community-repos.json"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate community registry schema, OSI license & live GitHub status
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/validate-community.mjs --live

@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 const rootDir = path.resolve(import.meta.dirname, "..");
 const publicDir = path.join(rootDir, "public");
 const latestPath = path.join(rootDir, "data", "latest.json");
+const manifestPath = path.join(rootDir, "data", "catalog", "manifest.json");
 const templatePath = path.join(rootDir, "scripts", "og-template.html");
 const tmpHtml = path.join(rootDir, "scripts", ".og-rendered.tmp.html");
 const tmpPng = path.join(rootDir, "scripts", ".og-rendered.tmp.png");
@@ -19,9 +20,11 @@ const outFaviconIco = path.join(publicDir, "favicon.ico");
 mkdirSync(publicDir, { recursive: true });
 
 const latest = JSON.parse(readFileSync(latestPath, "utf8"));
-const repos = String(latest.stats.repos);
-const orgs = String(latest.stats.orgs);
-const starsK = `${Math.floor(latest.stats.stars / 1000)}K+`;
+const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+const disciplines = String(manifest.stats.disciplines);
+const skills = String(manifest.stats.skills);
+const resources = Number(manifest.stats.resources).toLocaleString("en-US");
+const tools = String(manifest.stats.flagship_tools || latest.stats.repos + (manifest.featured_tools?.length || 0));
 
 const geistWoff = pathToFileURL(
   path.join(rootDir, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
@@ -39,9 +42,10 @@ const fontCss = `
 
 const renderedHtml = readFileSync(templatePath, "utf8")
   .replace("{{FONT_CSS}}", fontCss)
-  .replaceAll("{{REPOS}}", repos)
-  .replaceAll("{{ORGS}}", orgs)
-  .replaceAll("{{STARS}}", starsK);
+  .replaceAll("{{DISCIPLINES}}", disciplines)
+  .replaceAll("{{SKILLS}}", skills)
+  .replaceAll("{{RESOURCES}}", resources)
+  .replaceAll("{{TOOLS}}", tools);
 writeFileSync(tmpHtml, renderedHtml, "utf8");
 
 // Render OG card with headless Chrome
@@ -65,7 +69,7 @@ const iconSvgUrl = pathToFileURL(path.join(publicDir, "favicon.svg")).href;
 const tmpIconHtml = path.join(rootDir, "scripts", ".icon.tmp.html");
 writeFileSync(
   tmpIconHtml,
-  `<!DOCTYPE html><html><body style="margin:0;padding:0;width:180px;height:180px;overflow:hidden;background:#07070a"><img src="${iconSvgUrl}" width="180" height="180" style="display:block"/></body></html>`,
+  `<!DOCTYPE html><html><body style="margin:0;padding:0;width:180px;height:180px;overflow:hidden;background:#050a0c"><img src="${iconSvgUrl}" width="180" height="180" style="display:block"/></body></html>`,
   "utf8"
 );
 execFileSync(

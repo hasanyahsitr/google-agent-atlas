@@ -145,7 +145,13 @@ export function createFooter(callbacks: FooterCallbacks): FooterRefs {
       root.hidden = false;
 
       captionEl.textContent =
-        view === "atlas" ? t.captionAtlas : view === "stack" ? t.captionStack : t.captionPulse;
+        view === "atlas"
+          ? t.captionAtlas
+          : view === "stack"
+            ? t.captionStack
+            : view === "builder"
+              ? t.captionBuilder
+              : t.captionPulse;
       metaEl.textContent = `${t.footerMetaPrefix} · ${snapshotDate} · MIT / Apache-2.0`;
 
       if (exploredCount > 0) {

@@ -1,9 +1,12 @@
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./styles/main.css";
+import manifestData from "../data/catalog/manifest.json";
 import latestData from "../data/latest.json";
 import { I18N } from "./data/i18n";
 import { createAtlasView, type ArchScope } from "./components/AtlasView";
+import { createBuilderView } from "./components/BuilderView";
+import { createCompareModal } from "./components/CompareModal";
 import { createCosmicBackdrop } from "./components/CosmicBackdrop";
 import { createFooter } from "./components/Footer";
 import { createHeader } from "./components/Header";
@@ -24,12 +27,16 @@ import {
 import {
   bindAccessibleTabs,
   getInitialRepoFromUrl,
+  getInitialSkillFromUrl,
   getInitialViewFromUrl,
+  syncSkillUrlState,
   syncUrlState,
 } from "./lib/tabs";
 import { subscribeThemeChanges, toggleColorScheme } from "./lib/theme";
 import type {
   AtlasDataset,
+  CatalogManifest,
+  EcosystemId,
   LayerId,
   Locale,
   PulseSort,
@@ -59,7 +66,8 @@ function saveLocale(locale: Locale): void {
 }
 
 const dataset = latestData as unknown as AtlasDataset;
-const index = buildAtlasIndex(dataset);
+const manifest = manifestData as unknown as CatalogManifest;
+const index = buildAtlasIndex(dataset, manifest.featured_tools);
 
 const state: {
   locale: Locale;
@@ -67,6 +75,7 @@ const state: {
   scope: ArchScope;
   layer: LayerId | "all";
   org: string | "all";
+  ecosystem: EcosystemId | "all";
   stackLang: string;
   onlyNotes: boolean;
   onlyExplored: boolean;
@@ -80,9 +89,10 @@ const state: {
 } = {
   locale: getInitialLocale(),
   view: getInitialViewFromUrl(),
-  scope: "layers",
+  scope: "disciplines",
   layer: "all",
   org: "all",
+  ecosystem: "all",
   stackLang: "all",
   onlyNotes: false,
   onlyExplored: false,
@@ -152,14 +162,16 @@ function hideTooltip(): void {
   tooltip.hidden = true;
 }
 
-const repoSidebar = createRepoSidebar(index, {
-  onToggleExplored(fullName) {
-    state.explored = toggleExplored(fullName);
+const compareModal = createCompareModal(index, announce);
+
+const repoSidebar = createRepoSidebar(index, manifest, {
+  onToggleExplored(key) {
+    state.explored = toggleExplored(key);
     renderChromeAndView();
     return state.explored;
   },
-  onToggleExploreBatch(fullNames) {
-    state.explored = markExploredBatch(fullNames);
+  onToggleExploreBatch(keys) {
+    state.explored = markExploredBatch(keys);
     renderChromeAndView();
     return state.explored;
   },
@@ -167,8 +179,17 @@ const repoSidebar = createRepoSidebar(index, {
     state.openRepo = fullName;
     syncUrlState(state.view, fullName, "push");
   },
+  onNavigateSkill(disciplineId, skillId) {
+    state.openRepo = null;
+    syncSkillUrlState(state.view, disciplineId, skillId, "replace");
+  },
   onSelectStation(stationId, scope) {
-    if (state.view === "atlas") {
+    if (scope === "disciplines") {
+      state.scope = "disciplines";
+      if (state.view !== "atlas") switchView("atlas");
+      else renderChromeAndView();
+      atlasView.selectDiscipline(stationId);
+    } else if (state.view === "atlas") {
       state.scope = scope;
       renderChromeAndView();
       if (scope === "layers") atlasView.filterLayer(stationId as LayerId);
@@ -178,6 +199,14 @@ const repoSidebar = createRepoSidebar(index, {
       renderChromeAndView();
     }
   },
+  onSearchTopic(topic) {
+    if (repoSidebar.isOpen() && window.innerWidth < 1024) repoSidebar.close();
+    searchModal.open(state.locale, topic);
+  },
+  onCompareRepo(fullName) {
+    if (repoSidebar.isOpen() && window.innerWidth < 1024) repoSidebar.close();
+    compareModal.open(state.locale, fullName);
+  },
   onOpenStateChange(open, activeRepo) {
     header.setDrawerOpen(open);
     atlasView.setDrawerState(open, activeRepo);
@@ -185,21 +214,35 @@ const repoSidebar = createRepoSidebar(index, {
   },
   onClose() {
     state.openRepo = null;
-    syncUrlState(state.view, null, "replace");
+    const url = new URL(window.location.href);
+    url.searchParams.delete("discipline");
+    url.searchParams.delete("skill");
+    url.searchParams.delete("repo");
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
   },
   onAnnounce: announce,
 });
 
 function openRepo(fullName: string, urlMode: "push" | "replace" = "push"): void {
-  if (!index.repoMap.has(fullName)) return;
+  if (!index.toolMap.has(fullName)) return;
   state.openRepo = fullName;
   syncUrlState(state.view, fullName, urlMode);
   repoSidebar.open(fullName, state.locale, state.explored);
 }
 
-const searchModal = createSearchModal(index, {
+function openSkill(
+  disciplineId: string,
+  skillId: string,
+  pushHistory = true
+): void {
+  state.openRepo = null;
+  syncSkillUrlState(state.view, disciplineId, skillId, pushHistory ? "push" : "replace");
+  repoSidebar.openSkill(disciplineId, skillId, state.locale, state.explored, pushHistory);
+}
+
+const searchModal = createSearchModal(index, manifest, {
   onSelectRepo(fullName) {
-    if (state.view === "atlas") {
+    if (state.view === "atlas" && state.scope !== "disciplines") {
       atlasView.selectRepo(fullName, false);
     }
     openRepo(fullName, "push");
@@ -228,9 +271,25 @@ const searchModal = createSearchModal(index, {
   onSelectBuilder(login) {
     const b = index.builderMap.get(login);
     if (b && b.repos[0]) {
-      if (state.view === "atlas") atlasView.selectRepo(b.repos[0], false);
+      if (state.view === "atlas" && state.scope !== "disciplines") {
+        atlasView.selectRepo(b.repos[0], false);
+      }
       openRepo(b.repos[0], "push");
     }
+  },
+  onSelectDiscipline(disciplineId) {
+    if (state.view !== "atlas") {
+      state.scope = "disciplines";
+      switchView("atlas");
+    } else {
+      state.scope = "disciplines";
+      renderChromeAndView();
+    }
+    atlasView.selectDiscipline(disciplineId);
+    repoSidebar.openDiscipline(disciplineId, state.locale, state.explored);
+  },
+  onSelectSkill(disciplineId, skillId) {
+    openSkill(disciplineId, skillId, true);
   },
 });
 
@@ -243,7 +302,8 @@ const header = createHeader({
   onResetHome() {
     state.layer = "all";
     state.org = "all";
-    state.scope = "layers";
+    state.ecosystem = "all";
+    state.scope = "disciplines";
     if (repoSidebar.isOpen()) repoSidebar.close();
     switchView("atlas");
   },
@@ -279,13 +339,20 @@ const layerStrip = createLayerStrip(
   }
 );
 
-const atlasView = createAtlasView(index, {
+const atlasView = createAtlasView(index, manifest, {
   onOpenRepo: (name) => openRepo(name, "push"),
   onOpenStation(station, scope) {
-    repoSidebar.openStation(station, scope, state.locale, state.explored);
+    if (scope === "disciplines" && station.discipline) {
+      repoSidebar.openDiscipline(station.discipline.id, state.locale, state.explored);
+    } else {
+      repoSidebar.openStation(station, scope, state.locale, state.explored);
+    }
   },
-  onToggleExplored(fullName) {
-    state.explored = toggleExplored(fullName);
+  onOpenSkill(disciplineId, skillId) {
+    openSkill(disciplineId, skillId, true);
+  },
+  onToggleExplored(key) {
+    state.explored = toggleExplored(key);
     renderChromeAndView();
     return state.explored;
   },
@@ -315,6 +382,10 @@ const stackView = createStackView(index, {
     state.layer = layer;
     renderChromeAndView();
   },
+  onSelectEcosystem(ecosystem) {
+    state.ecosystem = ecosystem;
+    renderStack();
+  },
   onSelectLang(lang) {
     state.stackLang = lang;
     renderStack();
@@ -334,6 +405,7 @@ const stackView = createStackView(index, {
   onResetFilters() {
     state.layer = "all";
     state.org = "all";
+    state.ecosystem = "all";
     state.stackLang = "all";
     state.onlyNotes = false;
     state.onlyExplored = false;
@@ -343,11 +415,21 @@ const stackView = createStackView(index, {
   onOpenStation(station) {
     repoSidebar.openStation(station, "layers", state.locale, state.explored);
   },
+  onOpenCompare() {
+    if (repoSidebar.isOpen() && window.innerWidth < 1024) repoSidebar.close();
+    compareModal.open(state.locale);
+  },
   onModeChange() {
     renderChromeAndView();
   },
   onShowTooltip: showTooltip,
   onHideTooltip: hideTooltip,
+  onAnnounce: announce,
+});
+
+const builderView = createBuilderView(index, manifest, {
+  onOpenRepo: (name) => openRepo(name, "push"),
+  onOpenSkill: (disciplineId, skillId) => openSkill(disciplineId, skillId, true),
   onAnnounce: announce,
 });
 
@@ -388,6 +470,7 @@ function renderStack(): void {
     locale: state.locale,
     layer: state.layer,
     org: state.org,
+    ecosystem: state.ecosystem,
     lang: state.stackLang,
     onlyNotes: state.onlyNotes,
     onlyExplored: state.onlyExplored,
@@ -414,7 +497,7 @@ const contentShell = el(
     id: "content-shell",
     class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-2 space-y-3 relative z-10 flex-1",
   },
-  [layerStrip.root, stackView.panel, pulseView.panel]
+  [layerStrip.root, stackView.panel, builderView.panel, pulseView.panel]
 );
 
 const footerShell = el(
@@ -436,13 +519,14 @@ const appRoot = document.getElementById("app");
 if (appRoot) {
   appRoot.replaceChildren(skipLink, cosmicBackdrop.canvas, header.root, mainEl, liveRegion);
 }
-document.body.append(tooltip, searchModal.dialog, repoSidebar.scrim, repoSidebar.drawer);
+document.body.append(tooltip, searchModal.dialog, compareModal.dialog, repoSidebar.scrim, repoSidebar.drawer);
 
 const tabsController = bindAccessibleTabs(
   header.tabs,
   {
     atlas: atlasView.panel,
     stack: stackView.panel,
+    builder: builderView.panel,
     pulse: pulseView.panel,
   },
   (nextView) => switchView(nextView)
@@ -464,6 +548,7 @@ function renderChromeAndView(): void {
   skipLink.textContent = t.skipToContent;
 
   const isAtlas = state.view === "atlas";
+  const isBuilder = state.view === "builder";
   const isStackRing =
     state.view === "stack" &&
     stackView.getMode() === "ring" &&
@@ -483,7 +568,7 @@ function renderChromeAndView(): void {
       "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[68px] sm:pt-[76px] pb-2 space-y-3 relative z-10 flex-1";
   }
 
-  layerStrip.root.hidden = fullBleedStage;
+  layerStrip.root.hidden = fullBleedStage || isBuilder;
   footerShell.hidden = fullBleedStage;
 
   header.update({
@@ -510,6 +595,8 @@ function renderChromeAndView(): void {
     });
   } else if (state.view === "stack") {
     renderStack();
+  } else if (isBuilder) {
+    builderView.render(state.locale);
   } else {
     renderPulse();
   }
@@ -519,7 +606,7 @@ function renderChromeAndView(): void {
     view: state.view,
     snapshotDate: dataset.snapshot_date,
     exploredCount: getValidExploredCount(),
-    kpis: computeKpis(fullBleedStage ? dataset.repos : filtered, dataset.snapshot_date),
+    kpis: computeKpis(fullBleedStage || isBuilder ? dataset.repos : filtered, dataset.snapshot_date),
   });
 }
 
@@ -527,13 +614,18 @@ function renderChromeAndView(): void {
 window.addEventListener("popstate", () => {
   const nextView = getInitialViewFromUrl();
   const nextRepo = getInitialRepoFromUrl();
+  const nextSkill = getInitialSkillFromUrl();
   if (nextView !== state.view) {
     state.view = nextView;
     hideTooltip();
     if (nextView !== "atlas") atlasView.pause();
     renderChromeAndView();
   }
-  if (nextRepo && index.repoMap.has(nextRepo)) {
+  if (nextSkill.discipline && nextSkill.skill) {
+    openSkill(nextSkill.discipline, nextSkill.skill, false);
+  } else if (nextSkill.discipline) {
+    repoSidebar.openDiscipline(nextSkill.discipline, state.locale, state.explored);
+  } else if (nextRepo && index.toolMap.has(nextRepo)) {
     state.openRepo = nextRepo;
     repoSidebar.open(nextRepo, state.locale, state.explored, false);
   } else if (repoSidebar.isOpen()) {
@@ -552,13 +644,14 @@ document.addEventListener("keydown", (e) => {
     if (searchModal.isOpen()) {
       searchModal.close();
     } else {
+      if (compareModal.isOpen()) compareModal.close();
       if (repoSidebar.isOpen() && window.innerWidth < 1024) repoSidebar.close();
       searchModal.open(state.locale);
     }
     return;
   }
 
-  if (searchModal.isOpen() || typing) return;
+  if (searchModal.isOpen() || compareModal.isOpen() || typing) return;
 
   if (e.key === "/" || (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey)) {
     e.preventDefault();
@@ -626,7 +719,12 @@ if (typeof document !== "undefined" && "fonts" in document) {
   });
 }
 
+const initialSkill = getInitialSkillFromUrl();
 const initialRepo = getInitialRepoFromUrl();
-if (initialRepo && index.repoMap.has(initialRepo)) {
+if (initialSkill.discipline && initialSkill.skill) {
+  openSkill(initialSkill.discipline, initialSkill.skill, false);
+} else if (initialSkill.discipline) {
+  repoSidebar.openDiscipline(initialSkill.discipline, state.locale, state.explored);
+} else if (initialRepo && index.toolMap.has(initialRepo)) {
   openRepo(initialRepo, "replace");
 }

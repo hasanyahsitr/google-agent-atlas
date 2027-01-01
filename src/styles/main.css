@@ -622,3 +622,16 @@ dialog[open]:where(:not([data-closing]))::backdrop {
     background: var(--scrollbar-track);
   }
 }
+
+/* Defer layout/paint for off-screen resource cards inside paginated Skill Library drawers (applied ONLY at index >= 8) */
+.deferred-resource-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 92px;
+}
+
+@supports not (content-visibility: auto) {
+  .deferred-resource-card {
+    contain: layout style paint;
+  }
+}
+

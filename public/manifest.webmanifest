@@ -1,7 +1,7 @@
 {
-  "name": "Google Agent Atlas",
-  "short_name": "Agent Atlas",
-  "description": "Independent live horizon atlas, 5-layer stack blueprint, and daily momentum radar for Google's AI agent ecosystem.",
+  "name": "AI Skill Atlas",
+  "short_name": "Skill Atlas",
+  "description": "Independent AI & agent skill atlas connecting Google, Claude, OpenAI, and open-source skills, courses, repos, and arXiv papers.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#050a0c",
