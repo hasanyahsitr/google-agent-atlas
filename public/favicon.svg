@@ -2,26 +2,26 @@
   <defs>
     <radialGradient id="corona" cx="50%" cy="62%" r="52%">
       <stop offset="0%" stop-color="#fff4e6" stop-opacity="0.72"/>
-      <stop offset="28%" stop-color="#ffba87" stop-opacity="0.42"/>
-      <stop offset="68%" stop-color="#a64a17" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#0f0b18" stop-opacity="0"/>
+      <stop offset="28%" stop-color="#f5b47e" stop-opacity="0.42"/>
+      <stop offset="68%" stop-color="#a34614" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#07070a" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#a64a17" stop-opacity="0"/>
-      <stop offset="25%" stop-color="#ffba87" stop-opacity="0.75"/>
+      <stop offset="0%" stop-color="#a34614" stop-opacity="0"/>
+      <stop offset="25%" stop-color="#f5b47e" stop-opacity="0.75"/>
       <stop offset="50%" stop-color="#fffaf2" stop-opacity="1"/>
-      <stop offset="75%" stop-color="#ffba87" stop-opacity="0.75"/>
-      <stop offset="100%" stop-color="#a64a17" stop-opacity="0"/>
+      <stop offset="75%" stop-color="#f5b47e" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#a34614" stop-opacity="0"/>
     </linearGradient>
     <clipPath id="card">
       <rect width="64" height="64" rx="14"/>
     </clipPath>
   </defs>
   <g clip-path="url(#card)">
-    <rect width="64" height="64" fill="#0f0b18"/>
+    <rect width="64" height="64" fill="#07070a"/>
     <circle cx="32" cy="39" r="34" fill="url(#corona)"/>
-    <circle cx="32" cy="86" r="48" fill="#07050c"/>
-    <circle cx="32" cy="86" r="48" fill="none" stroke="#ffba87" stroke-opacity="0.28" stroke-width="5"/>
+    <circle cx="32" cy="86" r="48" fill="#030305"/>
+    <circle cx="32" cy="86" r="48" fill="none" stroke="#f5b47e" stroke-opacity="0.28" stroke-width="5"/>
     <circle cx="32" cy="86" r="48" fill="none" stroke="url(#rim)" stroke-width="2"/>
     <path d="M32 14 L33.4 35.8 L52 38 L33.4 40.2 L32 54 L30.6 40.2 L12 38 L30.6 35.8 Z" fill="#fffaf2"/>
     <circle cx="32" cy="38" r="2.6" fill="#ffffff"/>

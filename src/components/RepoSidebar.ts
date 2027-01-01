@@ -91,10 +91,10 @@ export function createRepoSidebar(
 
   const body = el("div", { class: "flex-1 overflow-y-auto px-5 py-5 space-y-5 min-h-0" });
 
-  // Sticky footer keeps Clone + primary GitHub CTA always visible above the fold
+  // Sticky footer keeps Clone + primary GitHub CTA always visible above the fold with upward fade
   const footerWrap = el("div", {
     class:
-      "shrink-0 border-t border-[var(--border-subtle)] bg-[var(--panel-solid)] px-5 py-3.5 space-y-2.5",
+      "shrink-0 border-t border-[var(--border-subtle)] bg-[var(--panel-solid)] sidebar-footer-fade px-5 py-3.5 space-y-2.5",
   });
 
   const scrim = el("div", { class: "sidebar-scrim", "aria-hidden": "true" });
@@ -129,7 +129,7 @@ export function createRepoSidebar(
     const t = I18N[locale];
     btn.setAttribute("aria-pressed", String(isDone));
     btn.className = [
-      "inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-medium border cursor-pointer transition-colors shrink-0",
+      "inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[2rem] rounded-lg text-xs font-medium border cursor-pointer transition-colors shrink-0",
       isDone
         ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
         : "border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)]",
@@ -173,7 +173,7 @@ export function createRepoSidebar(
         type: "button",
         "aria-label": t.copyCloneAria(fullName),
         class:
-          "shrink-0 px-2.5 py-1 min-h-[28px] text-xs font-mono rounded-md border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer",
+          "shrink-0 px-2.5 py-1 min-h-[2rem] text-xs font-mono rounded-md border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer",
       },
       [t.rdCopy]
     );
@@ -486,7 +486,7 @@ export function createRepoSidebar(
 
     if (repo.contributors.length > 0) {
       body.appendChild(
-        el("div", { class: "space-y-1.5" }, [
+        el("div", { class: "space-y-2" }, [
           el(
             "h3",
             { class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] m-0" },
@@ -494,9 +494,19 @@ export function createRepoSidebar(
           ),
           el(
             "div",
-            { class: "flex flex-wrap gap-x-3 gap-y-1 text-xs font-mono text-[var(--muted)]" },
+            { class: "flex flex-wrap gap-1.5 text-[11px] font-mono" },
             repo.contributors.map((c) =>
-              el("span", {}, [`@${c.login} (${formatNumber(c.commits, locale)})`])
+              el(
+                "a",
+                {
+                  href: safeGithubUrl(`https://github.com/${c.login}`),
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  class:
+                    "inline-flex items-center gap-1 px-2 py-1 min-h-[1.75rem] rounded-md border border-[var(--border-subtle)] bg-[var(--subtle)] text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] transition-colors",
+                },
+                [`@${c.login} · ${formatNumber(c.commits, locale)}`]
+              )
             )
           ),
         ])

@@ -77,6 +77,8 @@ export function createAtlasView(
   let wheelAccum = 0;
   let wheelTimer: number | null = null;
 
+  let hoverStationIdx: number | null = null;
+
   // Cached layout measurements (updated on resize / DOM sync, never inside 60fps draw)
   let stageW = 0;
   let stageH = 0;
@@ -85,12 +87,22 @@ export function createAtlasView(
   let hitStations: HitStation[] = [];
 
   // === Centered serene focus stage ===
+  const eyebrowEl = el(
+    "div",
+    {
+      id: "arch-hero-eyebrow",
+      class:
+        "font-mono text-[10.5px] sm:text-[11px] uppercase tracking-[0.14em] text-[var(--muted)] text-center px-4",
+    },
+    [""]
+  );
+
   const titleEl = el(
     "h1",
     {
       id: "arch-hero-title",
       class:
-        "font-display text-[clamp(1.95rem,5vw,4.3rem)] text-[var(--ink)] text-center m-0 max-w-[900px] px-4",
+        "font-display text-[clamp(1.85rem,1.15rem+3.1vw,4.1rem)] text-[var(--ink)] text-center m-0 max-w-[900px] px-4",
     },
     ["Google Agent Atlas"]
   );
@@ -111,7 +123,7 @@ export function createAtlasView(
     {
       id: "arch-hero-sub",
       class:
-        "text-[13.5px] sm:text-[16.5px] leading-[1.45] text-[var(--mid)] text-center max-w-[560px] m-0 text-balance px-4",
+        "text-[13.5px] sm:text-[16px] leading-[1.5] text-[var(--mid)] text-center max-w-[560px] m-0 text-balance px-4",
     },
     [subTextEl]
   );
@@ -122,18 +134,33 @@ export function createAtlasView(
       "pointer-events-auto flex items-center justify-center flex-wrap gap-1.5 sm:gap-2 max-w-[780px] px-3 sm:px-4 pt-0.5",
   });
 
-  const legendEl = el(
+  // Reserved single-line whisper caption (zero layout shift on hover/focus)
+  const whisperEl = el(
     "div",
     {
-      hidden: true,
+      id: "arch-whisper",
       class:
-        "flex items-center justify-center gap-1.5 text-[11px] font-mono text-[var(--muted)] pt-0.5",
+        "min-h-[1.375rem] max-w-[680px] w-full px-4 flex items-center justify-center gap-1.5 text-[11.5px] text-[var(--muted)] text-center overflow-hidden",
     },
-    [
-      el("span", { class: "w-1.5 h-1.5 rounded-full bg-[var(--accent)]", "aria-hidden": "true" }),
-      el("span", {}, [""]),
-    ]
+    []
   );
+
+  let defaultWhisperNodes: Node[] = [];
+  function restoreWhisper(): void {
+    whisperEl.replaceChildren(...defaultWhisperNodes);
+  }
+  function showRepoWhisper(fullName: string, desc: string): void {
+    whisperEl.replaceChildren(
+      el(
+        "span",
+        { class: "truncate font-sans" },
+        [
+          el("span", { class: "font-mono text-[var(--accent)] mr-1.5" }, [fullName]),
+          el("span", { class: "text-[var(--mid)]" }, [`— ${desc}`]),
+        ]
+      )
+    );
+  }
 
   const prevBtn = el(
     "button",
@@ -171,23 +198,26 @@ export function createAtlasView(
     ]
   );
 
-  const navHint = el("span", {
-    class: "text-[11px] font-mono text-[var(--muted)] tracking-wide px-1 whitespace-nowrap",
+  const navHintDesktop = el("span", {
+    class: "hidden sm:inline text-[11px] font-mono text-[var(--muted)] tracking-wide px-1 whitespace-nowrap",
+  });
+  const navHintMobile = el("span", {
+    class: "sm:hidden text-[11px] font-mono text-[var(--muted)] tracking-wide px-1 whitespace-nowrap",
   });
 
   const navRow = el(
     "div",
-    { class: "pointer-events-auto flex items-center justify-center gap-2 pt-1.5" },
-    [prevBtn, navHint, nextBtn]
+    { class: "pointer-events-auto flex items-center justify-center gap-2 pt-1" },
+    [prevBtn, navHintDesktop, navHintMobile, nextBtn]
   );
 
   const focusStage = el(
     "div",
     {
       class:
-        "arch-focus relative z-10 pointer-events-none flex flex-col items-center gap-2.5 sm:gap-3 pt-[68px] sm:pt-[14vh] pb-[180px] sm:pb-[240px]",
+        "arch-focus relative z-10 pointer-events-none flex flex-col items-center gap-2.5 sm:gap-3 pt-[64px] sm:pt-[11vh] pb-[155px] sm:pb-[215px]",
     },
-    [titleEl, subEl, chipsWrap, legendEl, navRow]
+    [eyebrowEl, titleEl, subEl, chipsWrap, whisperEl, navRow]
   );
 
   const canvas = el("canvas", {
@@ -269,6 +299,10 @@ export function createAtlasView(
     lastRenderedKey = key;
 
     canvas.setAttribute("aria-label", t.atlasCanvasAria);
+    eyebrowEl.textContent =
+      currentState.scope === "layers"
+        ? t.eyebrowLayer(idx + 1, stations.length)
+        : t.eyebrowOrg(idx + 1, stations.length);
     titleEl.textContent = st.title;
     subTextEl.textContent = st.subtitle;
 
@@ -280,7 +314,8 @@ export function createAtlasView(
       subEl.replaceChildren(subTextEl);
     }
 
-    navHint.textContent = t.navHint(idx + 1, stations.length);
+    navHintDesktop.textContent = t.navHint(idx + 1, stations.length);
+    navHintMobile.textContent = t.navHintMobile(idx + 1, stations.length);
     prevBtn.setAttribute("aria-label", t.prevStation);
     nextBtn.setAttribute("aria-label", t.nextStation);
 
@@ -290,14 +325,19 @@ export function createAtlasView(
       const hasNote = getCuratorNote(repo.full_name) !== null;
       if (hasNote) anyNote = true;
       const isDone = currentState.explored.has(repo.full_name);
+      const desc = currentState.locale === "tr" ? repo.desc_tr : repo.desc_en;
 
       const chip = el(
         "button",
         {
           type: "button",
           "data-repo": repo.full_name,
-          class:
+          class: [
             "skill-chip inline-flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-3 sm:py-[7px] text-left cursor-pointer",
+            hasNote ? "skill-chip-noted" : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
         },
         [
           isDone
@@ -338,12 +378,23 @@ export function createAtlasView(
         ]
       );
       chip.addEventListener("click", () => callbacks.onOpenRepo(repo.full_name));
+      chip.addEventListener("mouseenter", () => showRepoWhisper(repo.full_name, desc));
+      chip.addEventListener("mouseleave", restoreWhisper);
+      chip.addEventListener("focus", () => showRepoWhisper(repo.full_name, desc));
+      chip.addEventListener("blur", restoreWhisper);
       chipsWrap.appendChild(chip);
     }
 
-    legendEl.hidden = !anyNote;
-    const legendLabel = legendEl.lastElementChild;
-    if (legendLabel) legendLabel.textContent = t.curatorDotLegend;
+    defaultWhisperNodes = anyNote
+      ? [
+          el("span", {
+            class: "w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0",
+            "aria-hidden": "true",
+          }),
+          el("span", { class: "font-mono text-[11px] text-[var(--muted)]" }, [t.curatorDotLegend]),
+        ]
+      : [];
+    restoreWhisper();
 
     measureLayout();
     if (announce) {
@@ -447,94 +498,118 @@ export function createAtlasView(
 
     const R = tiny ? Math.max(540, W * 1.45) : tablet ? Math.max(820, W * 1.1) : Math.max(980, W * 0.88);
     const crestY = Math.max(
-      tiny ? navBottom + 42 : navBottom + 72,
-      H * (tiny ? 0.72 : 0.67)
+      tiny ? navBottom + 28 : navBottom + 48,
+      H * (tiny ? 0.68 : 0.66)
     );
     const cy = crestY + R;
 
     // 1) Wide warm solar-amber atmospheric corona (pure radial gradient — zero ctx.filter)
     ctx.save();
-    const coronaRadius = Math.min(W * 0.56, 620);
+    const coronaRadius = Math.min(W * 0.58, 660);
     const corona = ctx.createRadialGradient(cx, crestY + 10, 6, cx, crestY + 10, coronaRadius);
     if (pal.dark) {
-      corona.addColorStop(0, "rgba(255, 244, 232, 0.40)");
-      corona.addColorStop(0.11, "rgba(255, 162, 92, 0.30)");
-      corona.addColorStop(0.32, "rgba(188, 76, 32, 0.13)");
-      corona.addColorStop(0.65, "rgba(74, 34, 48, 0.04)");
-      corona.addColorStop(1, "rgba(15, 11, 24, 0)");
+      corona.addColorStop(0, "rgba(255, 246, 234, 0.44)");
+      corona.addColorStop(0.11, "rgba(255, 154, 82, 0.30)");
+      corona.addColorStop(0.32, "rgba(176, 62, 22, 0.12)");
+      corona.addColorStop(0.65, "rgba(58, 28, 26, 0.035)");
+      corona.addColorStop(1, "rgba(7, 7, 10, 0)");
     } else {
-      corona.addColorStop(0, "rgba(255, 236, 212, 0.65)");
-      corona.addColorStop(0.18, "rgba(196, 98, 42, 0.22)");
-      corona.addColorStop(0.45, "rgba(166, 74, 23, 0.07)");
-      corona.addColorStop(1, "rgba(245, 242, 236, 0)");
+      corona.addColorStop(0, "rgba(255, 238, 214, 0.62)");
+      corona.addColorStop(0.18, "rgba(196, 98, 42, 0.18)");
+      corona.addColorStop(0.45, "rgba(163, 70, 20, 0.06)");
+      corona.addColorStop(1, "rgba(246, 243, 237, 0)");
     }
     ctx.fillStyle = corona;
     ctx.fillRect(0, Math.max(0, crestY - coronaRadius), W, coronaRadius + 160);
     ctx.restore();
 
-    // 2) Opaque planetary body cleanly occluding background star dust
+    // 2) Opaque obsidian planetary dome cleanly occluding background star dust
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    const bodyGrad = ctx.createLinearGradient(cx, crestY, cx, Math.min(H, crestY + 340));
+    const bodyGrad = ctx.createLinearGradient(cx, crestY, cx, Math.min(H, crestY + 360));
     if (pal.dark) {
-      bodyGrad.addColorStop(0, "#100c18");
-      bodyGrad.addColorStop(0.28, "#090710");
-      bodyGrad.addColorStop(1, "#06040b");
+      bodyGrad.addColorStop(0, "#0a090d");
+      bodyGrad.addColorStop(0.28, "#050507");
+      bodyGrad.addColorStop(1, "#030305");
     } else {
-      bodyGrad.addColorStop(0, "#ede8de");
-      bodyGrad.addColorStop(1, "#e5dfd3");
+      bodyGrad.addColorStop(0, "#ece7dc");
+      bodyGrad.addColorStop(1, "#e2dcd0");
     }
     ctx.fillStyle = bodyGrad;
     ctx.fill();
     ctx.restore();
 
-    // 3) Subtle astronomical hairlines inside planet shadow
+    // 3) Subtle astronomical hairlines & degree ticks inside planet shadow
+    const rimSpan = 0.62;
     ctx.save();
     [R - 72, R - 148].forEach((rr, idx) => {
       if (rr < 100) return;
       ctx.beginPath();
       ctx.arc(cx, cy, rr, -Math.PI * 0.85, -Math.PI * 0.15);
       ctx.strokeStyle = pal.dark
-        ? `rgba(255, 198, 150, ${idx === 0 ? 0.08 : 0.045})`
-        : `rgba(20, 17, 26, ${idx === 0 ? 0.09 : 0.05})`;
+        ? `rgba(245, 180, 126, ${idx === 0 ? 0.075 : 0.04})`
+        : `rgba(20, 18, 22, ${idx === 0 ? 0.095 : 0.05})`;
       ctx.lineWidth = 0.8;
       ctx.setLineDash(idx === 1 ? [2, 6] : []);
       ctx.stroke();
     });
     ctx.setLineDash([]);
+
+    // Delicate astronomical degree ticks curving inward along the visible rim arc
+    const tickStep = 0.025;
+    const tickMax = rimSpan * 0.96;
+    const numSteps = Math.floor(tickMax / tickStep);
+    ctx.lineWidth = 0.85;
+    for (let k = -numSteps; k <= numSteps; k++) {
+      const da = k * tickStep;
+      const ang = ZENITH_ANGLE + da;
+      const isMajor = Math.abs(k) % 4 === 0;
+      const innerOffset = isMajor ? 8 : 4;
+      const fade = Math.max(0, 1 - Math.pow(Math.abs(da) / tickMax, 1.8));
+      const xOuter = cx + Math.cos(ang) * (R - 2);
+      const yOuter = cy + Math.sin(ang) * (R - 2);
+      const xInner = cx + Math.cos(ang) * (R - 2 - innerOffset);
+      const yInner = cy + Math.sin(ang) * (R - 2 - innerOffset);
+      ctx.beginPath();
+      ctx.moveTo(xOuter, yOuter);
+      ctx.lineTo(xInner, yInner);
+      ctx.strokeStyle = pal.dark
+        ? `rgba(245, 180, 126, ${(0.14 * fade).toFixed(3)})`
+        : `rgba(20, 18, 22, ${(0.14 * fade).toFixed(3)})`;
+      ctx.stroke();
+    }
     ctx.restore();
 
     // 4) Safari-safe multi-pass concentric translucent solar rim (NO ctx.filter blur!)
-    const rimSpan = 0.62;
     ctx.save();
     const makeRimGrad = (alphaScale: number) => {
       const g = ctx.createLinearGradient(cx - W * 0.45, crestY, cx + W * 0.45, crestY);
       if (pal.dark) {
-        g.addColorStop(0, "rgba(180, 74, 32, 0)");
+        g.addColorStop(0, "rgba(176, 62, 22, 0)");
         g.addColorStop(0.2, `rgba(218, 98, 44, ${(0.34 * alphaScale).toFixed(3)})`);
-        g.addColorStop(0.5, `rgba(255, 198, 144, ${(0.94 * alphaScale).toFixed(3)})`);
+        g.addColorStop(0.5, `rgba(245, 186, 134, ${(0.95 * alphaScale).toFixed(3)})`);
         g.addColorStop(0.8, `rgba(218, 98, 44, ${(0.34 * alphaScale).toFixed(3)})`);
-        g.addColorStop(1, "rgba(180, 74, 32, 0)");
+        g.addColorStop(1, "rgba(176, 62, 22, 0)");
       } else {
-        g.addColorStop(0, "rgba(166, 74, 23, 0)");
-        g.addColorStop(0.5, `rgba(166, 74, 23, ${(0.75 * alphaScale).toFixed(3)})`);
-        g.addColorStop(1, "rgba(166, 74, 23, 0)");
+        g.addColorStop(0, "rgba(163, 70, 20, 0)");
+        g.addColorStop(0.5, `rgba(163, 70, 20, ${(0.82 * alphaScale).toFixed(3)})`);
+        g.addColorStop(1, "rgba(163, 70, 20, 0)");
       }
       return g;
     };
 
     const passes = pal.dark
       ? [
-          { w: 28, a: 0.10 },
+          { w: 30, a: 0.1 },
           { w: 16, a: 0.18 },
           { w: 8, a: 0.34 },
           { w: 2.6, a: 0.92 },
         ]
       : [
-          { w: 14, a: 0.12 },
-          { w: 6, a: 0.25 },
-          { w: 2, a: 0.72 },
+          { w: 12, a: 0.1 },
+          { w: 5, a: 0.22 },
+          { w: 1.8, a: 0.85 },
         ];
 
     for (const p of passes) {
@@ -545,7 +620,7 @@ export function createAtlasView(
       ctx.stroke();
     }
 
-    // Incandescent razor-thin white-gold inner core
+    // Incandescent razor-thin inner rim highlight
     const rimCore = ctx.createLinearGradient(cx - W * 0.36, crestY, cx + W * 0.36, crestY);
     if (pal.dark) {
       rimCore.addColorStop(0, "rgba(255, 250, 240, 0)");
@@ -554,59 +629,59 @@ export function createAtlasView(
       rimCore.addColorStop(0.72, "rgba(255, 224, 194, 0.45)");
       rimCore.addColorStop(1, "rgba(255, 250, 240, 0)");
     } else {
-      rimCore.addColorStop(0, "rgba(255, 246, 234, 0)");
-      rimCore.addColorStop(0.5, "rgba(255, 246, 234, 0.92)");
-      rimCore.addColorStop(1, "rgba(255, 246, 234, 0)");
+      rimCore.addColorStop(0, "rgba(255, 248, 238, 0)");
+      rimCore.addColorStop(0.5, "rgba(255, 248, 238, 0.95)");
+      rimCore.addColorStop(1, "rgba(255, 248, 238, 0)");
     }
     ctx.beginPath();
     ctx.arc(cx, cy, R, ZENITH_ANGLE - rimSpan * 0.9, ZENITH_ANGLE + rimSpan * 0.9);
     ctx.strokeStyle = rimCore;
-    ctx.lineWidth = 1.25;
+    ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.restore();
 
-    // 5) Crisp anamorphic 4-point cross star flare at zenith crest
+    // 5) Crisp anamorphic 4-point optical diffraction cross-flare at zenith crest
     if (pal.dark) {
       ctx.save();
-      const hLen = tiny ? 105 : 190;
+      const hLen = tiny ? 115 : 210;
       const hGrad = ctx.createLinearGradient(cx - hLen, crestY, cx + hLen, crestY);
       hGrad.addColorStop(0, "rgba(255, 244, 232, 0)");
-      hGrad.addColorStop(0.35, "rgba(255, 200, 152, 0.35)");
+      hGrad.addColorStop(0.35, "rgba(245, 188, 140, 0.36)");
       hGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.98)");
-      hGrad.addColorStop(0.65, "rgba(255, 200, 152, 0.35)");
+      hGrad.addColorStop(0.65, "rgba(245, 188, 140, 0.36)");
       hGrad.addColorStop(1, "rgba(255, 244, 232, 0)");
       ctx.fillStyle = hGrad;
       ctx.fillRect(cx - hLen, crestY - 1, hLen * 2, 2);
 
-      const vLen = tiny ? 48 : 82;
+      const vLen = tiny ? 54 : 96;
       const vGrad = ctx.createLinearGradient(cx, crestY - vLen, cx, crestY + vLen * 0.72);
-      vGrad.addColorStop(0, "rgba(218, 232, 255, 0)");
-      vGrad.addColorStop(0.48, "rgba(235, 244, 255, 0.35)");
-      vGrad.addColorStop(0.58, "rgba(255, 255, 255, 0.95)");
-      vGrad.addColorStop(0.75, "rgba(255, 214, 180, 0.25)");
-      vGrad.addColorStop(1, "rgba(255, 214, 180, 0)");
+      vGrad.addColorStop(0, "rgba(224, 236, 255, 0)");
+      vGrad.addColorStop(0.45, "rgba(238, 245, 255, 0.42)");
+      vGrad.addColorStop(0.58, "rgba(255, 255, 255, 0.97)");
+      vGrad.addColorStop(0.76, "rgba(245, 198, 160, 0.25)");
+      vGrad.addColorStop(1, "rgba(245, 198, 160, 0)");
       ctx.fillStyle = vGrad;
       ctx.fillRect(cx - 0.9, crestY - vLen, 1.8, vLen * 1.72);
 
       const core = ctx.createRadialGradient(cx, crestY, 0, cx, crestY, 26);
       core.addColorStop(0, "rgba(255, 255, 255, 1)");
-      core.addColorStop(0.28, "rgba(255, 232, 210, 0.55)");
-      core.addColorStop(1, "rgba(255, 180, 120, 0)");
+      core.addColorStop(0.28, "rgba(255, 232, 210, 0.56)");
+      core.addColorStop(1, "rgba(245, 174, 118, 0)");
       ctx.fillStyle = core;
       ctx.beginPath();
       ctx.arc(cx, crestY, 26, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     } else {
-      // Gentle warm zenith crest glint in archival light theme
+      // Gentle copperplate zenith crest glint in archival light theme
       ctx.save();
-      const crest = ctx.createRadialGradient(cx, crestY, 0, cx, crestY, 22);
-      crest.addColorStop(0, "rgba(255, 250, 242, 0.95)");
-      crest.addColorStop(0.35, "rgba(166, 74, 23, 0.28)");
-      crest.addColorStop(1, "rgba(166, 74, 23, 0)");
+      const crest = ctx.createRadialGradient(cx, crestY, 0, cx, crestY, 20);
+      crest.addColorStop(0, "rgba(255, 251, 244, 0.96)");
+      crest.addColorStop(0.35, "rgba(163, 70, 20, 0.26)");
+      crest.addColorStop(1, "rgba(163, 70, 20, 0)");
       ctx.fillStyle = crest;
       ctx.beginPath();
-      ctx.arc(cx, crestY, 22, 0, Math.PI * 2);
+      ctx.arc(cx, crestY, 20, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -619,6 +694,7 @@ export function createAtlasView(
     const activeIdx = getActiveIndex();
     const t = I18N[currentState.locale];
     const hitHalfW = tiny ? Math.min(72, Math.floor((W / 3) * 0.48)) : tablet ? 90 : 96;
+    const isLayers = currentState.scope === "layers";
 
     for (let i = 0; i < count; i++) {
       const st = stations[i];
@@ -630,15 +706,18 @@ export function createAtlasView(
       const x = cx + Math.cos(a) * R;
       const y = cy + Math.sin(a) * R;
       const isActive = i === activeIdx && Math.abs(orbitPos - Math.round(orbitPos)) < 0.35;
+      const isHovered = !isActive && hoverStationIdx === i;
 
+      // Active zenith station uses concise shortTitle on layers to avoid repeating the giant H1 above
+      const rawLabel = isActive && isLayers ? st.shortTitle : st.title;
       const labelText = tiny
         ? st.shortTitle.length > 15
           ? `${st.shortTitle.slice(0, 14)}…`
           : st.shortTitle
-        : st.title;
+        : rawLabel;
 
       ctx.save();
-      ctx.font = `${isActive ? "600" : "500"} ${tiny ? 11.5 : 13.5}px -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif`;
+      ctx.font = `${isActive || isHovered ? "600" : "500"} ${tiny ? 11.5 : 13}px "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif`;
       const textW = ctx.measureText(labelText).width;
       // Skip any non-active flanking label that would clip past viewport edges
       if (!isActive && (x - textW / 2 < 10 || x + textW / 2 > W - 10)) {
@@ -648,28 +727,43 @@ export function createAtlasView(
 
       const alpha = Math.max(0, Math.min(1, 1 - Math.pow(absD / (maxVisibleD + 0.4), 1.9)));
 
+      // Delicate radial highlight tick for hovered flanking stations
+      if (isHovered) {
+        const tx = cx + Math.cos(a) * (R - 14);
+        const ty = cy + Math.sin(a) * (R - 14);
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(tx, ty);
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.4;
+        ctx.globalAlpha = 0.85;
+        ctx.stroke();
+      }
+
       // Delicate rim dot on flanking stations (and light-mode active crest)
       if (!isActive || !pal.dark) {
-        ctx.globalAlpha = alpha * (isActive ? 0.95 : 0.65);
+        ctx.globalAlpha = isHovered ? 1 : alpha * (isActive ? 0.96 : 0.7);
         ctx.beginPath();
-        ctx.arc(x, y, isActive ? 3.2 : 2, 0, Math.PI * 2);
-        ctx.fillStyle = isActive ? pal.accent : pal.mid;
+        ctx.arc(x, y, isActive ? 3.2 : isHovered ? 3.4 : 2, 0, Math.PI * 2);
+        ctx.fillStyle = isActive || isHovered ? pal.accent : pal.mid;
         ctx.fill();
       }
 
       const labelY = y + (tiny ? 22 : 30);
       ctx.textAlign = "center";
       ctx.textBaseline = "top";
-      ctx.fillStyle = isActive ? pal.ink : pal.mid;
-      ctx.globalAlpha = alpha * (isActive ? 1 : pal.dark ? 0.85 : 0.88);
+      ctx.fillStyle = isActive || isHovered ? pal.ink : pal.mid;
+      ctx.globalAlpha = isActive || isHovered ? 1 : alpha * (pal.dark ? 0.85 : 0.9);
       ctx.fillText(labelText, x, labelY);
 
       const metaStr = tiny
         ? t.repoCount(st.count)
-        : `${st.count} · ★ ${formatNumber(st.stars, currentState.locale)}`;
-      ctx.font = `400 11px ui-monospace, SFMono-Regular, Menlo, monospace`;
-      ctx.fillStyle = isActive ? pal.accent : pal.muted;
-      ctx.globalAlpha = alpha * (isActive ? 0.96 : pal.dark ? 0.78 : 0.82);
+        : isActive && isLayers
+          ? `${t.repoCount(st.count)} · ★ ${formatNumber(st.stars, currentState.locale)}`
+          : `${st.count} · ★ ${formatNumber(st.stars, currentState.locale)}`;
+      ctx.font = `400 11px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.fillStyle = isActive || isHovered ? pal.accent : pal.muted;
+      ctx.globalAlpha = isActive || isHovered ? 0.98 : alpha * (pal.dark ? 0.78 : 0.86);
       ctx.fillText(metaStr, x, labelY + 19);
       ctx.restore();
 
@@ -721,6 +815,7 @@ export function createAtlasView(
       velocity = (-stepDx / pxPerStation) * (16 / dt) * 0.65;
       lastDragX = e.clientX;
       lastDragTs = now;
+      if (hoverStationIdx !== null) hoverStationIdx = null;
       syncFocusDom(false, false);
       draw();
       return;
@@ -729,10 +824,23 @@ export function createAtlasView(
     const rect = canvas.getBoundingClientRect();
     const mx = e.clientX - rect.left;
     const my = e.clientY - rect.top;
-    const over = hitStations.some(
+    const hit = hitStations.find(
       (h) => mx >= h.x && mx <= h.x + h.w && my >= h.y && my <= h.y + h.h
     );
-    canvas.classList.toggle("is-hovering", over);
+    const nextHover = hit ? hit.idx : null;
+    canvas.classList.toggle("is-hovering", nextHover !== null);
+    if (nextHover !== hoverStationIdx) {
+      hoverStationIdx = nextHover;
+      draw();
+    }
+  });
+
+  canvas.addEventListener("pointerleave", () => {
+    canvas.classList.remove("is-hovering");
+    if (hoverStationIdx !== null) {
+      hoverStationIdx = null;
+      draw();
+    }
   });
 
   const finishDrag = (e: PointerEvent, allowClick: boolean) => {

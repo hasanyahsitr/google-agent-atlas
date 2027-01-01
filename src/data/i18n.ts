@@ -30,13 +30,26 @@ export interface Dictionary {
   sidebarSearchPlaceholder: string;
   sidebarSearchAria: string;
   atlasCanvasAria: string;
+  eyebrowLayer: (idx: number, total: number) => string;
+  eyebrowOrg: (idx: number, total: number) => string;
   navHint: (idx: number, total: number) => string;
+  navHintMobile: (idx: number, total: number) => string;
   prevStation: string;
   nextStation: string;
   curatorDotLegend: string;
   archivedBadge: string;
   stackHeading: string;
+  stackSubtitle: string;
+  notesCountLabel: (n: number) => string;
+  connectionsCount: (n: number) => string;
   pulseHeading: string;
+  pulseSubtitle: string;
+  pulseKpiActive7: string;
+  pulseKpiStars: string;
+  pulseKpiReleases: string;
+  pulseKpiNew: string;
+  pulseCadenceLabel: string;
+  searchHints: string;
   captionStack: string;
   captionPulse: string;
   kpiRepos: string;
@@ -163,13 +176,30 @@ export const I18N: Record<Locale, Dictionary> = {
     sidebarSearchAria: "Filter repositories",
     atlasCanvasAria:
       "Interactive warm solar-eclipse horizon wheel showing Google agent layers and organizations. Drag horizontally, scroll, or use arrow keys to navigate.",
+    eyebrowLayer: (idx, total) =>
+      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Architectural Layer`,
+    eyebrowOrg: (idx, total) =>
+      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Google Organization`,
     navHint: (idx, total) => `${idx} / ${total} · drag or ← →`,
+    navHintMobile: (idx, total) => `${idx} / ${total} · swipe`,
     prevStation: "Previous section",
     nextStation: "Next section",
     curatorDotLegend: "Curator's Field Note",
     archivedBadge: "Archived",
-    stackHeading: "Architectural Stack Blueprint and Curator's Field Notes",
-    pulseHeading: "Live Repository Momentum Radar",
+    stackHeading: "Stack Blueprint",
+    stackSubtitle:
+      "Five architectural layers paired with engineering notes from real production builds.",
+    notesCountLabel: (n) => `${n} field ${n === 1 ? "note" : "notes"}`,
+    connectionsCount: (n) => `${n} ${n === 1 ? "link" : "links"}`,
+    pulseHeading: "Momentum Radar",
+    pulseSubtitle:
+      "Daily GitHub telemetry across official Google agent repositories and organizations.",
+    pulseKpiActive7: "Active ≤7d",
+    pulseKpiStars: "Total Stars",
+    pulseKpiReleases: "Tagged Releases",
+    pulseKpiNew: "New in Orgs",
+    pulseCadenceLabel: "Push Cadence",
+    searchHints: "↑↓ Navigate · ↵ Open · Esc Close",
     captionStack:
       "Complete 5-layer architectural blueprint covering Skills, Foundation, Infra, Security, and Kits — enriched with experience-backed Curator's Field Notes by @hasanyahsitr.",
     captionPulse:
@@ -301,13 +331,30 @@ export const I18N: Record<Locale, Dictionary> = {
     sidebarSearchAria: "Repoları filtrele",
     atlasCanvasAria:
       "Google ajan katmanlarını ve organizasyonlarını gösteren etkileşimli solar-eclipse ufuk çarkı. Gezinmek için yatay sürükleyin, kaydırın veya ok tuşlarını kullanın.",
+    eyebrowLayer: (idx, total) =>
+      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Mimari Katman`,
+    eyebrowOrg: (idx, total) =>
+      `${String(idx).padStart(2, "0")} / ${String(total).padStart(2, "0")} · Google Organizasyonu`,
     navHint: (idx, total) => `${idx} / ${total} · sürükle veya ← →`,
+    navHintMobile: (idx, total) => `${idx} / ${total} · kaydır`,
     prevStation: "Önceki bölüm",
     nextStation: "Sonraki bölüm",
     curatorDotLegend: "Küratör Saha Notu",
     archivedBadge: "Arşivlendi",
-    stackHeading: "Mimari Yığın Haritası ve Küratör Saha Notları",
-    pulseHeading: "Canlı Repo İvme Radarı",
+    stackHeading: "Mimari Yığın",
+    stackSubtitle:
+      "Gerçek geliştirme deneyiminden saha notlarıyla zenginleştirilmiş 5 mimari katman.",
+    notesCountLabel: (n) => `${n} saha notu`,
+    connectionsCount: (n) => `${n} bağlantı`,
+    pulseHeading: "İvme Radarı",
+    pulseSubtitle:
+      "Resmi Google ajan repoları ve organizasyonlarında günlük GitHub telemetrisi.",
+    pulseKpiActive7: "Aktif ≤7g",
+    pulseKpiStars: "Toplam Yıldız",
+    pulseKpiReleases: "Sürüm Etiketi",
+    pulseKpiNew: "Yeni Keşif",
+    pulseCadenceLabel: "Push Dağılımı",
+    searchHints: "↑↓ Gezin · ↵ Aç · Esc Kapat",
     captionStack:
       "Yetenekler, Temel, Altyapı & SDK, Güvenlik ve Kitler & Live katmanlarında tam mimari harita — @hasanyahsitr tarafından hazırlanan saha deneyimi notlarıyla birlikte.",
     captionPulse:

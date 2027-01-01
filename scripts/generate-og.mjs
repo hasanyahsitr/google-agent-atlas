@@ -23,7 +23,22 @@ const repos = String(latest.stats.repos);
 const orgs = String(latest.stats.orgs);
 const starsK = `${Math.floor(latest.stats.stars / 1000)}K+`;
 
+const geistWoff = pathToFileURL(
+  path.join(rootDir, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+).href;
+const geistMonoWoff = pathToFileURL(
+  path.join(
+    rootDir,
+    "node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2"
+  )
+).href;
+const fontCss = `
+  @font-face { font-family: "Geist Variable"; src: url("${geistWoff}") format("woff2"); font-weight: 100 900; font-display: block; }
+  @font-face { font-family: "Geist Mono Variable"; src: url("${geistMonoWoff}") format("woff2"); font-weight: 100 900; font-display: block; }
+`;
+
 const renderedHtml = readFileSync(templatePath, "utf8")
+  .replace("{{FONT_CSS}}", fontCss)
   .replaceAll("{{REPOS}}", repos)
   .replaceAll("{{ORGS}}", orgs)
   .replaceAll("{{STARS}}", starsK);
@@ -50,7 +65,7 @@ const iconSvgUrl = pathToFileURL(path.join(publicDir, "favicon.svg")).href;
 const tmpIconHtml = path.join(rootDir, "scripts", ".icon.tmp.html");
 writeFileSync(
   tmpIconHtml,
-  `<!DOCTYPE html><html><body style="margin:0;padding:0;width:180px;height:180px;overflow:hidden;background:#0f0b18"><img src="${iconSvgUrl}" width="180" height="180" style="display:block"/></body></html>`,
+  `<!DOCTYPE html><html><body style="margin:0;padding:0;width:180px;height:180px;overflow:hidden;background:#07070a"><img src="${iconSvgUrl}" width="180" height="180" style="display:block"/></body></html>`,
   "utf8"
 );
 execFileSync(

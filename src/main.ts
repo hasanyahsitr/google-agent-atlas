@@ -1,3 +1,5 @@
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./styles/main.css";
 import latestData from "../data/latest.json";
 import { I18N } from "./data/i18n";
@@ -400,7 +402,7 @@ function renderChromeAndView(): void {
   contentShell.style.display = isAtlas ? "" : "";
   contentShell.className = isAtlas
     ? "max-w-[1440px] w-full mx-auto px-3 sm:px-6 h-0 overflow-hidden relative z-10"
-    : "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-10 space-y-3 relative z-10 flex-1";
+    : "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[68px] sm:pt-[76px] pb-10 space-y-3 relative z-10 flex-1";
   layerStrip.root.hidden = isAtlas;
 
   header.update({
@@ -524,6 +526,13 @@ window.addEventListener("storage", (e) => {
 });
 
 renderChromeAndView();
+
+if (typeof document !== "undefined" && "fonts" in document) {
+  void document.fonts.ready.then(() => {
+    atlasView.redraw();
+    pulseView.redraw();
+  });
+}
 
 const initialRepo = getInitialRepoFromUrl();
 if (initialRepo && index.repoMap.has(initialRepo)) {

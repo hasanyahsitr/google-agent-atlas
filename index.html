@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0f0b18" />
+  <meta name="theme-color" content="#07070a" />
   <script>
     try {
       var s = localStorage.getItem("atlas-color-scheme");
       if (s === "light" || s === "dark") {
         document.querySelector('meta[name="color-scheme"]').content = s;
-        document.querySelector('meta[name="theme-color"]').content = s === "light" ? "#f5f2ec" : "#0f0b18";
+        document.querySelector('meta[name="theme-color"]').content = s === "light" ? "#f6f3ed" : "#07070a";
       }
     } catch (_) {}
   </script>
@@ -115,10 +115,10 @@
 <body>
   <div id="app" class="min-h-screen flex flex-col">
     <noscript>
-      <p style="padding: 1.5rem; font-family: system-ui, sans-serif; color: #f7f8ff; background: #0f0b18;">
+      <p style="padding: 1.5rem; font-family: system-ui, sans-serif; color: #f4f4f6; background: #07070a;">
         Google Agent Atlas requires JavaScript to render the interactive horizon map and momentum radar.
         You can browse the open dataset directly at
-        <a href="https://github.com/hasanyahsitr/google-agent-atlas" style="color: #ffba87;">github.com/hasanyahsitr/google-agent-atlas</a>.
+        <a href="https://github.com/hasanyahsitr/google-agent-atlas" style="color: #f5b47e;">github.com/hasanyahsitr/google-agent-atlas</a>.
       </p>
     </noscript>
   </div>

@@ -3,14 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <style>
+    {{FONT_CSS}}
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       width: 1200px;
       height: 630px;
       overflow: hidden;
-      background: #0f0b18;
-      color: #f7f8ff;
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: #07070a;
+      color: #f4f4f6;
+      font-family: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       position: relative;
       display: flex;
       flex-direction: column;
@@ -34,29 +35,29 @@
       gap: 16px;
     }
     .kicker {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 14px;
-      color: #ffba87;
+      color: #f5b47e;
       letter-spacing: 0.02em;
     }
     h1 {
       font-size: 80px;
       font-weight: 500;
-      letter-spacing: -0.052em;
+      letter-spacing: -0.048em;
       line-height: 0.98;
       color: #ffffff;
     }
     p {
       font-size: 23px;
       line-height: 1.4;
-      color: #c5ccda;
+      color: #b8bac4;
       max-width: 560px;
     }
     .meta {
       margin-top: 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 15px;
-      color: #94a1b7;
+      color: #888b98;
     }
   </style>
 </head>
@@ -76,7 +77,7 @@
     // Fine astronomical star dust
     let seed = 88173;
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-    for (let i = 0; i < 420; i++) {
+    for (let i = 0; i < 480; i++) {
       const r = rand();
       const sx = rand() * W;
       const sy = rand() * H;
@@ -84,7 +85,7 @@
       ctx.globalAlpha = r > 0.96 ? 0.8 : 0.14 + rand() * 0.45;
       ctx.fillStyle = r > 0.9 ? "#ffe4c8" : "#eef2ff";
       ctx.beginPath();
-      ctx.arc(sx, sy, r > 0.97 ? 1.4 : 0.5 + rand() * 0.65, 0, Math.PI * 2);
+      ctx.arc(sx, sy, r > 0.97 ? 1.4 : 0.45 + rand() * 0.65, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -95,31 +96,31 @@
     const R = 980;
     const cy = crestY + R;
 
-    const corona = ctx.createRadialGradient(cx, crestY + 12, 8, cx, crestY + 12, 540);
-    corona.addColorStop(0, "rgba(255,244,230,0.44)");
-    corona.addColorStop(0.12, "rgba(255,152,82,0.34)");
-    corona.addColorStop(0.32, "rgba(182,70,30,0.14)");
-    corona.addColorStop(1, "rgba(15,11,24,0)");
+    const corona = ctx.createRadialGradient(cx, crestY + 12, 8, cx, crestY + 12, 560);
+    corona.addColorStop(0, "rgba(255,246,234,0.44)");
+    corona.addColorStop(0.12, "rgba(255,154,82,0.32)");
+    corona.addColorStop(0.32, "rgba(176,62,22,0.13)");
+    corona.addColorStop(1, "rgba(7,7,10,0)");
     ctx.fillStyle = corona;
     ctx.fillRect(0, 0, W, H);
 
-    // Dark planet body
+    // Obsidian planet body
     ctx.beginPath();
     ctx.arc(cx, cy, R, 0, Math.PI * 2);
     const body = ctx.createLinearGradient(cx, crestY, cx, H);
-    body.addColorStop(0, "#100c18");
-    body.addColorStop(0.35, "#08060e");
-    body.addColorStop(1, "#050409");
+    body.addColorStop(0, "#0a090d");
+    body.addColorStop(0.35, "#050507");
+    body.addColorStop(1, "#030305");
     ctx.fillStyle = body;
     ctx.fill();
 
     // Multi-pass warm rim glow (no ctx.filter blur)
     const makeRim = (scale) => {
       const g = ctx.createLinearGradient(320, crestY, 1200, crestY);
-      g.addColorStop(0, "rgba(180,74,32,0)");
-      g.addColorStop(0.35, `rgba(220,104,48,${(0.55 * scale).toFixed(3)})`);
-      g.addColorStop(0.62, `rgba(255,204,148,${(0.98 * scale).toFixed(3)})`);
-      g.addColorStop(1, `rgba(220,104,48,${(0.3 * scale).toFixed(3)})`);
+      g.addColorStop(0, "rgba(176,62,22,0)");
+      g.addColorStop(0.35, `rgba(218,98,44,${(0.55 * scale).toFixed(3)})`);
+      g.addColorStop(0.62, `rgba(245,186,134,${(0.98 * scale).toFixed(3)})`);
+      g.addColorStop(1, `rgba(218,98,44,${(0.3 * scale).toFixed(3)})`);
       return g;
     };
 
@@ -150,17 +151,17 @@
     ctx.fillStyle = hG;
     ctx.fillRect(cx - 240, crestY - 1.5, 480, 3);
 
-    const vG = ctx.createLinearGradient(cx, crestY - 160, cx, crestY + 130);
+    const vG = ctx.createLinearGradient(cx, crestY - 170, cx, crestY + 130);
     vG.addColorStop(0, "rgba(220,235,255,0)");
     vG.addColorStop(0.55, "rgba(255,255,255,1)");
-    vG.addColorStop(1, "rgba(255,205,160,0)");
+    vG.addColorStop(1, "rgba(245,198,160,0)");
     ctx.fillStyle = vG;
-    ctx.fillRect(cx - 1.2, crestY - 160, 2.4, 290);
+    ctx.fillRect(cx - 1.2, crestY - 170, 2.4, 300);
 
     const core = ctx.createRadialGradient(cx, crestY, 0, cx, crestY, 40);
     core.addColorStop(0, "rgba(255,255,255,1)");
     core.addColorStop(0.3, "rgba(255,228,200,0.65)");
-    core.addColorStop(1, "rgba(255,160,96,0)");
+    core.addColorStop(1, "rgba(245,174,118,0)");
     ctx.fillStyle = core;
     ctx.beginPath();
     ctx.arc(cx, crestY, 40, 0, Math.PI * 2);

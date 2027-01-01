@@ -72,7 +72,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "scope-layers-btn",
       "aria-pressed": "true",
       class:
-        "px-1.5 sm:px-2 h-7 text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0",
+        "px-1.5 sm:px-2 min-h-[1.75rem] py-0.5 text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0",
     },
     ["Layers"]
   );
@@ -83,7 +83,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "scope-orgs-btn",
       "aria-pressed": "false",
       class:
-        "px-1.5 sm:px-2 h-7 text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0",
+        "px-1.5 sm:px-2 min-h-[1.75rem] py-0.5 text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0",
     },
     ["Orgs"]
   );
@@ -111,7 +111,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "find-btn",
       title: `${I18N.en.findTitle} (F)`,
       class:
-        "inline-flex items-center gap-1.5 px-1 min-[360px]:px-1.5 sm:px-2.5 h-8 text-xs text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] rounded-lg bg-transparent border-0 cursor-pointer transition-colors shrink-0",
+        "inline-flex items-center gap-1.5 px-1 min-[360px]:px-1.5 sm:px-2.5 min-h-[2rem] py-0.5 text-xs text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] rounded-lg bg-transparent border-0 cursor-pointer transition-colors shrink-0",
     },
     [
       svgIcon(
@@ -144,7 +144,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "lang-toggle",
       "aria-label": I18N.en.langToggleAria,
       class:
-        "px-1 min-[360px]:px-1.5 sm:px-2 h-8 text-[10.5px] min-[360px]:text-[11px] sm:text-xs font-mono font-medium text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] rounded-lg bg-transparent border-0 cursor-pointer transition-colors shrink-0",
+        "px-1 min-[360px]:px-1.5 sm:px-2 min-h-[2rem] py-0.5 text-[10.5px] min-[360px]:text-[11px] sm:text-xs font-mono font-medium text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] rounded-lg bg-transparent border-0 cursor-pointer transition-colors shrink-0",
     },
     ["TR"]
   );
@@ -158,7 +158,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       type: "button",
       id: "theme-toggle",
       class:
-        "inline-flex items-center justify-center w-6 min-[360px]:w-7 sm:w-8 h-8 rounded-lg text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] bg-transparent border-0 cursor-pointer transition-colors shrink-0",
+        "inline-flex items-center justify-center w-6 min-[360px]:w-7 sm:w-8 min-h-[2rem] rounded-lg text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] bg-transparent border-0 cursor-pointer transition-colors shrink-0",
     },
     [
       el("span", { class: "theme-icon-to-dark items-center justify-center" }, [
@@ -206,7 +206,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       "aria-label": I18N.en.githubRepoAria,
       title: "hasanyahsitr/google-agent-atlas",
       class:
-        "hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-lg text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] transition-colors shrink-0",
+        "hidden sm:inline-flex items-center justify-center w-8 min-h-[2rem] rounded-lg text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] transition-colors shrink-0",
     },
     [
       svgIcon(
@@ -231,7 +231,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       rel: "noopener noreferrer",
       "aria-label": "Sponsor — Sponsor on GitHub",
       class:
-        "hidden md:inline-flex items-center px-2.5 h-8 text-xs font-medium rounded-lg text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors whitespace-nowrap shrink-0",
+        "hidden md:inline-flex items-center px-2.5 min-h-[2rem] py-0.5 text-xs font-medium rounded-lg text-[var(--accent)] hover:bg-[var(--accent-soft)] transition-colors whitespace-nowrap shrink-0",
     },
     [sponsorText]
   );
@@ -246,7 +246,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
     "header",
     {
       class:
-        "fixed top-3 inset-x-2 sm:inset-x-6 z-30 pointer-events-none flex items-center justify-between gap-1.5 sm:gap-2",
+        "fixed top-3 inset-x-2 sm:inset-x-6 z-30 pointer-events-none flex items-center justify-between gap-1.5 sm:gap-2 transition-colors duration-200",
     },
     [
       tablist,
@@ -257,9 +257,9 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
 
   const applyScopeStyles = (active: ArchScope) => {
     const activeCls =
-      "px-1 min-[360px]:px-1.5 sm:px-2 h-7 text-[10.5px] min-[360px]:text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)]";
+      "px-1 min-[360px]:px-1.5 sm:px-2 min-h-[1.75rem] py-0.5 text-[10.5px] min-[360px]:text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)]";
     const idleCls =
-      "px-1 min-[360px]:px-1.5 sm:px-2 h-7 text-[10.5px] min-[360px]:text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0 bg-transparent text-[var(--muted)] hover:text-[var(--ink)]";
+      "px-1 min-[360px]:px-1.5 sm:px-2 min-h-[1.75rem] py-0.5 text-[10.5px] min-[360px]:text-[11px] font-medium rounded-md border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0 bg-transparent text-[var(--muted)] hover:text-[var(--ink)]";
     scopeLayersBtn.className = active === "layers" ? activeCls : idleCls;
     scopeOrgsBtn.className = active === "orgs" ? activeCls : idleCls;
     scopeLayersBtn.setAttribute("aria-pressed", String(active === "layers"));
@@ -271,6 +271,18 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
     tabs,
     update({ locale, view, scope }) {
       const t = I18N[locale];
+      const isAtlas = view === "atlas";
+
+      root.className = isAtlas
+        ? "fixed top-3 inset-x-2 sm:inset-x-6 z-30 pointer-events-none flex items-center justify-between gap-1.5 sm:gap-2"
+        : "fixed top-0 inset-x-0 px-2 sm:px-6 py-2 z-30 pointer-events-auto header-docked flex items-center justify-between gap-1.5 sm:gap-2";
+      tablist.className = isAtlas
+        ? "pointer-events-auto hud-bar px-0.5 sm:px-1 flex items-center whitespace-nowrap"
+        : "pointer-events-auto px-0.5 sm:px-1 flex items-center whitespace-nowrap";
+      rightBar.className = isAtlas
+        ? "pointer-events-auto hud-bar px-0.5 sm:px-1 py-0.5 flex items-center gap-0.5 min-w-0"
+        : "pointer-events-auto px-0.5 sm:px-1 py-0.5 flex items-center gap-0.5 min-w-0";
+
       tablist.setAttribute("aria-label", t.tabLabel);
       tabs.forEach((tab) => {
         const id = tab.dataset.view as ViewId;
@@ -279,7 +291,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
         tab.tabIndex = id === view ? 0 : -1;
       });
 
-      scopeGroup.hidden = view !== "atlas";
+      scopeGroup.hidden = !isAtlas;
       scopeGroup.setAttribute("aria-label", t.scopeAria);
       scopeLayersBtn.textContent = t.scopeLayers;
       scopeOrgsBtn.textContent = t.scopeOrgs;

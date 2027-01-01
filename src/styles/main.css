@@ -1,49 +1,60 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 :root {
   color-scheme: dark;
 
-  /* Authentic nocturnal cosmic palette — monochrome + single warm solar-amber accent */
-  --space-dark: #0f0b18;
-  --panel-dark: rgba(14, 19, 32, 0.88);
-  --panel-solid-dark: #0f1422;
-  --card-dark: rgba(17, 23, 38, 0.82);
-  --card-hover-dark: rgba(24, 32, 52, 0.92);
-  --subtle-dark: rgba(255, 255, 255, 0.045);
-  --ink-dark: #f7f8ff;
-  --mid-dark: #c5ccda;
-  --muted-dark: #94a1b7;
-  --line-dark: rgba(255, 255, 255, 0.14);
-  --line-soft-dark: rgba(255, 255, 255, 0.08);
-  --accent-dark: #ffba87;
-  --accent-hover-dark: #ffd5ab;
-  --accent-soft-dark: rgba(255, 186, 135, 0.11);
-  --accent-border-dark: rgba(255, 186, 135, 0.34);
-  --accent-ink-dark: #14111a;
-  --scrim-dark: rgba(3, 5, 12, 0.56);
-  --backdrop-dark: rgba(3, 5, 12, 0.72);
-  --drawer-shadow-dark: -24px 0 64px rgba(0, 0, 0, 0.42);
+  --in-oklab: ;
 
-  /* Warm archival light theme (optional toggle) */
-  --space-light: #f5f2ec;
-  --panel-light: rgba(255, 253, 249, 0.92);
-  --panel-solid-light: #fffdf9;
-  --card-light: rgba(255, 253, 249, 0.88);
+  /* Obsidian cosmic palette — neutral carbon dark + single warm solar-amber accent (no purple cast) */
+  --space-dark: #07070a;
+  --panel-dark: rgba(13, 13, 17, 0.84);
+  --panel-solid-dark: #0c0c10;
+  --card-dark: rgba(17, 17, 22, 0.78);
+  --card-hover-dark: rgba(25, 25, 32, 0.92);
+  --subtle-dark: rgba(255, 255, 255, 0.038);
+  --ink-dark: #f4f4f6;
+  --mid-dark: #b8bac4;
+  --muted-dark: #888b98;
+  --line-dark: rgba(255, 255, 255, 0.11);
+  --line-soft-dark: rgba(255, 255, 255, 0.065);
+  --line-highlight-dark: rgba(255, 255, 255, 0.14);
+  --accent-dark: #f5b47e;
+  --accent-hover-dark: #ffd0a6;
+  --accent-soft-dark: rgba(245, 180, 126, 0.10);
+  --accent-border-dark: rgba(245, 180, 126, 0.34);
+  --accent-ink-dark: #0d0c10;
+  --scrim-dark: rgba(2, 2, 5, 0.62);
+  --backdrop-dark: rgba(2, 2, 5, 0.76);
+  --drawer-shadow-dark: -24px 0 64px rgba(0, 0, 0, 0.52);
+  --hud-shadow-dark: 0 6px 24px rgba(0, 0, 0, 0.22);
+
+  /* Archival Swiss Paper / Copperplate light theme */
+  --space-light: #f6f3ed;
+  --panel-light: rgba(252, 250, 245, 0.88);
+  --panel-solid-light: #fcfaf5;
+  --card-light: rgba(255, 254, 250, 0.86);
   --card-hover-light: #ffffff;
-  --subtle-light: rgba(20, 17, 26, 0.045);
-  --ink-light: #16141d;
-  --mid-light: #3d3a48;
-  --muted-light: #5c5868;
-  --line-light: rgba(20, 17, 26, 0.14);
-  --line-soft-light: rgba(20, 17, 26, 0.08);
-  --accent-light: #a64a17;
-  --accent-hover-light: #873a0f;
-  --accent-soft-light: rgba(166, 74, 23, 0.09);
-  --accent-border-light: rgba(166, 74, 23, 0.32);
-  --accent-ink-light: #fffaf5;
-  --scrim-light: rgba(22, 20, 29, 0.24);
-  --backdrop-light: rgba(22, 20, 29, 0.28);
-  --drawer-shadow-light: -16px 0 48px rgba(22, 20, 29, 0.14);
+  --subtle-light: rgba(20, 18, 22, 0.04);
+  --ink-light: #141317;
+  --mid-light: #3f3d46;
+  --muted-light: #625f6a;
+  --line-light: rgba(20, 18, 22, 0.13);
+  --line-soft-light: rgba(20, 18, 22, 0.075);
+  --line-highlight-light: rgba(255, 255, 255, 0.85);
+  --accent-light: #a34614;
+  --accent-hover-light: #82350c;
+  --accent-soft-light: rgba(163, 70, 20, 0.085);
+  --accent-border-light: rgba(163, 70, 20, 0.32);
+  --accent-ink-light: #fffbf6;
+  --scrim-light: rgba(20, 18, 22, 0.24);
+  --backdrop-light: rgba(20, 18, 22, 0.30);
+  --drawer-shadow-light: -16px 0 48px rgba(20, 18, 22, 0.14);
+  --hud-shadow-light: 0 4px 18px rgba(20, 18, 22, 0.06);
 
   /* Active bindings (default dark) */
   --bg: var(--space-dark);
@@ -57,6 +68,7 @@
   --muted: var(--muted-dark);
   --border: var(--line-dark);
   --border-subtle: var(--line-soft-dark);
+  --line-highlight: var(--line-highlight-dark);
   --accent: var(--accent-dark);
   --accent-hover: var(--accent-hover-dark);
   --accent-soft: var(--accent-soft-dark);
@@ -65,9 +77,10 @@
   --scrim: var(--scrim-dark);
   --backdrop: var(--backdrop-dark);
   --drawer-shadow: var(--drawer-shadow-dark);
+  --hud-shadow: var(--hud-shadow-dark);
 
-  --scrollbar-track: #0c0913;
-  --scrollbar-thumb: #3c3a4c;
+  --scrollbar-track: #07070a;
+  --scrollbar-thumb: #2c2d36;
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
@@ -82,6 +95,7 @@
     --muted: var(--muted-light);
     --border: var(--line-light);
     --border-subtle: var(--line-soft-light);
+    --line-highlight: var(--line-highlight-light);
     --accent: var(--accent-light);
     --accent-hover: var(--accent-hover-light);
     --accent-soft: var(--accent-soft-light);
@@ -90,13 +104,20 @@
     --scrim: var(--scrim-light);
     --backdrop: var(--backdrop-light);
     --drawer-shadow: var(--drawer-shadow-light);
+    --hud-shadow: var(--hud-shadow-light);
 
-    --scrollbar-track: #e9e4da;
-    --scrollbar-thumb: #8f8a80;
+    --scrollbar-track: #ebe6dc;
+    --scrollbar-thumb: #959086;
   }
 
   accent-color: var(--accent);
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+@supports (background: linear-gradient(in oklab, white, black)) {
+  :root {
+    --in-oklab: in oklab;
+  }
 }
 
 /* Theme toggle icon branching */
@@ -117,7 +138,8 @@ html,
 body {
   background-color: var(--bg);
   color: var(--ink);
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-sans);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   margin: 0;
   padding: 0;
@@ -125,19 +147,29 @@ body {
   overflow-x: hidden;
 }
 
-/* Fine photographic deep-space film grain (subtle, tactile, anti-flat-AI texture) */
+h1,
+h2,
+th {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Fine photographic film grain (subtle tactile surface texture) */
 body::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.045;
+  opacity: 0.04;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 220px 220px;
 }
 :root:has(> head > meta[name="color-scheme"][content="light"]) body::after {
-  opacity: 0.025;
+  opacity: 0.022;
 }
 
 /* Skip to main content link */
@@ -150,7 +182,7 @@ body::after {
   border-radius: 8px;
   background-color: var(--accent);
   color: var(--accent-ink);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 600;
   text-decoration: none;
   transform: translateY(-160%);
@@ -160,44 +192,81 @@ body::after {
   transform: translateY(0);
 }
 
-/* Monumental tight-tracked neo-grotesk display scale */
+/* Tight-tracked neo-grotesk display scale */
 .font-display {
-  font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-  letter-spacing: -0.052em;
+  font-family: var(--font-sans);
+  letter-spacing: -0.048em;
   line-height: 1.02;
   font-weight: 500;
+  text-wrap: balance;
 }
 
-/* Matte architectural HUD bar & cards (10px radius, restrained 1px hairline) */
+/* Matte architectural HUD bar & cards with subtle top specular hairline */
 .hud-bar {
   background-color: var(--panel);
   border: 1px solid var(--border);
   border-radius: 10px;
+  box-shadow: inset 0 1px 0 var(--line-highlight), var(--hud-shadow);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
+}
+
+.header-docked {
+  background: linear-gradient(to bottom var(--in-oklab), var(--panel), var(--panel));
+  border-bottom: 1px solid var(--border-subtle);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
 }
 
 .matte-card {
   background-color: var(--card);
   border: 1px solid var(--border-subtle);
-  border-radius: 10px;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 var(--line-highlight);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Focused skill/repo rectangular chip */
+/* Single-level Stack Blueprint card (zero over-nesting) */
+.spec-card {
+  background-color: var(--card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 11px;
+  box-shadow: inset 0 1px 0 var(--line-highlight);
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+}
+.spec-card:hover {
+  background-color: var(--card-hover);
+  border-color: var(--accent-border);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spec-card:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Focused repo chip on the Atlas horizon stage */
 .skill-chip {
   background-color: var(--card);
   border: 1px solid var(--border);
   border-radius: 9px;
-  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+  box-shadow: inset 0 1px 0 var(--line-highlight);
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
 }
 .skill-chip:hover {
   background-color: var(--card-hover);
   border-color: var(--accent-border);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .skill-chip:hover {
+    transform: translateY(-1px);
+  }
+}
+.skill-chip-noted {
+  border-color: color-mix(in oklab, var(--border) 72%, var(--accent) 28%);
+}
 
-/* Atlas bottom corner HUD: relative document flow on mobile/short screens so it never overlaps buttons or labels */
+/* Atlas bottom corner HUD: document flow on mobile/short screens so it never overlaps controls */
 .atlas-hud {
   position: relative;
   z-index: 20;
@@ -221,19 +290,63 @@ body::after {
   outline-offset: 2px;
 }
 
-/* Accessible tablist active underline — border-based for Forced Colors Mode */
-[role="tab"] {
+/* Accessible tablist with gliding anchor-positioned underline */
+#view-tablist {
+  position: relative;
+}
+
+#view-tablist [role="tab"] {
   position: relative;
   transition: color 0.14s ease;
 }
-[role="tab"][aria-selected="true"] {
+
+#view-tablist [role="tab"][aria-selected="true"] {
+  anchor-name: --active-tab;
   color: var(--ink);
 }
-[role="tab"][aria-selected="true"]::after {
+
+#view-tablist::before {
   content: "";
   position: absolute;
-  inset: auto 8px 0;
-  border-block-end: 2px solid var(--accent);
+  position-anchor: --active-tab;
+  inset-block-end: 0;
+  inset-inline-start: calc(anchor(self-start) + 8px);
+  inset-inline-end: calc(anchor(self-end) + 8px);
+  block-size: 2px;
+  border-radius: 999px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #view-tablist::before {
+    transition: inset 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+@media (forced-colors: active) {
+  #view-tablist::before {
+    background: Highlight;
+  }
+}
+
+@supports not (position-anchor: --active-tab) {
+  #view-tablist::before {
+    content: none;
+  }
+
+  #view-tablist [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 8px 0;
+    border-block-end: 2px solid var(--accent);
+  }
+
+  @media (forced-colors: active) {
+    #view-tablist [role="tab"][aria-selected="true"]::after {
+      border-block-end-color: Highlight;
+    }
+  }
 }
 
 [role="tabpanel"] {
@@ -305,6 +418,9 @@ body::after {
   transform: translateX(0);
   visibility: visible;
 }
+.sidebar-footer-fade {
+  box-shadow: 0 -18px 24px -8px var(--panel-solid);
+}
 @media (prefers-reduced-motion: reduce) {
   .sidebar-drawer {
     transform: none;
@@ -339,6 +455,7 @@ dialog {
   background-color: var(--panel-solid);
   border: 1px solid var(--border);
   border-radius: 12px;
+  box-shadow: inset 0 1px 0 var(--line-highlight), 0 24px 72px rgba(0, 0, 0, 0.45);
   transition-property: opacity, transform, display, overlay;
   transition-duration: 0.2s;
   transition-timing-function: ease-out;
@@ -410,8 +527,3 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-@media (forced-colors: active) {
-  [role="tab"][aria-selected="true"]::after {
-    border-block-end-color: Highlight;
-  }
-}

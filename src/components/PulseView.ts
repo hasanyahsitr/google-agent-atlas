@@ -46,12 +46,25 @@ export interface PulseViewRefs {
 }
 
 export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks): PulseViewRefs {
-  const headingEl = el("h1", { class: "sr-only" }, [I18N.en.pulseHeading]);
+  const headingEl = el(
+    "h1",
+    {
+      class:
+        "font-display text-[clamp(1.65rem,1.2rem+1.6vw,2.5rem)] text-[var(--ink)] m-0",
+    },
+    [I18N.en.pulseHeading]
+  );
+  const subtitleEl = el(
+    "p",
+    { class: "text-xs sm:text-sm text-[var(--muted)] m-0 max-w-xl" },
+    [I18N.en.pulseSubtitle]
+  );
+  const syncBadge = el("div", { class: "flex flex-wrap items-center gap-2 shrink-0 text-xs font-mono" });
+
   const recencyFiltersWrap = el("div", {
     id: "recency-filters",
-    class: "flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-x whitespace-nowrap py-1 px-0.5 min-w-0",
+    class: "flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-x whitespace-nowrap py-0.5 min-w-0",
   });
-  const syncBadge = el("div", { class: "flex items-center gap-2 shrink-0 text-xs font-mono" });
 
   const canvas = el("canvas", {
     id: "pulse-canvas",
@@ -67,7 +80,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     "div",
     {
       class:
-        "flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 pb-3 text-[11px] font-mono text-[var(--muted)]",
+        "flex flex-wrap items-center justify-center gap-x-4 gap-y-1 pt-2 text-[11px] font-mono text-[var(--muted)]",
     },
     [
       el("span", { class: "inline-flex items-center gap-1.5" }, [
@@ -87,11 +100,26 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
 
   const canvasWrap = el(
     "div",
-    { id: "pulse-canvas-wrap", class: "relative w-full h-[270px] sm:h-[360px]" },
+    { id: "pulse-canvas-wrap", class: "relative w-full h-[250px] sm:h-[290px]" },
     [canvas]
   );
 
-  const highlightsGrid = el("div", { class: "grid grid-cols-1 lg:grid-cols-3 gap-3" });
+  const telemetryKpiGrid = el("div", {
+    class: "grid grid-cols-2 border border-[var(--border-subtle)] rounded-[10px] overflow-hidden",
+  });
+  const cadenceLabelEl = el("span", {
+    class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)]",
+  });
+  const cadenceCountEl = el("span", { class: "text-[11px] font-mono text-[var(--muted)] tabular-nums" });
+  const cadenceBar = el("div", {
+    class: "h-2 w-full rounded-full overflow-hidden flex bg-[var(--subtle)]",
+    "aria-hidden": "true",
+  });
+  const cadenceLegend = el("div", {
+    class: "flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] font-mono text-[var(--muted)] tabular-nums",
+  });
+
+  const highlightsGrid = el("div", { class: "grid grid-cols-1 lg:grid-cols-3 gap-3.5" });
 
   const ledgerHeading = el("h2", {
     class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] m-0",
@@ -100,7 +128,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
   const sortSelect = el("select", {
     id: "pulse-sort",
     class:
-      "px-2.5 py-1 min-h-[28px] text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
+      "px-2.5 py-1 min-h-[1.875rem] text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
   }) as HTMLSelectElement;
   sortSelect.addEventListener("change", () =>
     callbacks.onChangeSort(sortSelect.value as PulseSort)
@@ -139,19 +167,43 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       hidden: "until-found",
     },
     [
-      headingEl,
       el("div", { class: "space-y-4" }, [
-        el("div", { class: "matte-card overflow-hidden" }, [
+        el(
+          "div",
+          {
+            class:
+              "flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]",
+          },
+          [
+            el("div", { class: "space-y-1 min-w-0" }, [headingEl, subtitleEl]),
+            syncBadge,
+          ]
+        ),
+        el("div", { class: "matte-card overflow-hidden grid grid-cols-1 lg:grid-cols-12" }, [
+          el(
+            "div",
+            { class: "lg:col-span-6 p-4 sm:p-5 flex flex-col justify-between" },
+            [canvasWrap, dialLegend]
+          ),
           el(
             "div",
             {
               class:
-                "flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[var(--border-subtle)] text-xs",
+                "lg:col-span-6 p-4 sm:p-5 lg:border-l border-t lg:border-t-0 border-[var(--border-subtle)] flex flex-col justify-between gap-4",
             },
-            [recencyFiltersWrap, syncBadge]
+            [
+              recencyFiltersWrap,
+              telemetryKpiGrid,
+              el("div", { class: "space-y-2" }, [
+                el("div", { class: "flex items-center justify-between gap-2" }, [
+                  cadenceLabelEl,
+                  cadenceCountEl,
+                ]),
+                cadenceBar,
+                cadenceLegend,
+              ]),
+            ]
           ),
-          canvasWrap,
-          dialLegend,
         ]),
         highlightsGrid,
         el("div", { class: "matte-card overflow-hidden" }, [
@@ -200,19 +252,46 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     const H = cachedH;
     const cx = W / 2;
     const cy = H / 2;
-    const innerR = Math.min(W, H) * 0.25;
-    const maxSpike = Math.min(W, H) * 0.19;
+    const innerR = Math.min(W, H) * 0.26;
+    const maxSpike = Math.min(W, H) * 0.18;
     const pal = getCanvasPalette();
 
     ctx.clearRect(0, 0, W, H);
 
+    const ordered = [...index.dataset.repos].sort(
+      (a, b) => b.pushed_at.localeCompare(a.pushed_at) || b.stars - a.stars
+    );
+    const activeRepos = filterByRecency(
+      filterRepos(index.dataset.repos, currentState.layer, currentState.org),
+      currentState.recency,
+      index.dataset.snapshot_date
+    );
+    const activeIds = new Set(activeRepos.map((r) => r.full_name));
+
     const aura = ctx.createRadialGradient(cx, cy, innerR * 0.15, cx, cy, innerR + maxSpike * 1.15);
-    aura.addColorStop(0, pal.dark ? "rgba(255, 186, 135, 0.12)" : "rgba(166, 74, 23, 0.08)");
+    aura.addColorStop(0, pal.dark ? "rgba(245, 180, 126, 0.11)" : "rgba(163, 70, 20, 0.08)");
     aura.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = aura;
     ctx.beginPath();
     ctx.arc(cx, cy, innerR + maxSpike * 1.15, 0, Math.PI * 2);
     ctx.fill();
+
+    // Subtle warm radial wedge behind <=7d active cluster
+    const d7Total = ordered.filter(
+      (r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7
+    ).length;
+    if (d7Total > 0 && ordered.length > 0) {
+      const startA = -Math.PI / 2;
+      const endA = startA + (d7Total / ordered.length) * Math.PI * 2;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, innerR + maxSpike * 1.04, startA, endA);
+      ctx.closePath();
+      ctx.fillStyle = pal.dark ? "rgba(245, 180, 126, 0.045)" : "rgba(163, 70, 20, 0.045)";
+      ctx.fill();
+      ctx.restore();
+    }
 
     [innerR, innerR + maxSpike * 0.5, innerR + maxSpike].forEach((r, i) => {
       ctx.beginPath();
@@ -224,15 +303,26 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     });
     ctx.setLineDash([]);
 
-    const ordered = [...index.dataset.repos].sort(
-      (a, b) => b.pushed_at.localeCompare(a.pushed_at) || b.stars - a.stars
-    );
-    const activeRepos = filterByRecency(
-      filterRepos(index.dataset.repos, currentState.layer, currentState.org),
-      currentState.recency,
-      index.dataset.snapshot_date
-    );
-    const activeIds = new Set(activeRepos.map((r) => r.full_name));
+    // 12 subtle cardinal horology tick marks outside outer ring
+    const outerRing = innerR + maxSpike;
+    ctx.save();
+    for (let k = 0; k < 12; k++) {
+      const a = -Math.PI / 2 + (k / 12) * Math.PI * 2;
+      const major = k % 3 === 0;
+      const r1 = outerRing + 4;
+      const r2 = outerRing + (major ? 10 : 7);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+      ctx.lineTo(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2);
+      ctx.strokeStyle = major
+        ? pal.dark
+          ? "rgba(245, 180, 126, 0.36)"
+          : "rgba(163, 70, 20, 0.36)"
+        : pal.line;
+      ctx.lineWidth = major ? 1.2 : 0.8;
+      ctx.stroke();
+    }
+    ctx.restore();
 
     spikes = [];
     ordered.forEach((repo, i) => {
@@ -257,7 +347,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ctx.moveTo(x1, y1);
       ctx.lineTo(x2, y2);
       ctx.strokeStyle = isHover ? pal.ink : spikeColor;
-      ctx.lineWidth = isHover ? 4 : Math.max(2, Math.min(3.5, W / 300));
+      ctx.lineWidth = isHover ? 4 : Math.max(2, Math.min(3.5, W / 260));
       ctx.lineCap = "round";
       ctx.globalAlpha = isHover ? 1 : isActive ? 0.92 : 0.2;
       ctx.stroke();
@@ -278,17 +368,17 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     if (hovered) {
       const label =
         hovered.name.length > 18 ? `${hovered.name.slice(0, 17)}…` : hovered.name;
-      ctx.font = "500 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.font = '500 12px "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillStyle = pal.ink;
       ctx.fillText(label, cx, cy - 8);
-      ctx.font = "400 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.font = '400 11px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.fillStyle = pal.accent;
       ctx.fillText(hovered.pushed_at, cx, cy + 10);
     } else {
-      ctx.font = "500 28px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.font = '500 28px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.fillStyle = pal.ink;
       ctx.fillText(String(activeRepos.length), cx, cy - 9);
-      ctx.font = "400 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.font = '400 11.5px "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif';
       ctx.fillStyle = pal.muted;
       ctx.fillText(t.pulseDialActive7(d7Count), cx, cy + 16);
     }
@@ -411,8 +501,8 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                   },
                   [
                     el("span", { class: "text-xs text-[var(--ink)] truncate" }, [repo.name]),
-                    el("span", { class: "font-mono text-xs text-[var(--accent)] shrink-0" }, [
-                      formatDelta(delta, state.locale),
+                    el("span", { class: "font-mono text-xs text-[var(--accent)] shrink-0 tabular-nums" }, [
+                      `${formatDelta(delta, state.locale)} →`,
                     ]),
                   ]
                 );
@@ -459,14 +549,14 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                     type: "button",
                     "data-repo": r.full_name,
                     class:
-                      "w-full text-left py-1.5 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
+                      "w-full text-left py-1.5 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer group",
                   },
                   [
                     el("span", { class: "text-xs text-[var(--ink)] truncate" }, [r.name]),
                     el(
                       "span",
-                      { class: "font-mono text-xs text-[var(--muted)] shrink-0 tabular-nums" },
-                      [formatCompact(r.stars, state.locale)]
+                      { class: "font-mono text-xs text-[var(--muted)] group-hover:text-[var(--accent)] transition-colors shrink-0 tabular-nums" },
+                      [`${formatCompact(r.stars, state.locale)} →`]
                     ),
                   ]
                 );
@@ -537,9 +627,9 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                     rel: "noopener noreferrer",
                     title: rel.name && rel.name !== rel.tag ? `${rel.tag} — ${rel.name}` : rel.tag,
                     class:
-                      "inline-flex items-center min-h-[28px] text-[11px] font-mono text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 rounded shrink-0 max-w-[125px] truncate",
+                      "inline-flex items-center min-h-[1.75rem] text-[11px] font-mono text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 rounded shrink-0 max-w-[122px]",
                   },
-                  [rel.tag]
+                  [el("span", { class: "truncate" }, [rel.tag])]
                 ),
               ]);
             })
@@ -581,7 +671,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                       ]),
                     ]),
                     el("span", { class: "font-mono text-[11px] text-[var(--accent)] shrink-0" }, [
-                      t.daysAgo(daysSince(r.pushed_at, index.dataset.snapshot_date)),
+                      `${t.daysAgo(daysSince(r.pushed_at, index.dataset.snapshot_date))} →`,
                     ]),
                   ]
                 );
@@ -653,6 +743,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       currentState = state;
       const t = I18N[state.locale];
       headingEl.textContent = t.pulseHeading;
+      subtitleEl.textContent = t.pulseSubtitle;
       canvas.setAttribute("aria-label", t.pulseDialAria);
       legendD7.textContent = t.pulseDialLegend.d7;
       legendD30.textContent = t.pulseDialLegend.d30;
@@ -660,17 +751,82 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
 
       clearChildren(recencyFiltersWrap);
       const base = filterRepos(index.dataset.repos, state.layer, state.org);
+      const d7Count = base.filter((r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7).length;
+      const d30OnlyCount = base.filter((r) => {
+        const d = daysSince(r.pushed_at, index.dataset.snapshot_date);
+        return d > 7 && d <= 30;
+      }).length;
+      const d30Total = d7Count + d30OnlyCount;
+      const olderCount = Math.max(0, base.length - d30Total);
+
       const opts: [RecencyFilter, string, number][] = [
         ["all", t.recencyAll, base.length],
-        ["7", t.recency7, base.filter((r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7).length],
-        ["30", t.recency30, base.filter((r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 30).length],
-        ["old", t.recencyOld, base.filter((r) => daysSince(r.pushed_at, index.dataset.snapshot_date) > 30).length],
+        ["7", t.recency7, d7Count],
+        ["30", t.recency30, d30Total],
+        ["old", t.recencyOld, olderCount],
       ];
       for (const [id, label, cnt] of opts) {
         recencyFiltersWrap.appendChild(
           togglePill(`${label} (${cnt})`, state.recency === id, () => callbacks.onSelectRecency(id))
         );
       }
+
+      // 2x2 Observatory Telemetry KPI Grid
+      const totalStars = base.reduce((sum, r) => sum + r.stars, 0);
+      const releaseCount = base.filter((r) => r.latest_release?.tag).length;
+      const orgDiscoveredCount = (index.dataset.newly_discovered ?? []).filter(
+        (item) => state.org === "all" || item.org === state.org
+      ).length;
+
+      const kpiCell = (label: string, val: string, accent: boolean, borderCls: string) =>
+        el("div", { class: `p-3.5 space-y-1 ${borderCls}` }, [
+          el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [label]),
+          el(
+            "div",
+            {
+              class: [
+                "font-mono text-lg sm:text-xl font-medium tabular-nums tracking-tight",
+                accent ? "text-[var(--accent)]" : "text-[var(--ink)]",
+              ].join(" "),
+            },
+            [val]
+          ),
+        ]);
+
+      telemetryKpiGrid.replaceChildren(
+        kpiCell(t.pulseKpiActive7, `${d7Count} / ${base.length}`, true, "border-r border-b border-[var(--border-subtle)]"),
+        kpiCell(t.pulseKpiStars, formatNumber(totalStars, state.locale), false, "border-b border-[var(--border-subtle)]"),
+        kpiCell(t.pulseKpiReleases, String(releaseCount), false, "border-r border-[var(--border-subtle)]"),
+        kpiCell(t.pulseKpiNew, String(orgDiscoveredCount), false, "")
+      );
+
+      // Proportional Activity Cadence Bar + explicit text percentages (WCAG 1.4.1)
+      const denom = Math.max(1, base.length);
+      const p7 = Math.round((d7Count / denom) * 100);
+      const p30 = Math.round((d30OnlyCount / denom) * 100);
+      const pOld = Math.max(0, 100 - p7 - p30);
+
+      cadenceLabelEl.textContent = t.pulseCadenceLabel;
+      cadenceCountEl.textContent = t.repoCount(base.length);
+      cadenceBar.replaceChildren(
+        el("div", { style: `width: ${p7}%`, class: "h-full bg-[var(--accent)] transition-all" }),
+        el("div", { style: `width: ${p30}%`, class: "h-full bg-[var(--mid)] transition-all" }),
+        el("div", { style: `width: ${pOld}%; background-color: var(--muted); opacity: 0.45`, class: "h-full transition-all" })
+      );
+      cadenceLegend.replaceChildren(
+        el("span", { class: "inline-flex items-center gap-1.5 text-[var(--accent)]" }, [
+          el("span", { class: "w-2 h-2 rounded-sm bg-[var(--accent)]", "aria-hidden": "true" }),
+          `${t.pulseDialLegend.d7} ${p7}%`,
+        ]),
+        el("span", { class: "inline-flex items-center gap-1.5 text-[var(--mid)]" }, [
+          el("span", { class: "w-2 h-2 rounded-sm bg-[var(--mid)]", "aria-hidden": "true" }),
+          `${t.pulseDialLegend.d30} ${p30}%`,
+        ]),
+        el("span", { class: "inline-flex items-center gap-1.5 text-[var(--muted)]" }, [
+          el("span", { style: "background-color: var(--muted); opacity: 0.55", class: "w-2 h-2 rounded-sm", "aria-hidden": "true" }),
+          `${t.pulseDialLegend.older} ${pOld}%`,
+        ])
+      );
 
       clearChildren(syncBadge);
       syncBadge.append(
@@ -684,9 +840,9 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
             target: "_blank",
             rel: "noopener noreferrer",
             class:
-              "inline-flex items-center min-h-[28px] px-2.5 py-0.5 rounded-md border border-[var(--border-subtle)] text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--border)] transition-colors",
+              "inline-flex items-center min-h-[1.75rem] px-2.5 py-0.5 rounded-md border border-[var(--border)] text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] transition-colors",
           },
-          [t.pulseOpenData]
+          [`${t.pulseOpenData} ↗`]
         )
       );
 
@@ -789,9 +945,12 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
               r.latest_release?.tag ?? "—",
             ]),
             el("td", { class: "py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap" }, [
-              el("span", { class: d <= 7 ? "text-[var(--accent)]" : "text-[var(--muted)]" }, [
-                r.pushed_at,
-              ]),
+              d <= 7
+                ? el("span", { class: "inline-flex items-center justify-end gap-1.5 text-[var(--accent)]" }, [
+                    el("span", { class: "w-1.5 h-1.5 rounded-full bg-[var(--accent)]", "aria-hidden": "true" }),
+                    r.pushed_at,
+                  ])
+                : el("span", { class: "text-[var(--muted)]" }, [r.pushed_at]),
             ]),
           ]);
           tr.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));

@@ -52,13 +52,19 @@ export function createSearchModal(
     class: "overflow-y-auto divide-y divide-[var(--border-subtle)] max-h-[55vh] p-1.5",
   });
 
+  const hintsEl = el("div", {
+    id: "find-hints",
+    class:
+      "px-4 py-2 border-t border-[var(--border-subtle)] bg-[var(--subtle)] text-[11px] font-mono text-[var(--muted)] flex items-center justify-between gap-2",
+  }, [I18N.en.searchHints]);
+
   const dialog = el(
     "dialog",
     {
       id: "find-dialog",
       closedby: "any",
       "aria-labelledby": "find-title",
-      class: "p-0 w-[calc(100%-24px)] max-w-lg max-h-[82vh] shadow-2xl overflow-hidden",
+      class: "p-0 w-[calc(100%-24px)] max-w-lg max-h-[82vh] overflow-hidden",
     },
     [
       el(
@@ -68,6 +74,7 @@ export function createSearchModal(
       ),
       el("div", { class: "p-3 border-b border-[var(--border-subtle)]" }, [input]),
       resultsWrap,
+      hintsEl,
     ]
   ) as HTMLDialogElement;
 
@@ -221,6 +228,7 @@ export function createSearchModal(
       input.placeholder = t.findPlaceholder;
       input.setAttribute("aria-label", t.findTitle);
       resultsWrap.setAttribute("aria-label", t.findTitle);
+      hintsEl.textContent = t.searchHints;
       dialog.removeAttribute("data-closing");
       activeIdx = 0;
       renderResults(false);

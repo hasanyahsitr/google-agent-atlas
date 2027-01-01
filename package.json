@@ -23,5 +23,9 @@
     "typescript": "^5.8.0",
     "vite": "^6.2.0",
     "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/geist-mono": "^6.0.2"
   }
 }

@@ -35,7 +35,7 @@ export function createLayerStrip(
         type: "button",
         "aria-pressed": String(active),
         class: [
-          "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[9px] text-xs font-medium border transition-colors cursor-pointer shrink-0",
+          "inline-flex items-center gap-1.5 px-3 py-1 min-h-[1.875rem] rounded-[9px] text-xs font-medium border transition-colors cursor-pointer shrink-0",
           active
             ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]"
             : "bg-[var(--card)] text-[var(--mid)] border-[var(--border-subtle)] hover:text-[var(--ink)] hover:border-[var(--border)]",

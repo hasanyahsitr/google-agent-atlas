@@ -6,9 +6,9 @@ interface Star {
   y: number;
   size: number;
   alpha: number;
-  speed: number;
   depth: number;
   tint: string;
+  bright: boolean;
 }
 
 export interface CosmicBackdropRefs {
@@ -17,7 +17,7 @@ export interface CosmicBackdropRefs {
   destroy: () => void;
 }
 
-const STAR_TINTS = ["#ffffff", "#f5f7ff", "#dbe5ff", "#ffe9d2"];
+const STAR_TINTS = ["#ffffff", "#f4f5fa", "#dde4f5", "#ffe8cf"];
 
 function createStars(count: number): Star[] {
   let seed = 88173;
@@ -26,17 +26,28 @@ function createStars(count: number): Star[] {
     return seed / 4294967296;
   };
   return Array.from({ length: count }, (_, i) => {
-    const depth = 0.25 + rand() * 0.9;
+    const depth = 0.22 + rand() * 0.88;
     const r = rand();
-    const size = r > 0.96 ? 1.25 : r > 0.78 ? 0.85 : 0.45 + rand() * 0.25;
+    // Power-law magnitude distribution: ~85% dust, ~12% mid stars, ~3% luminous starlight points
+    const bright = r > 0.97;
+    const size = bright
+      ? 1.3 + rand() * 0.3
+      : r > 0.85
+        ? 0.9 + rand() * 0.3
+        : 0.4 + rand() * 0.4;
+    const alpha = bright
+      ? 0.72 + rand() * 0.22
+      : r > 0.85
+        ? 0.34 + rand() * 0.28
+        : 0.1 + rand() * 0.26;
     return {
       x: rand(),
       y: rand(),
       size,
-      alpha: r > 0.94 ? 0.78 : 0.14 + rand() * 0.42,
-      speed: 0.00001 + rand() * 0.000024,
+      alpha,
       depth,
       tint: STAR_TINTS[i % STAR_TINTS.length],
+      bright,
     };
   });
 }
@@ -48,7 +59,7 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
     class: "fixed inset-0 z-0 pointer-events-none w-full h-full",
   }) as HTMLCanvasElement;
 
-  const stars = createStars(280);
+  const stars = createStars(360);
   const motionQuery =
     typeof window !== "undefined"
       ? window.matchMedia("(prefers-reduced-motion: reduce)")
@@ -79,35 +90,36 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
     }
   }
 
-  function renderFrame(dtFactor: number): void {
+  function renderFrame(): void {
     const ctx = canvas.getContext("2d");
     if (!ctx || width < 1 || height < 1) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
 
     if (!isDark) {
-      // Archival paper stays serene and static with barely perceptible flecks
+      // Archival Swiss paper flecks — serene and static
       for (let i = 0; i < stars.length; i += 3) {
         const s = stars[i];
         ctx.globalAlpha = s.alpha * 0.08;
-        ctx.fillStyle = "#5c5868";
+        ctx.fillStyle = "rgba(20, 18, 22, 1)";
         ctx.fillRect(s.x * width, s.y * height, s.size, s.size);
       }
       ctx.globalAlpha = 1;
       return;
     }
 
-    const lerp = Math.min(1, 0.04 * dtFactor);
-    px += (targetPx - px) * lerp;
-    py += (targetPy - py) * lerp;
-
     for (const s of stars) {
-      if (dtFactor > 0) {
-        s.y -= s.speed * s.depth * dtFactor;
-        if (s.y < -0.02) s.y = 1.02;
-      }
       const sx = s.x * width + px * s.depth;
       const sy = s.y * height + py * s.depth;
+
+      if (s.bright) {
+        ctx.globalAlpha = 0.14;
+        ctx.fillStyle = s.tint;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
       ctx.globalAlpha = s.alpha;
       ctx.fillStyle = s.tint;
       ctx.beginPath();
@@ -125,46 +137,67 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
     lastTs = 0;
   }
 
-  function shouldAnimate(): boolean {
-    return !destroyed && isDark && !reducedMotion && !document.hidden;
-  }
-
-  function loop(now: number): void {
-    if (!shouldAnimate()) {
-      rafId = 0;
+  function stepSettle(now: number): void {
+    rafId = 0;
+    if (destroyed || !isDark || reducedMotion || document.hidden) {
       lastTs = 0;
       return;
     }
     const dtFactor = lastTs ? Math.min(50, Math.max(4, now - lastTs)) / 16.667 : 1;
     lastTs = now;
-    renderFrame(dtFactor);
-    rafId = requestAnimationFrame(loop);
+    const lerp = Math.min(1, 0.09 * dtFactor);
+    px += (targetPx - px) * lerp;
+    py += (targetPy - py) * lerp;
+
+    const dist = Math.hypot(targetPx - px, targetPy - py);
+    if (dist < 0.05) {
+      px = targetPx;
+      py = targetPy;
+      lastTs = 0;
+      renderFrame();
+      return;
+    }
+
+    renderFrame();
+    rafId = requestAnimationFrame(stepSettle);
   }
 
-  function syncPlayback(): void {
-    if (shouldAnimate()) {
-      if (!rafId) rafId = requestAnimationFrame(loop);
-    } else {
-      stopLoop();
-      renderFrame(0);
+  function scheduleSettle(): void {
+    if (destroyed || !isDark || reducedMotion || document.hidden) return;
+    if (!rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(stepSettle);
     }
   }
 
   const onResize = () => {
     resize();
-    if (!rafId) renderFrame(0);
+    renderFrame();
   };
 
   const onMove = (e: PointerEvent) => {
     if (reducedMotion || !isDark || width < 1 || height < 1) return;
-    targetPx = (e.clientX / width - 0.5) * -12;
-    targetPy = (e.clientY / height - 0.5) * -9;
+    targetPx = (e.clientX / width - 0.5) * -10;
+    targetPy = (e.clientY / height - 0.5) * -7;
+    if (Math.hypot(targetPx - px, targetPy - py) >= 0.05) {
+      scheduleSettle();
+    }
   };
 
-  const onVisibility = () => syncPlayback();
+  const onVisibility = () => {
+    if (document.hidden) stopLoop();
+  };
+
   const onMotionChange = (e: MediaQueryListEvent) => {
     reducedMotion = e.matches;
-    syncPlayback();
+    if (reducedMotion) {
+      stopLoop();
+      px = 0;
+      py = 0;
+      targetPx = 0;
+      targetPy = 0;
+      renderFrame();
+    }
   };
 
   resize();
@@ -173,14 +206,21 @@ export function createCosmicBackdrop(): CosmicBackdropRefs {
   document.addEventListener("visibilitychange", onVisibility);
   motionQuery?.addEventListener("change", onMotionChange);
 
-  syncPlayback();
+  renderFrame();
 
   return {
     canvas,
     redraw() {
       isDark = getEffectiveScheme() === "dark";
+      stopLoop();
+      if (!isDark) {
+        px = 0;
+        py = 0;
+        targetPx = 0;
+        targetPy = 0;
+      }
       resize();
-      syncPlayback();
+      renderFrame();
     },
     destroy() {
       destroyed = true;
