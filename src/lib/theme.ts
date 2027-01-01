@@ -89,8 +89,8 @@ export function getCanvasPalette(): CanvasPalette {
     ink: resolveCssColor("--ink", dark ? "#f4f4f6" : "#0e0e11"),
     mid: resolveCssColor("--mid", dark ? "#b8bac4" : "#2d2d34"),
     muted: resolveCssColor("--muted", dark ? "#888b98" : "#57565e"),
-    accent: resolveCssColor("--accent", dark ? "#f5b47e" : "#b54512"),
-    accentHover: resolveCssColor("--accent-hover", dark ? "#ffd0a6" : "#8f340b"),
+    accent: resolveCssColor("--accent", dark ? "#f5b47e" : "#a13b0d"),
+    accentHover: resolveCssColor("--accent-hover", dark ? "#ffd0a6" : "#7f2d08"),
     line: dark ? "rgba(255, 255, 255, 0.11)" : "rgba(14, 14, 17, 0.20)",
   };
   return cachedPalette;

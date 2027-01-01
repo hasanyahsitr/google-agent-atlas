@@ -46,10 +46,10 @@
   --line-light: rgba(14, 14, 17, 0.22);
   --line-soft-light: rgba(14, 14, 17, 0.13);
   --line-highlight-light: rgba(255, 255, 255, 0.92);
-  --accent-light: #b54512;
-  --accent-hover-light: #8f340b;
-  --accent-soft-light: rgba(181, 69, 18, 0.10);
-  --accent-border-light: rgba(181, 69, 18, 0.45);
+  --accent-light: #a13b0d;
+  --accent-hover-light: #7f2d08;
+  --accent-soft-light: rgba(161, 59, 13, 0.08);
+  --accent-border-light: rgba(161, 59, 13, 0.44);
   --accent-ink-light: #fffbf6;
   --scrim-light: rgba(14, 14, 17, 0.28);
   --backdrop-light: rgba(14, 14, 17, 0.34);

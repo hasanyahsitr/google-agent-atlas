@@ -774,7 +774,7 @@ export function createAtlasView(
         // Konsept D Swiss copperplate hairline — ZERO blurry fog!
         ctx.beginPath();
         ctx.arc(baseCx, arcCy, arcR, -Math.PI / 2 - 0.46, -Math.PI / 2 + 0.46);
-        ctx.strokeStyle = "rgba(181, 69, 18, 0.5)";
+        ctx.strokeStyle = "rgba(161, 59, 13, 0.5)";
         ctx.lineWidth = 1.25;
         ctx.stroke();
       }
@@ -817,7 +817,7 @@ export function createAtlasView(
       ctx.strokeStyle = isSectorActive
         ? pal.dark
           ? "rgba(245, 180, 126, 0.28)"
-          : "rgba(181, 69, 18, 0.34)"
+          : "rgba(161, 59, 13, 0.34)"
         : pal.dark
           ? "rgba(255, 255, 255, 0.045)"
           : "rgba(14, 14, 17, 0.075)";
@@ -1166,7 +1166,7 @@ export function createAtlasView(
       // Razor-sharp copper vermilion horizon arc
       ctx.beginPath();
       ctx.arc(cx, cy, R, -Math.PI * 0.94, -Math.PI * 0.4);
-      ctx.strokeStyle = "#b54512";
+      ctx.strokeStyle = "#a13b0d";
       ctx.lineWidth = 1.6;
       ctx.stroke();
 
