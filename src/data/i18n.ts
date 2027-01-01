@@ -46,6 +46,10 @@ export interface Dictionary {
   atlasNoConnections: string;
   atlasShowcaseSearchPlaceholder: string;
   atlasAllOrgs: string;
+  atlasTourPlay: string;
+  atlasTourPause: string;
+  atlasTourStartAria: string;
+  atlasTourStopAria: string;
   captionAtlas: string;
   eyebrowLayer: (idx: number, total: number) => string;
   eyebrowOrg: (idx: number, total: number) => string;
@@ -211,6 +215,10 @@ export const I18N: Record<Locale, Dictionary> = {
     atlasNoConnections: "Standalone repository in this snapshot.",
     atlasShowcaseSearchPlaceholder: "Search repos, orgs, or @hasanyahsitr notes...",
     atlasAllOrgs: "All Orgs",
+    atlasTourPlay: "Tour",
+    atlasTourPause: "Pause",
+    atlasTourStartAria: "Start guided constellation tour",
+    atlasTourStopAria: "Pause guided constellation tour",
     captionAtlas:
       "Interactive constellation map and curated showcase mapping official Google AI agent repositories across 12 GitHub organizations with open JSON telemetry under data/.",
     eyebrowLayer: (idx, total) =>
@@ -386,6 +394,10 @@ export const I18N: Record<Locale, Dictionary> = {
     atlasNoConnections: "Bu anlık görüntüde bağımsız repo.",
     atlasShowcaseSearchPlaceholder: "Repo, org veya @hasanyahsitr notlarında ara...",
     atlasAllOrgs: "Tüm Org'lar",
+    atlasTourPlay: "Tur",
+    atlasTourPause: "Duraklat",
+    atlasTourStartAria: "Otomatik takımyıldız turunu başlat",
+    atlasTourStopAria: "Otomatik takımyıldız turunu duraklat",
     captionAtlas:
       "12 GitHub organizasyonundaki resmi Google AI ajan repolarını data/ altındaki açık JSON telemetrisiyle haritalayan etkileşimli takımyıldız ve küratörlü vitrin.",
     eyebrowLayer: (idx, total) =>

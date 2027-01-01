@@ -43,8 +43,17 @@ interface ScreenNode {
   node: ConstellationNode;
   x: number;
   y: number;
+  baseX: number;
+  baseY: number;
   r: number;
+  hoverW: number;
+  sweepPing: number;
   filteredIn: boolean;
+}
+
+interface Shockwave {
+  repoId: string;
+  bornAt: number;
 }
 
 interface LabelBox {
@@ -57,6 +66,9 @@ interface LabelBox {
 const MIN_ZOOM = 0.8;
 const MAX_ZOOM = 2.6;
 const MORPH_DURATION_MS = 240;
+const ARC_DRAW_S = 0.38;
+const SHOCKWAVE_S = 0.62;
+const TOUR_INTERVAL_S = 4.5;
 
 function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
   return !(a.x + a.w < b.x || b.x + b.w < a.x || a.y + a.h < b.y || b.y + b.h < a.y);
@@ -64,6 +76,52 @@ function boxesOverlap(a: LabelBox, b: LabelBox): boolean {
 
 function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
+}
+
+function evalQuadBezier(
+  p0x: number,
+  p0y: number,
+  cpx: number,
+  cpy: number,
+  p2x: number,
+  p2y: number,
+  t: number
+): [number, number] {
+  const mt = 1 - t;
+  return [
+    mt * mt * p0x + 2 * mt * t * cpx + t * t * p2x,
+    mt * mt * p0y + 2 * mt * t * cpy + t * t * p2y,
+  ];
+}
+
+function drawPartialQuadBezier(
+  ctx: CanvasRenderingContext2D,
+  p0x: number,
+  p0y: number,
+  cpx: number,
+  cpy: number,
+  p2x: number,
+  p2y: number,
+  progress: number
+): void {
+  const t = Math.max(0, Math.min(1, progress));
+  if (t <= 0.001) return;
+  ctx.moveTo(p0x, p0y);
+  if (t >= 0.999) {
+    ctx.quadraticCurveTo(cpx, cpy, p2x, p2y);
+    return;
+  }
+  // Exact de Casteljau subdivision at t
+  const q0x = p0x + (cpx - p0x) * t;
+  const q0y = p0y + (cpy - p0y) * t;
+  const [ex, ey] = evalQuadBezier(p0x, p0y, cpx, cpy, p2x, p2y, t);
+  ctx.quadraticCurveTo(q0x, q0y, ex, ey);
+}
+
+function trailingAngleDiff(sweep: number, target: number): number {
+  let d = (sweep - target) % (Math.PI * 2);
+  if (d < 0) d += Math.PI * 2;
+  return d;
 }
 
 function copyWithFeedback(
@@ -111,11 +169,22 @@ export function createAtlasView(
   let reducedMotion = motionQuery?.matches ?? false;
   motionQuery?.addEventListener("change", (e) => {
     reducedMotion = e.matches;
-    if (reducedMotion && morphRaf) {
-      cancelAnimationFrame(morphRaf);
-      morphRaf = 0;
+    if (reducedMotion) {
+      stopLiveLoop();
       morphProgress = 1;
+      zoom = targetZoom;
+      panX = targetPanX;
+      panY = targetPanY;
+      parallaxX = 0;
+      parallaxY = 0;
+      ptrNormX = 0;
+      ptrNormY = 0;
+      shockwaves = [];
+      selectStartTime = -10;
+      stopTour();
       drawConstellation();
+    } else {
+      startLiveLoop();
     }
   });
 
@@ -130,17 +199,40 @@ export function createAtlasView(
     ? "google-gemini/gemini-cli"
     : (dataset.repos[0]?.full_name ?? "");
   let hoveredRepoId: string | null = null;
+  let lastInspectorRepoId = "";
 
   let activeGraph: ConstellationGraph = buildConstellationLayout(dataset, "layers", "en");
   let prevPositions = new Map<string, { x: number; y: number }>();
   let morphProgress = 1;
   let morphStartTs = 0;
-  let morphRaf = 0;
 
-  // Zoom & pan state (wheel zooms only when Ctrl/Cmd held — zero scroll hijacking)
+  // Smart 60fps living loop state
+  let liveRaf = 0;
+  let lastFrameTs = 0;
+  let simTime = 0;
+  let isInViewport = true;
+  let isPanelActive = true;
+
+  // Spring camera & damped 3D depth parallax
   let zoom = 1;
+  let targetZoom = 1;
   let panX = 0;
   let panY = 0;
+  let targetPanX = 0;
+  let targetPanY = 0;
+  let ptrNormX = 0;
+  let ptrNormY = 0;
+  let parallaxX = 0;
+  let parallaxY = 0;
+
+  // Magnetic hover weights, selection reveal, shockwaves & guided tour
+  const hoverWeights = new Map<string, number>();
+  let nodeIndexMap = new Map<string, number>();
+  let selectStartTime = -10;
+  let shockwaves: Shockwave[] = [];
+  let tourActive = false;
+  let tourElapsed = 0;
+
   let isPanning = false;
   let activePointerId: number | null = null;
   let panStartX = 0;
@@ -240,13 +332,52 @@ export function createAtlasView(
     ["Reset"]
   );
 
+  const tourBtn = el(
+    "button",
+    {
+      type: "button",
+      id: "constellation-tour-btn",
+      "aria-pressed": "false",
+      "aria-label": I18N.en.atlasTourStartAria,
+      class:
+        "inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-[10.5px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)] bg-transparent border-0 cursor-pointer transition-colors whitespace-nowrap",
+    },
+    [
+      el("span", { "aria-hidden": "true", class: "text-[9px] text-[var(--accent)]" }, ["▶"]),
+      el("span", {}, [I18N.en.atlasTourPlay]),
+    ]
+  );
+  tourBtn.addEventListener("click", () => {
+    if (tourActive) {
+      stopTour();
+    } else {
+      tourActive = true;
+      tourElapsed = 0;
+      renderTourBtn();
+      const order = getTourOrder();
+      if (order.length > 0 && !order.includes(selectedRepoId)) {
+        selectRepoInternal(order[0], false, true);
+      }
+      startLiveLoop();
+    }
+  });
+
   const zoomControls = el(
     "div",
     {
       class:
-        "hidden sm:inline-flex items-center gap-0.5 hud-bar p-0.5 absolute bottom-3 left-4 sm:left-6 z-10",
+        "inline-flex items-center gap-0.5 hud-bar p-0.5 absolute bottom-3 left-4 sm:left-6 z-10",
     },
-    [zoomOutBtn, zoomReadout, zoomInBtn, zoomResetBtn]
+    [
+      el("div", { class: "hidden sm:inline-flex items-center gap-0.5" }, [
+        zoomOutBtn,
+        zoomReadout,
+        zoomInBtn,
+        zoomResetBtn,
+      ]),
+      el("span", { class: "hidden sm:inline w-px h-4 bg-[var(--border-subtle)] mx-0.5", "aria-hidden": "true" }),
+      tourBtn,
+    ]
   );
 
   const mapWrap = el(
@@ -611,7 +742,131 @@ export function createAtlasView(
     };
   }
 
+  function rebuildNodeIndexMap(): void {
+    nodeIndexMap = new Map();
+    activeGraph.nodes.forEach((n, i) => nodeIndexMap.set(n.id, i));
+  }
+  rebuildNodeIndexMap();
+
+  function getTourOrder(): string[] {
+    return activeGraph.nodes
+      .filter((n) => n.isHub && isRepoFilteredIn(n.repo))
+      .sort((a, b) => b.importance - a.importance || b.repo.stars - a.repo.stars)
+      .slice(0, 10)
+      .map((n) => n.id);
+  }
+
+  function renderTourBtn(): void {
+    if (!currentState) return;
+    const t = I18N[currentState.locale];
+    tourBtn.setAttribute("aria-pressed", String(tourActive));
+    tourBtn.setAttribute("aria-label", tourActive ? t.atlasTourStopAria : t.atlasTourStartAria);
+    tourBtn.className = [
+      "inline-flex items-center gap-1.5 px-2.5 h-7 rounded-md text-[10.5px] font-mono border-0 cursor-pointer transition-colors whitespace-nowrap",
+      tourActive
+        ? "bg-[var(--accent-soft)] text-[var(--accent)] font-medium"
+        : "bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:bg-[var(--subtle)]",
+    ].join(" ");
+    tourBtn.replaceChildren(
+      el("span", { "aria-hidden": "true", class: "text-[9px] text-[var(--accent)]" }, [
+        tourActive ? "❚❚" : "▶",
+      ]),
+      el("span", {}, [tourActive ? t.atlasTourPause : t.atlasTourPlay])
+    );
+  }
+
+  function stopTour(): void {
+    if (!tourActive) return;
+    tourActive = false;
+    tourElapsed = 0;
+    renderTourBtn();
+  }
+
+  function stopLiveLoop(): void {
+    if (liveRaf) {
+      cancelAnimationFrame(liveRaf);
+      liveRaf = 0;
+    }
+    lastFrameTs = 0;
+  }
+
+  function tickLive(now: number): void {
+    liveRaf = 0;
+    if (reducedMotion || !isPanelActive || !isInViewport || document.hidden) {
+      lastFrameTs = 0;
+      return;
+    }
+    const dt = lastFrameTs ? Math.min(0.05, Math.max(0.004, (now - lastFrameTs) / 1000)) : 1 / 60;
+    lastFrameTs = now;
+    simTime += dt;
+
+    // 1) Advance scope morph
+    if (morphProgress < 1) {
+      morphProgress = Math.min(1, (now - morphStartTs) / MORPH_DURATION_MS);
+    }
+
+    // 2) Spring camera zoom & pan
+    const camLerp = 1 - Math.exp(-10 * dt);
+    zoom += (targetZoom - zoom) * camLerp;
+    if (Math.abs(targetZoom - zoom) < 0.0005) zoom = targetZoom;
+    if (!isPanning) {
+      panX += (targetPanX - panX) * camLerp;
+      panY += (targetPanY - panY) * camLerp;
+      if (Math.abs(targetPanX - panX) < 0.08) panX = targetPanX;
+      if (Math.abs(targetPanY - panY) < 0.08) panY = targetPanY;
+    }
+
+    // 3) Damped 3D depth parallax (max ±10px)
+    const pLerp = 1 - Math.exp(-5.5 * dt);
+    parallaxX += (ptrNormX * 10 - parallaxX) * pLerp;
+    parallaxY += (ptrNormY * 8 - parallaxY) * pLerp;
+
+    // 4) Smooth per-node magnetic hover weights
+    const hLerp = 1 - Math.exp(-12 * dt);
+    for (const node of activeGraph.nodes) {
+      const targetW = hoveredRepoId === node.id ? 1 : 0;
+      const curW = hoverWeights.get(node.id) ?? 0;
+      const nextW = curW + (targetW - curW) * hLerp;
+      if (nextW < 0.003 && targetW === 0) {
+        hoverWeights.delete(node.id);
+      } else {
+        hoverWeights.set(node.id, Math.min(1, nextW));
+      }
+    }
+
+    // 5) Prune completed shockwaves
+    if (shockwaves.length > 0) {
+      shockwaves = shockwaves.filter((sw) => simTime - sw.bornAt < SHOCKWAVE_S);
+    }
+
+    // 6) Guided auto-tour advancement
+    if (tourActive) {
+      tourElapsed += dt;
+      if (tourElapsed >= TOUR_INTERVAL_S) {
+        tourElapsed = 0;
+        const order = getTourOrder();
+        if (order.length > 1) {
+          const idx = order.indexOf(selectedRepoId);
+          const nextId = order[(idx + 1) % order.length];
+          selectRepoInternal(nextId, false, true);
+        }
+      }
+    }
+
+    drawConstellation();
+    liveRaf = requestAnimationFrame(tickLive);
+  }
+
+  function startLiveLoop(): void {
+    if (reducedMotion || !isPanelActive || !isInViewport || document.hidden) return;
+    if (!liveRaf) {
+      lastFrameTs = 0;
+      liveRaf = requestAnimationFrame(tickLive);
+    }
+  }
+
   function startMorph(): void {
+    rebuildNodeIndexMap();
     if (reducedMotion) {
       morphProgress = 1;
       drawConstellation();
@@ -619,17 +874,7 @@ export function createAtlasView(
     }
     morphProgress = 0;
     morphStartTs = performance.now();
-    if (morphRaf) cancelAnimationFrame(morphRaf);
-    const tick = (now: number) => {
-      morphRaf = 0;
-      const elapsed = now - morphStartTs;
-      morphProgress = Math.min(1, elapsed / MORPH_DURATION_MS);
-      drawConstellation();
-      if (morphProgress < 1) {
-        morphRaf = requestAnimationFrame(tick);
-      }
-    };
-    morphRaf = requestAnimationFrame(tick);
+    startLiveLoop();
   }
 
   function measureMap(): void {
@@ -661,36 +906,42 @@ export function createAtlasView(
   }
 
   function clampPan(): void {
-    if (zoom <= 1.01) {
-      panX = 0;
-      panY = 0;
+    if (targetZoom <= 1.01) {
+      targetPanX = 0;
+      targetPanY = 0;
       return;
     }
-    const maxPan = 280 * (zoom - 1);
-    panX = Math.max(-maxPan, Math.min(maxPan, panX));
-    panY = Math.max(-maxPan, Math.min(maxPan, panY));
+    const maxPan = 280 * (targetZoom - 1);
+    targetPanX = Math.max(-maxPan, Math.min(maxPan, targetPanX));
+    targetPanY = Math.max(-maxPan, Math.min(maxPan, targetPanY));
   }
 
   function setZoom(next: number): void {
-    zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(next * 100) / 100));
+    targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, Math.round(next * 100) / 100));
     clampPan();
-    zoomReadout.textContent = `${Math.round(zoom * 100)}%`;
+    zoomReadout.textContent = `${Math.round(targetZoom * 100)}%`;
+    if (reducedMotion) {
+      zoom = targetZoom;
+      panX = targetPanX;
+      panY = targetPanY;
+    }
     updateCanvasCursor();
     drawConstellation();
+    startLiveLoop();
   }
 
   function updateCanvasCursor(): void {
     mapCanvas.classList.toggle("is-panning", isPanning);
     mapCanvas.classList.toggle("is-hovering", !isPanning && hoveredRepoId !== null);
     if (!isPanning && hoveredRepoId === null) {
-      mapCanvas.style.cursor = zoom > 1.01 ? "grab" : "default";
+      mapCanvas.style.cursor = targetZoom > 1.01 ? "grab" : "default";
     } else {
       mapCanvas.style.cursor = "";
     }
   }
 
   // =========================================================================
-  // Rendering: Constellation Canvas (Dark Obsidian + Konsept D Swiss Light)
+  // Rendering: Living Constellation Canvas (Dark Obsidian + Swiss Light)
   // =========================================================================
   function drawConstellation(): void {
     if (!currentState) return;
@@ -718,50 +969,84 @@ export function createAtlasView(
     const cx = baseCx + panX;
     const cy = baseCy + panY;
     const R = baseR * zoom;
+    const gridOffX = parallaxX * 0.25;
+    const gridOffY = parallaxY * 0.25;
+    const ringCx = cx + parallaxX * 0.5;
+    const ringCy = cy + parallaxY * 0.5;
+    const live = !reducedMotion;
+    const sweepAngle = (simTime * 0.28) % (Math.PI * 2);
 
-    // 1) Crisp coordinate drafting grid
+    // 1) Crisp coordinate drafting grid (subtle depth parallax)
     ctx.save();
     const gridStep = desktop ? 48 : 36;
-    ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.032)" : "rgba(14, 14, 17, 0.055)";
+    ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.032)" : "rgba(14, 14, 17, 0.052)";
     ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let x = baseCx % gridStep; x < W; x += gridStep) {
+    const startX = ((baseCx + gridOffX) % gridStep) - gridStep;
+    for (let x = startX; x < W + gridStep; x += gridStep) {
       const gx = Math.round(x) + 0.5;
       ctx.moveTo(gx, 0);
       ctx.lineTo(gx, H);
     }
-    for (let y = baseCy % gridStep; y < H; y += gridStep) {
+    const startY = ((baseCy + gridOffY) % gridStep) - gridStep;
+    for (let y = startY; y < H + gridStep; y += gridStep) {
       const gy = Math.round(y) + 0.5;
       ctx.moveTo(0, gy);
       ctx.lineTo(W, gy);
     }
     ctx.stroke();
 
-    // Precision crosshair through center
+    // Precision crosshair through astrolabe center
     ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.06)" : "rgba(14, 14, 17, 0.11)";
     ctx.beginPath();
-    ctx.moveTo(cx - R * 1.12, cy);
-    ctx.lineTo(cx + R * 1.12, cy);
-    ctx.moveTo(cx, cy - R * 1.12);
-    ctx.lineTo(cx, cy + R * 1.12);
+    ctx.moveTo(ringCx - R * 1.12, ringCy);
+    ctx.lineTo(ringCx + R * 1.12, ringCy);
+    ctx.moveTo(ringCx, ringCy - R * 1.12);
+    ctx.lineTo(ringCx, ringCy + R * 1.12);
     ctx.stroke();
     ctx.restore();
 
-    // 2) Subtle bottom-edge solar horizon arc (dark: restrained warm amber; light: engraved copperplate)
+    // 2) Whisper-soft central nebula (Dark mode only, pure radial gradient)
+    if (pal.dark) {
+      ctx.save();
+      const neb = ctx.createRadialGradient(ringCx, ringCy, 4, ringCx, ringCy, R * 0.65);
+      neb.addColorStop(0, "rgba(245, 180, 126, 0.055)");
+      neb.addColorStop(0.45, "rgba(196, 98, 42, 0.018)");
+      neb.addColorStop(1, "rgba(6, 6, 9, 0)");
+      ctx.fillStyle = neb;
+      ctx.beginPath();
+      ctx.arc(ringCx, ringCy, R * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3) Subtle bottom-edge solar horizon arc
     if (desktop || H >= 360) {
       ctx.save();
       const arcR = Math.max(780, availW * 1.25);
       const crestY = H - (desktop ? 22 : 12);
       const arcCy = crestY + arcR;
       if (pal.dark) {
-        const glow = ctx.createRadialGradient(baseCx, crestY + 6, 4, baseCx, crestY + 6, Math.min(availW * 0.48, 360));
+        const glow = ctx.createRadialGradient(
+          baseCx,
+          crestY + 6,
+          4,
+          baseCx,
+          crestY + 6,
+          Math.min(availW * 0.48, 360)
+        );
         glow.addColorStop(0, "rgba(245, 180, 126, 0.22)");
         glow.addColorStop(0.35, "rgba(196, 86, 36, 0.08)");
         glow.addColorStop(1, "rgba(6, 6, 9, 0)");
         ctx.fillStyle = glow;
         ctx.fillRect(0, Math.max(0, crestY - 120), W, 140);
 
-        const rim = ctx.createLinearGradient(baseCx - availW * 0.42, crestY, baseCx + availW * 0.42, crestY);
+        const rim = ctx.createLinearGradient(
+          baseCx - availW * 0.42,
+          crestY,
+          baseCx + availW * 0.42,
+          crestY
+        );
         rim.addColorStop(0, "rgba(245, 180, 126, 0)");
         rim.addColorStop(0.5, "rgba(245, 186, 134, 0.62)");
         rim.addColorStop(1, "rgba(245, 180, 126, 0)");
@@ -771,7 +1056,6 @@ export function createAtlasView(
         ctx.lineWidth = 1.6;
         ctx.stroke();
       } else {
-        // Konsept D Swiss copperplate hairline — ZERO blurry fog!
         ctx.beginPath();
         ctx.arc(baseCx, arcCy, arcR, -Math.PI / 2 - 0.46, -Math.PI / 2 + 0.46);
         ctx.strokeStyle = "rgba(161, 59, 13, 0.5)";
@@ -781,22 +1065,94 @@ export function createAtlasView(
       ctx.restore();
     }
 
-    // 3) Orbital rings & sector radial axes
+    // 4) Observatory radar sweep arm (fading angular wedge trail)
+    if (live) {
+      ctx.save();
+      const slices = 4;
+      const wedgeSpan = 0.66; // ~38 deg
+      const sliceSpan = wedgeSpan / slices;
+      for (let s = 0; s < slices; s++) {
+        const a1 = sweepAngle - s * sliceSpan;
+        const a0 = a1 - sliceSpan;
+        const t = 1 - s / slices;
+        ctx.beginPath();
+        ctx.moveTo(ringCx, ringCy);
+        ctx.arc(ringCx, ringCy, R * 0.995, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = pal.dark
+          ? `rgba(245, 180, 126, ${(0.055 * t * t).toFixed(4)})`
+          : `rgba(161, 59, 13, ${(0.036 * t * t).toFixed(4)})`;
+        ctx.fill();
+      }
+      // Crisp leading hairline
+      ctx.beginPath();
+      ctx.moveTo(ringCx + Math.cos(sweepAngle) * 22, ringCy + Math.sin(sweepAngle) * 22);
+      ctx.lineTo(ringCx + Math.cos(sweepAngle) * R, ringCy + Math.sin(sweepAngle) * R);
+      ctx.strokeStyle = pal.dark
+        ? "rgba(245, 186, 134, 0.28)"
+        : "rgba(161, 59, 13, 0.22)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 5) Orbital rings, rotating outer astrolabe dial & 72 perimeter degree ticks
     ctx.save();
     [0.36, 0.63, 0.87, 1.0].forEach((ratio, idx) => {
       ctx.beginPath();
-      ctx.arc(cx, cy, R * ratio, 0, Math.PI * 2);
+      ctx.arc(ringCx, ringCy, R * ratio, 0, Math.PI * 2);
       if (idx === 3) {
-        ctx.setLineDash([3, 6]);
-        ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.11)" : "rgba(14, 14, 17, 0.2)";
+        ctx.setLineDash([4, 6]);
+        ctx.lineDashOffset = live ? -simTime * 8 : 0;
+        ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.13)" : "rgba(14, 14, 17, 0.22)";
       } else {
         ctx.setLineDash([]);
-        ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.065)" : "rgba(14, 14, 17, 0.11)";
+        ctx.strokeStyle = pal.dark ? "rgba(255, 255, 255, 0.068)" : "rgba(14, 14, 17, 0.105)";
       }
       ctx.lineWidth = 1;
       ctx.stroke();
     });
     ctx.setLineDash([]);
+    ctx.lineDashOffset = 0;
+
+    // 72 revolving perimeter degree ticks around 1.0R
+    const tickRot = live ? simTime * 0.025 : 0;
+    ctx.beginPath();
+    for (let k = 0; k < 72; k++) {
+      const a = (k / 72) * Math.PI * 2 + tickRot;
+      const major = k % 6 === 0;
+      const rIn = R - (major ? 8 : 4);
+      const rOut = R + (major ? 3 : 0);
+      ctx.moveTo(ringCx + Math.cos(a) * rIn, ringCy + Math.sin(a) * rIn);
+      ctx.lineTo(ringCx + Math.cos(a) * rOut, ringCy + Math.sin(a) * rOut);
+    }
+    ctx.strokeStyle = pal.dark ? "rgba(245, 180, 126, 0.22)" : "rgba(14, 14, 17, 0.22)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Central astrolabe emblem (tiny calibration rings + 4 counter-rotating ticks)
+    ctx.beginPath();
+    ctx.arc(ringCx, ringCy, 10, 0, Math.PI * 2);
+    ctx.arc(ringCx, ringCy, 22, 0, Math.PI * 2);
+    ctx.strokeStyle = pal.dark ? "rgba(245, 180, 126, 0.18)" : "rgba(14, 14, 17, 0.16)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    const innerRot = live ? -simTime * 0.18 : 0;
+    ctx.beginPath();
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2 + innerRot;
+      ctx.moveTo(ringCx + Math.cos(a) * 13, ringCy + Math.sin(a) * 13);
+      ctx.lineTo(ringCx + Math.cos(a) * 20, ringCy + Math.sin(a) * 20);
+    }
+    ctx.strokeStyle = pal.dark ? "rgba(245, 180, 126, 0.36)" : "rgba(161, 59, 13, 0.34)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(ringCx, ringCy, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = pal.accent;
+    ctx.fill();
 
     // Sector radial guides & outer labels
     const showSectorLabels = W >= 480;
@@ -807,17 +1163,17 @@ export function createAtlasView(
         (currentState.scope === "layers" && activeLayerFilter === sector.id) ||
         (currentState.scope === "orgs" && activeOrgFilter === sector.id);
 
-      const x0 = cx + Math.cos(sector.angle) * (R * 0.22);
-      const y0 = cy + Math.sin(sector.angle) * (R * 0.22);
-      const x1 = cx + Math.cos(sector.angle) * (R * 1.02);
-      const y1 = cy + Math.sin(sector.angle) * (R * 1.02);
+      const x0 = ringCx + Math.cos(sector.angle) * (R * 0.22);
+      const y0 = ringCy + Math.sin(sector.angle) * (R * 0.22);
+      const x1 = ringCx + Math.cos(sector.angle) * (R * 1.02);
+      const y1 = ringCy + Math.sin(sector.angle) * (R * 1.02);
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.lineTo(x1, y1);
       ctx.strokeStyle = isSectorActive
         ? pal.dark
-          ? "rgba(245, 180, 126, 0.28)"
-          : "rgba(161, 59, 13, 0.34)"
+          ? "rgba(245, 180, 126, 0.30)"
+          : "rgba(161, 59, 13, 0.36)"
         : pal.dark
           ? "rgba(255, 255, 255, 0.045)"
           : "rgba(14, 14, 17, 0.075)";
@@ -826,16 +1182,16 @@ export function createAtlasView(
 
       if (showSectorLabels) {
         const lr = R * (currentState.scope === "orgs" ? 1.13 : 1.12);
-        const lx = cx + Math.cos(sector.angle) * lr;
-        const ly = cy + Math.sin(sector.angle) * lr;
+        const lx = ringCx + Math.cos(sector.angle) * lr;
+        const ly = ringCy + Math.sin(sector.angle) * lr;
         if (lx > 12 && lx < W - rightReserve + (desktop ? 10 : -12) && ly > 12 && ly < H - 14) {
           const cosA = Math.cos(sector.angle);
           ctx.textAlign = cosA > 0.25 ? "left" : cosA < -0.25 ? "right" : "center";
           ctx.fillStyle = isSectorActive
             ? pal.accent
             : pal.dark
-              ? "rgba(184, 186, 196, 0.56)"
-              : "rgba(45, 45, 52, 0.68)";
+              ? "rgba(184, 186, 196, 0.58)"
+              : "rgba(45, 45, 52, 0.72)";
           const lbl = currentState.scope === "orgs" ? sector.label : `${sector.label} · ${sector.count}`;
           ctx.fillText(lbl, lx, ly);
         }
@@ -843,16 +1199,42 @@ export function createAtlasView(
     }
     ctx.restore();
 
-    // Compute screen positions
+    // 6) Compute node screen positions (base coords for anti-flicker culling + organic drift for display)
     screenNodes = [];
     const screenMap = new Map<string, ScreenNode>();
     for (const node of activeGraph.nodes) {
       const pos = getDisplayPos(node);
+      const nIdx = nodeIndexMap.get(node.id) ?? 0;
+      const hoverW = hoverWeights.get(node.id) ?? 0;
+      const depthScale = node.isHub ? 1.15 : 0.85;
+      const baseX = cx + pos.x * R + parallaxX * depthScale;
+      const baseY = cy + pos.y * R + parallaxY * depthScale;
+
+      let driftX = 0;
+      let driftY = 0;
+      if (live) {
+        const phase = nIdx * 1.618;
+        const amp = (node.isHub ? 2.4 : 3.2) * (1 - hoverW);
+        driftX = Math.cos(simTime * 0.68 + phase) * amp;
+        driftY = Math.sin(simTime * 0.52 + phase * 1.3) * amp * 0.8;
+      }
+
+      const x = baseX + driftX;
+      const y = baseY + driftY;
+      const nodeAngle = Math.atan2(y - ringCy, x - ringCx);
+      const tDiff = live ? trailingAngleDiff(sweepAngle, nodeAngle) : 99;
+      const sweepPing = live && tDiff < 0.42 ? Math.pow(1 - tDiff / 0.42, 2) : 0;
+
+      const baseR = Math.max(4, node.radius * (desktop ? 1 : 0.85) * Math.min(1.18, Math.pow(zoom, 0.25)));
       const sn: ScreenNode = {
         node,
-        x: cx + pos.x * R,
-        y: cy + pos.y * R,
-        r: Math.max(4, node.radius * (desktop ? 1 : 0.85) * Math.min(1.18, Math.pow(zoom, 0.25))),
+        x,
+        y,
+        baseX,
+        baseY,
+        r: baseR + hoverW * 2.8,
+        hoverW,
+        sweepPing,
         filteredIn: isRepoFilteredIn(node.repo),
       };
       screenNodes.push(sn);
@@ -866,25 +1248,25 @@ export function createAtlasView(
       if (adj) adj.forEach((n) => focusNeighbors.add(n));
     }
 
-    // 4) Curved quadratic Bezier ensemble_links
+    // 7) Curved quadratic Bezier ensemble_links + ambient micro-sparks
     const activeLinks: Array<[ScreenNode, ScreenNode]> = [];
+    const bgLinks: Array<[ScreenNode, ScreenNode]> = [];
     ctx.save();
     for (const [aId, bId] of activeGraph.links) {
       const a = screenMap.get(aId);
       const b = screenMap.get(bId);
       if (!a || !b) continue;
-      const isFocusedEdge =
-        Boolean(focusId) && (aId === focusId || bId === focusId);
-      if (isFocusedEdge) {
-        activeLinks.push([a, b]);
+      if (focusId && (aId === focusId || bId === focusId)) {
+        // Orient P0 = focusId, P2 = neighbor so arc-draw & comets flow outward
+        activeLinks.push(aId === focusId ? [a, b] : [b, a]);
         continue;
       }
-
+      bgLinks.push([a, b]);
       const bothIn = a.filteredIn && b.filteredIn;
       const mx = (a.x + b.x) / 2;
       const my = (a.y + b.y) / 2;
-      const ctrlX = mx + (cx - mx) * 0.24;
-      const ctrlY = my + (cy - my) * 0.24;
+      const ctrlX = mx + (ringCx - mx) * 0.24;
+      const ctrlY = my + (ringCy - my) * 0.24;
 
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
@@ -894,41 +1276,135 @@ export function createAtlasView(
           ? "rgba(255, 255, 255, 0.095)"
           : "rgba(255, 255, 255, 0.025)"
         : bothIn
-          ? "rgba(14, 14, 17, 0.12)"
+          ? "rgba(14, 14, 17, 0.115)"
           : "rgba(14, 14, 17, 0.03)";
       ctx.lineWidth = 0.9;
       ctx.stroke();
     }
 
-    // Luminous active arcs on top
-    for (const [a, b] of activeLinks) {
+    // 8 quiet ambient ecosystem pulses along background links
+    if (live && bgLinks.length > 0) {
+      const step = Math.max(1, Math.floor(bgLinks.length / 8));
+      let count = 0;
+      for (let i = 0; i < bgLinks.length && count < 8; i += step, count++) {
+        const [a, b] = bgLinks[i];
+        if (!a.filteredIn || !b.filteredIn) continue;
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const ctrlX = mx + (ringCx - mx) * 0.24;
+        const ctrlY = my + (ringCy - my) * 0.24;
+        const t = (simTime * 0.18 + count * 0.137) % 1;
+        const [px, py] = evalQuadBezier(a.x, a.y, ctrlX, ctrlY, b.x, b.y, t);
+        const fade = Math.sin(t * Math.PI);
+        ctx.beginPath();
+        ctx.arc(px, py, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = pal.dark
+          ? `rgba(245, 194, 152, ${(0.34 * fade).toFixed(3)})`
+          : `rgba(161, 59, 13, ${(0.28 * fade).toFixed(3)})`;
+        ctx.fill();
+      }
+    }
+
+    // Active arcs: progressive draw reveal + luminous double-pass + staggered flowing comets
+    const drawProgress =
+      live && focusId === selectedRepoId && simTime - selectStartTime < ARC_DRAW_S
+        ? easeOutCubic(Math.max(0, (simTime - selectStartTime) / ARC_DRAW_S))
+        : 1;
+
+    activeLinks.forEach(([a, b], edgeIdx) => {
       const mx = (a.x + b.x) / 2;
       const my = (a.y + b.y) / 2;
-      const ctrlX = mx + (cx - mx) * 0.24;
-      const ctrlY = my + (cy - my) * 0.24;
+      const ctrlX = mx + (ringCx - mx) * 0.24;
+      const ctrlY = my + (ringCy - my) * 0.24;
 
       if (pal.dark) {
         ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.quadraticCurveTo(ctrlX, ctrlY, b.x, b.y);
+        drawPartialQuadBezier(ctx, a.x, a.y, ctrlX, ctrlY, b.x, b.y, drawProgress);
         ctx.strokeStyle = "rgba(245, 180, 126, 0.24)";
         ctx.lineWidth = 4.6;
         ctx.stroke();
       }
 
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.quadraticCurveTo(ctrlX, ctrlY, b.x, b.y);
+      drawPartialQuadBezier(ctx, a.x, a.y, ctrlX, ctrlY, b.x, b.y, drawProgress);
       ctx.strokeStyle = pal.accent;
       ctx.lineWidth = 1.65;
       ctx.stroke();
-    }
+
+      // 2 staggered luminous flowing comets traveling outward from focusId -> neighbor
+      if (live && drawProgress > 0.25) {
+        const t1 = (simTime * 0.44 + edgeIdx * 0.19) % 1;
+        const t2 = (t1 + 0.5) % 1;
+        for (const tHead of [t1, t2]) {
+          if (tHead > drawProgress) continue;
+          // 5-step tapering tail
+          for (let s = 5; s >= 1; s--) {
+            const tTail = tHead - s * 0.02;
+            if (tTail < 0) continue;
+            const [tx, ty] = evalQuadBezier(a.x, a.y, ctrlX, ctrlY, b.x, b.y, tTail);
+            const tf = (6 - s) / 6;
+            ctx.beginPath();
+            ctx.arc(tx, ty, 0.9 + tf * 1.15, 0, Math.PI * 2);
+            ctx.fillStyle = pal.dark
+              ? `rgba(245, 180, 126, ${(0.45 * tf).toFixed(3)})`
+              : `rgba(161, 59, 13, ${(0.38 * tf).toFixed(3)})`;
+            ctx.fill();
+          }
+          // Bright comet head
+          const [hx, hy] = evalQuadBezier(a.x, a.y, ctrlX, ctrlY, b.x, b.y, tHead);
+          if (pal.dark) {
+            const cGlow = ctx.createRadialGradient(hx, hy, 0, hx, hy, 9);
+            cGlow.addColorStop(0, "rgba(255, 250, 240, 0.95)");
+            cGlow.addColorStop(0.35, "rgba(245, 180, 126, 0.5)");
+            cGlow.addColorStop(1, "rgba(245, 180, 126, 0)");
+            ctx.fillStyle = cGlow;
+            ctx.beginPath();
+            ctx.arc(hx, hy, 9, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(hx, hy, 2.3, 0, Math.PI * 2);
+            ctx.fillStyle = "#fff8ee";
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(hx, hy, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = "#a13b0d";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(hx, hy, 1.3, 0, Math.PI * 2);
+            ctx.fillStyle = "#fdfcf9";
+            ctx.fill();
+          }
+        }
+      }
+    });
     ctx.restore();
 
-    // 5) Draw nodes (selected reticle + weighted cores + explored marker)
+    // 8) Selection shockwaves (expanding concentric rings)
+    if (live && shockwaves.length > 0) {
+      ctx.save();
+      for (const sw of shockwaves) {
+        const sn = screenMap.get(sw.repoId);
+        if (!sn) continue;
+        const p = Math.max(0, Math.min(1, (simTime - sw.bornAt) / SHOCKWAVE_S));
+        const eased = easeOutCubic(p);
+        const rr = sn.r + eased * 52;
+        ctx.beginPath();
+        ctx.arc(sn.x, sn.y, rr, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.accent;
+        ctx.globalAlpha = (1 - p) * (pal.dark ? 0.8 : 0.72);
+        ctx.lineWidth = 1.6 * (1 - p * 0.5);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 9) Draw nodes (refined Swiss porcelain Light hubs + starlight Dark hubs + breathing reticle)
     const explored = currentState.explored;
     for (const sn of screenNodes) {
-      const { node, x, y, r, filteredIn } = sn;
+      const { node, x, y, r, hoverW, sweepPing, filteredIn } = sn;
       const isSelected = node.id === selectedRepoId;
       const isHovered = node.id === hoveredRepoId;
       const isNeighbor = focusNeighbors.has(node.id);
@@ -940,30 +1416,66 @@ export function createAtlasView(
         ctx.globalAlpha = 0.16;
       }
 
-      // Selected reticle (dashed circle + 4 cardinal ticks + restrained glow)
+      // Sweep radar glint ring
+      if (sweepPing > 0.04 && (filteredIn || isNeighbor)) {
+        ctx.beginPath();
+        ctx.arc(x, y, r + 6 + (1 - sweepPing) * 8, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.accent;
+        ctx.globalAlpha = sweepPing * (pal.dark ? 0.55 : 0.42);
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.globalAlpha = !filteredIn && !isSelected && !isHovered && !isNeighbor ? 0.16 : 1;
+      }
+
+      // Selected reticle: rotating dashed circle + 4 cardinal ticks + periodic sonar pulse
       if (isSelected) {
         if (pal.dark) {
-          const halo = ctx.createRadialGradient(x, y, r * 0.5, x, y, r + 26);
-          halo.addColorStop(0, "rgba(245, 180, 126, 0.34)");
-          halo.addColorStop(0.5, "rgba(245, 180, 126, 0.09)");
+          const halo = ctx.createRadialGradient(x, y, r * 0.5, x, y, r + 28);
+          halo.addColorStop(0, "rgba(245, 180, 126, 0.36)");
+          halo.addColorStop(0.5, "rgba(245, 180, 126, 0.1)");
           halo.addColorStop(1, "rgba(245, 180, 126, 0)");
           ctx.fillStyle = halo;
           ctx.beginPath();
-          ctx.arc(x, y, r + 26, 0, Math.PI * 2);
+          ctx.arc(x, y, r + 28, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          const halo = ctx.createRadialGradient(x, y, r * 0.4, x, y, r + 22);
+          halo.addColorStop(0, "rgba(161, 59, 13, 0.16)");
+          halo.addColorStop(1, "rgba(161, 59, 13, 0)");
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(x, y, r + 22, 0, Math.PI * 2);
           ctx.fill();
         }
 
+        // Periodic subtle sonar pulse
+        if (live) {
+          const pulseP = (simTime * 0.42) % 1;
+          ctx.beginPath();
+          ctx.arc(x, y, r + 8 + pulseP * 24, 0, Math.PI * 2);
+          ctx.strokeStyle = pal.accent;
+          ctx.globalAlpha = (1 - pulseP) * (pal.dark ? 0.38 : 0.3);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
         const retR = r + 11;
+        const retRot = live ? simTime * 0.35 : 0;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(retRot);
         ctx.beginPath();
-        ctx.setLineDash([3, 3.5]);
-        ctx.arc(x, y, retR, 0, Math.PI * 2);
+        ctx.setLineDash([3.5, 4]);
+        ctx.arc(0, 0, retR, 0, Math.PI * 2);
         ctx.strokeStyle = pal.accent;
-        ctx.globalAlpha = pal.dark ? 0.72 : 0.85;
-        ctx.lineWidth = 1;
+        ctx.globalAlpha = pal.dark ? 0.78 : 0.88;
+        ctx.lineWidth = 1.1;
         ctx.stroke();
         ctx.setLineDash([]);
+        ctx.restore();
 
-        ctx.globalAlpha = pal.dark ? 0.9 : 0.95;
+        ctx.globalAlpha = pal.dark ? 0.92 : 0.95;
         ctx.beginPath();
         ctx.moveTo(x - retR - 5, y);
         ctx.lineTo(x - retR + 2, y);
@@ -973,71 +1485,111 @@ export function createAtlasView(
         ctx.lineTo(x, y - retR + 2);
         ctx.moveTo(x, y + retR - 2);
         ctx.lineTo(x, y + retR + 5);
+        ctx.strokeStyle = pal.accent;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      } else if (hoverW > 0.05) {
+        // Magnetic hover aura ring
+        ctx.beginPath();
+        ctx.arc(x, y, r + 5 + hoverW * 3, 0, Math.PI * 2);
+        ctx.strokeStyle = pal.accent;
+        ctx.globalAlpha = hoverW * (pal.dark ? 0.48 : 0.42);
+        ctx.lineWidth = 1;
         ctx.stroke();
         ctx.globalAlpha = 1;
       }
 
-      // Node fill & border
-      ctx.beginPath();
-      ctx.arc(x, y, isSelected ? r + 1.5 : r, 0, Math.PI * 2);
       if (pal.dark) {
-        ctx.fillStyle = isSelected ? "#1a130e" : isHovered ? "#18181f" : "#0b0b0f";
-        ctx.fill();
-        ctx.strokeStyle =
-          isSelected || isHovered
-            ? pal.accent
-            : isNeighbor
-              ? pal.accent
-              : node.isHub || hasNote
-                ? "rgba(245, 180, 126, 0.58)"
-                : "rgba(255, 255, 255, 0.34)";
-        ctx.lineWidth = isSelected ? 2.6 : isHovered || isNeighbor ? 1.8 : node.isHub ? 1.5 : 1.1;
-        ctx.stroke();
+        // Dark Mode starlight hubs
+        if (node.isHub && !isSelected) {
+          const hg = ctx.createRadialGradient(x, y, 0, x, y, r + 14);
+          hg.addColorStop(0, "rgba(245, 180, 126, 0.22)");
+          hg.addColorStop(1, "rgba(245, 180, 126, 0)");
+          ctx.fillStyle = hg;
+          ctx.beginPath();
+          ctx.arc(x, y, r + 14, 0, Math.PI * 2);
+          ctx.fill();
 
-        // Inner dot for explored/selected
-        if (isDone && !isSelected) {
           ctx.beginPath();
-          ctx.arc(x, y, Math.max(2, r * 0.34), 0, Math.PI * 2);
-          ctx.fillStyle = pal.accent;
-          ctx.fill();
-        } else if (isSelected) {
-          ctx.beginPath();
-          ctx.arc(x, y, Math.max(2.5, r * 0.32), 0, Math.PI * 2);
-          ctx.fillStyle = "#fff5ea";
-          ctx.fill();
+          ctx.arc(x, y, r + 3.5, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(245, 180, 126, 0.22)";
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
         }
-      } else {
-        // Konsept D Swiss ink nodes
-        ctx.fillStyle = isSelected
-          ? "#fdfcf9"
-          : isHovered || isNeighbor
-            ? "#fdfcf9"
-            : node.isHub
-              ? "#0e0e11"
-              : "#fdfcf9";
+
+        ctx.beginPath();
+        ctx.arc(x, y, isSelected ? r + 1.5 : r, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? "#1e140e" : isHovered ? "#1a1a22" : "#0b0b0f";
         ctx.fill();
         ctx.strokeStyle =
           isSelected || isHovered || isNeighbor
             ? pal.accent
-            : hasNote
-              ? "#0e0e11"
-              : "rgba(14, 14, 17, 0.55)";
-        ctx.lineWidth = isSelected ? 2.6 : isHovered || isNeighbor ? 1.9 : node.isHub ? 1.6 : 1.2;
+            : node.isHub || hasNote
+              ? "rgba(245, 180, 126, 0.68)"
+              : "rgba(255, 255, 255, 0.36)";
+        ctx.lineWidth = isSelected ? 2.5 : isHovered || isNeighbor ? 1.9 : node.isHub ? 1.6 : 1.1;
         ctx.stroke();
 
         if (isSelected) {
           ctx.beginPath();
-          ctx.arc(x, y, Math.max(2.5, r * 0.34), 0, Math.PI * 2);
+          ctx.arc(x, y, Math.max(2.6, r * 0.34), 0, Math.PI * 2);
+          ctx.fillStyle = "#fff6eb";
+          ctx.fill();
+        } else if (isDone) {
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(2.2, r * 0.34), 0, Math.PI * 2);
           ctx.fillStyle = pal.accent;
           ctx.fill();
         } else if (node.isHub) {
           ctx.beginPath();
-          ctx.arc(x, y, Math.max(1.8, r * 0.25), 0, Math.PI * 2);
-          ctx.fillStyle = isDone ? "#f5b47e" : "#fdfcf9";
+          ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = "#ffe6cc";
+          ctx.fill();
+        }
+      } else {
+        // Light Mode Konsept D Swiss Precision Instrument nodes (porcelain fill, zero heavy black dots!)
+        if (node.isHub && !isSelected) {
+          ctx.beginPath();
+          ctx.arc(x, y, r + 3.5, 0, Math.PI * 2);
+          ctx.strokeStyle = isHovered || isNeighbor
+            ? "rgba(161, 59, 13, 0.34)"
+            : "rgba(14, 14, 17, 0.18)";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(x, y, isSelected ? r + 1.5 : r, 0, Math.PI * 2);
+        ctx.fillStyle = "#fdfcf9";
+        ctx.fill();
+        ctx.strokeStyle =
+          isSelected || isHovered || isNeighbor
+            ? pal.accent
+            : node.isHub || hasNote
+              ? "#0e0e11"
+              : "rgba(14, 14, 17, 0.52)";
+        ctx.lineWidth = isSelected ? 2.4 : isHovered || isNeighbor ? 1.9 : node.isHub ? 1.6 : 1.15;
+        ctx.stroke();
+
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(2.6, r * 0.34), 0, Math.PI * 2);
+          ctx.fillStyle = pal.accent;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(x, y, r - 2.6, 0, Math.PI * 2);
+          ctx.strokeStyle = "rgba(161, 59, 13, 0.32)";
+          ctx.lineWidth = 0.9;
+          ctx.stroke();
+        } else if (node.isHub) {
+          ctx.beginPath();
+          ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = isDone || isHovered || isNeighbor ? pal.accent : "#0e0e11";
           ctx.fill();
         } else if (isDone) {
           ctx.beginPath();
-          ctx.arc(x, y, Math.max(2, r * 0.36), 0, Math.PI * 2);
+          ctx.arc(x, y, Math.max(2.2, r * 0.34), 0, Math.PI * 2);
           ctx.fillStyle = pal.accent;
           ctx.fill();
         }
@@ -1045,7 +1597,7 @@ export function createAtlasView(
       ctx.restore();
     }
 
-    // 6) Priority-sorted halo-backed node labels with collision culling
+    // 10) Anti-flicker labels (collision culling on base coords, rendered at drifted coords)
     const placedBoxes: LabelBox[] = [];
     const labelPriority = (sn: ScreenNode): number => {
       if (sn.node.id === selectedRepoId) return 0;
@@ -1060,53 +1612,91 @@ export function createAtlasView(
       (a, b) => labelPriority(a) - labelPriority(b) || b.node.importance - a.node.importance
     );
 
+    let hoveredPill: { sn: ScreenNode; text: string; tw: number } | null = null;
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
     ctx.lineJoin = "round";
 
     for (const sn of sortedForLabels) {
-      const { node, x, y, r, filteredIn } = sn;
+      const { node, x, y, baseX, baseY, r, filteredIn } = sn;
       const isSelected = node.id === selectedRepoId;
       const isHovered = node.id === hoveredRepoId;
       const isNeighbor = focusNeighbors.has(node.id);
       if (!filteredIn && !isSelected && !isHovered && !isNeighbor) continue;
       if (!desktop && !isSelected && !isHovered && !isNeighbor && !node.isHub) continue;
 
-      const labelText =
-        isSelected || isHovered
-          ? `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)}`
-          : desktop && node.isHub
-            ? `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)}`
-            : node.repo.name;
-
-      const fontSize = isSelected || isHovered ? 11.5 : 10.5;
-      ctx.font = `${isSelected || isHovered ? "600" : "500"} ${fontSize}px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
-      const tw = ctx.measureText(labelText).width;
-      const ly = y + r + (isSelected ? 19 : 7);
-      const lx = x;
-
-      const box: LabelBox = { x: lx - tw / 2 - 4, y: ly - 2, w: tw + 8, h: fontSize + 6 };
-      if (box.x < 4 || box.x + box.w > W - rightReserve + (desktop ? 24 : -4) || box.y + box.h > H - 4) {
-        if (!isSelected && !isHovered) continue;
+      if (isHovered && !isSelected) {
+        const t = I18N[currentState.locale];
+        const linkCnt = index.archAdj.get(node.id)?.size ?? 0;
+        const pillText = `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)} · ${t.connectionsCount(linkCnt)}`;
+        ctx.font = `600 11px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
+        hoveredPill = { sn, text: pillText, tw: ctx.measureText(pillText).width };
+        // Reserve hover pill base box so neighboring labels step aside cleanly
+        const pyBase = baseY + r + 10;
+        placedBoxes.push({ x: baseX - hoveredPill.tw / 2 - 10, y: pyBase - 4, w: hoveredPill.tw + 20, h: 24 });
+        continue;
       }
-      if (!isSelected && !isHovered && placedBoxes.some((b) => boxesOverlap(b, box))) {
+
+      const labelText = isSelected
+        ? `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)}`
+        : desktop && node.isHub
+          ? `${node.repo.name} · ${formatCompact(node.repo.stars, currentState.locale)}`
+          : node.repo.name;
+
+      const fontSize = isSelected ? 11.5 : 10.5;
+      ctx.font = `${isSelected ? "600" : "500"} ${fontSize}px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      const tw = ctx.measureText(labelText).width;
+      const yOff = r + (isSelected ? 19 : 7);
+      const baseLy = baseY + yOff;
+      const ly = y + yOff;
+
+      const box: LabelBox = { x: baseX - tw / 2 - 4, y: baseLy - 2, w: tw + 8, h: fontSize + 6 };
+      if (box.x < 4 || box.x + box.w > W - rightReserve + (desktop ? 24 : -4) || box.y + box.h > H - 4) {
+        if (!isSelected) continue;
+      }
+      if (!isSelected && placedBoxes.some((b) => boxesOverlap(b, box))) {
         continue;
       }
       placedBoxes.push(box);
 
       ctx.strokeStyle = pal.dark ? "#060609" : "#f7f5f0";
       ctx.lineWidth = 4;
-      ctx.strokeText(labelText, lx, ly);
+      ctx.strokeText(labelText, x, ly);
 
       ctx.fillStyle = isSelected
         ? pal.accent
-        : isHovered || isNeighbor
+        : isNeighbor
           ? pal.ink
           : pal.dark
-            ? "rgba(244, 244, 246, 0.78)"
-            : "rgba(14, 14, 17, 0.85)";
-      ctx.fillText(labelText, lx, ly);
+            ? "rgba(244, 244, 246, 0.8)"
+            : "rgba(14, 14, 17, 0.86)";
+      ctx.fillText(labelText, x, ly);
+    }
+
+    // 11) Live hover telemetry pill (drawn on top of all labels & nodes)
+    if (hoveredPill) {
+      const { sn, text, tw } = hoveredPill;
+      const padX = 8;
+      const pillW = tw + padX * 2;
+      const pillH = 22;
+      const rawPx = sn.x - pillW / 2;
+      const px = Math.max(8, Math.min(W - rightReserve - pillW - 8, rawPx));
+      const py = Math.min(H - pillH - 8, sn.y + sn.r + 9);
+
+      ctx.beginPath();
+      ctx.roundRect(px, py, pillW, pillH, 6);
+      ctx.fillStyle = pal.dark ? "rgba(11, 11, 15, 0.96)" : "rgba(253, 252, 249, 0.98)";
+      ctx.fill();
+      ctx.strokeStyle = pal.accent;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.font = `600 11px "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = pal.ink;
+      ctx.fillText(text, px + pillW / 2, py + pillH / 2 + 0.5);
     }
     ctx.restore();
   }
@@ -1314,6 +1904,7 @@ export function createAtlasView(
         [t.allLayers]
       );
       allBtn.addEventListener("click", () => {
+        stopTour();
         activeLayerFilter = "all";
         renderFilters();
         renderTelemetry();
@@ -1334,6 +1925,7 @@ export function createAtlasView(
           [`0${idx + 1} ${short}`]
         );
         btn.addEventListener("click", () => {
+          stopTour();
           activeLayerFilter = active ? "all" : layer.id;
           activeOrgFilter = "all";
           renderFilters();
@@ -1358,6 +1950,7 @@ export function createAtlasView(
         [t.atlasAllOrgs]
       );
       allOrgsBtn.addEventListener("click", () => {
+        stopTour();
         activeOrgFilter = "all";
         renderFilters();
         renderTelemetry();
@@ -1377,6 +1970,7 @@ export function createAtlasView(
           [activeOrgFilter, el("span", { "aria-hidden": "true" }, ["×"])]
         );
         clearOrgBtn.addEventListener("click", () => {
+          stopTour();
           activeOrgFilter = "all";
           renderFilters();
           renderTelemetry();
@@ -1432,6 +2026,12 @@ export function createAtlasView(
     inspGhLink.href = safeGithubUrl(repo.url);
 
     clearChildren(inspBody);
+    if (lastInspectorRepoId && lastInspectorRepoId !== repo.full_name && !reducedMotion) {
+      inspBody.classList.remove("inspector-swap");
+      void inspBody.offsetWidth;
+      inspBody.classList.add("inspector-swap");
+    }
+    lastInspectorRepoId = repo.full_name;
 
     // Telemetry strip
     const deltaOk = typeof repo.delta_stars_7d === "number" && repo.delta_stars_7d > 0;
@@ -1832,10 +2432,19 @@ export function createAtlasView(
     }
   }
 
-  function selectRepoInternal(fullName: string, scrollTop: boolean): void {
+  function selectRepoInternal(fullName: string, scrollTop: boolean, fromTour = false): void {
     const repo = index.repoMap.get(fullName);
     if (!repo) return;
+    if (!fromTour) stopTour();
+    const changed = selectedRepoId !== fullName;
     selectedRepoId = fullName;
+    if (changed || fromTour) {
+      selectStartTime = simTime;
+      if (!reducedMotion) {
+        shockwaves.push({ repoId: fullName, bornAt: simTime });
+        if (shockwaves.length > 4) shockwaves.shift();
+      }
+    }
     if (scrollTop) {
       window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
     }
@@ -1843,6 +2452,7 @@ export function createAtlasView(
     renderTelemetry();
     renderInspector();
     drawConstellation();
+    startLiveLoop();
     callbacks.onStationAnnounce(`${repo.full_name}`);
   }
 
@@ -1867,14 +2477,22 @@ export function createAtlasView(
   }
 
   mapCanvas.addEventListener("pointermove", (e) => {
+    const rect = mapCanvas.getBoundingClientRect();
+    if (rect.width > 10 && rect.height > 10) {
+      ptrNormX = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      ptrNormY = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+    }
+
     if (isPanning && activePointerId === e.pointerId) {
       const dx = e.clientX - panStartX;
       const dy = e.clientY - panStartY;
       pointerMoved = Math.max(pointerMoved, Math.hypot(dx, dy));
-      panX = panOriginX + dx;
-      panY = panOriginY + dy;
+      targetPanX = panOriginX + dx;
+      targetPanY = panOriginY + dy;
       clampPan();
-      drawConstellation();
+      panX = targetPanX;
+      panY = targetPanY;
+      if (reducedMotion) drawConstellation();
       return;
     }
 
@@ -1883,28 +2501,30 @@ export function createAtlasView(
     if (nextHover !== hoveredRepoId) {
       hoveredRepoId = nextHover;
       updateCanvasCursor();
-      drawConstellation();
+      if (reducedMotion) drawConstellation();
     }
   });
 
   mapCanvas.addEventListener("pointerleave", () => {
+    ptrNormX = 0;
+    ptrNormY = 0;
     if (hoveredRepoId !== null) {
       hoveredRepoId = null;
       updateCanvasCursor();
-      drawConstellation();
+      if (reducedMotion) drawConstellation();
     }
   });
 
   mapCanvas.addEventListener("pointerdown", (e) => {
     if (e.button !== 0) return;
     pointerMoved = 0;
-    if (zoom > 1.01) {
+    if (targetZoom > 1.01) {
       isPanning = true;
       activePointerId = e.pointerId;
       panStartX = e.clientX;
       panStartY = e.clientY;
-      panOriginX = panX;
-      panOriginY = panY;
+      panOriginX = targetPanX;
+      panOriginY = targetPanY;
       try {
         mapCanvas.setPointerCapture(e.pointerId);
       } catch {
@@ -1951,20 +2571,20 @@ export function createAtlasView(
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       const factor = e.deltaY < 0 ? 1.14 : 0.88;
-      setZoom(zoom * factor);
+      setZoom(targetZoom * factor);
     },
     { passive: false }
   );
 
-  zoomInBtn.addEventListener("click", () => setZoom(zoom + 0.25));
-  zoomOutBtn.addEventListener("click", () => setZoom(zoom - 0.25));
+  zoomInBtn.addEventListener("click", () => setZoom(targetZoom + 0.25));
+  zoomOutBtn.addEventListener("click", () => setZoom(targetZoom - 0.25));
   zoomResetBtn.addEventListener("click", () => {
-    panX = 0;
-    panY = 0;
+    targetPanX = 0;
+    targetPanY = 0;
     setZoom(1);
   });
 
-  // Responsive canvas observation
+  // Responsive canvas observation & battery-friendly visibility gating
   if (typeof ResizeObserver !== "undefined") {
     const ro = new ResizeObserver(() => {
       measureMap();
@@ -1976,6 +2596,25 @@ export function createAtlasView(
     ro.observe(showcaseHero);
   }
 
+  if (typeof IntersectionObserver !== "undefined") {
+    const io = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (!entry) return;
+        isInViewport = entry.isIntersecting;
+        if (isInViewport) startLiveLoop();
+        else stopLiveLoop();
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(constellationSection);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLiveLoop();
+    else startLiveLoop();
+  });
+
   return {
     panel,
     render(state) {
@@ -1983,6 +2622,7 @@ export function createAtlasView(
       const scopeChanged = lastScope !== null && lastScope !== state.scope;
       const localeChanged = lastLocale !== state.locale;
       currentState = state;
+      isPanelActive = true;
 
       h1El.textContent = t.atlasHeroTitle;
       mapCanvas.setAttribute("aria-label", t.atlasMapAria);
@@ -1992,8 +2632,10 @@ export function createAtlasView(
       zoomOutBtn.setAttribute("aria-label", t.atlasZoomOut);
       zoomResetBtn.setAttribute("aria-label", t.atlasZoomReset);
       zoomResetBtn.textContent = t.resetExplored;
+      renderTourBtn();
 
       if (scopeChanged) {
+        stopTour();
         prevPositions = new Map();
         for (const node of activeGraph.nodes) {
           prevPositions.set(node.id, getDisplayPos(node));
@@ -2001,8 +2643,13 @@ export function createAtlasView(
         activeLayerFilter = "all";
         activeOrgFilter = "all";
         activeGraph = buildConstellationLayout(dataset, state.scope, state.locale);
+        rebuildNodeIndexMap();
         lastScope = state.scope;
         lastLocale = state.locale;
+        selectStartTime = simTime;
+        if (!reducedMotion && selectedRepoId) {
+          shockwaves.push({ repoId: selectedRepoId, bornAt: simTime });
+        }
         renderFilters();
         renderTelemetry();
         renderInspector();
@@ -2015,6 +2662,7 @@ export function createAtlasView(
 
       if (lastScope === null || localeChanged) {
         activeGraph = buildConstellationLayout(dataset, state.scope, state.locale);
+        rebuildNodeIndexMap();
         lastScope = state.scope;
         lastLocale = state.locale;
       }
@@ -2028,6 +2676,7 @@ export function createAtlasView(
       measureShowcase();
       drawConstellation();
       drawShowcaseHorizon();
+      startLiveLoop();
     },
     redraw() {
       measureMap();
@@ -2036,11 +2685,9 @@ export function createAtlasView(
       drawShowcaseHorizon();
     },
     pause() {
-      if (morphRaf) {
-        cancelAnimationFrame(morphRaf);
-        morphRaf = 0;
-        morphProgress = 1;
-      }
+      isPanelActive = false;
+      stopLiveLoop();
+      morphProgress = 1;
     },
     selectRepo(fullName, scrollTop = true) {
       activeLayerFilter = "all";
@@ -2048,6 +2695,7 @@ export function createAtlasView(
       selectRepoInternal(fullName, scrollTop);
     },
     filterLayer(layer) {
+      stopTour();
       activeLayerFilter = layer;
       activeOrgFilter = "all";
       if (layer !== "all") {
@@ -2056,15 +2704,21 @@ export function createAtlasView(
           const top = dataset.repos
             .filter((r) => r.layer === layer)
             .sort((a, b) => b.stars - a.stars)[0];
-          if (top) selectedRepoId = top.full_name;
+          if (top) {
+            selectedRepoId = top.full_name;
+            selectStartTime = simTime;
+            if (!reducedMotion) shockwaves.push({ repoId: selectedRepoId, bornAt: simTime });
+          }
         }
       }
       renderFilters();
       renderTelemetry();
       renderInspector();
       drawConstellation();
+      startLiveLoop();
     },
     filterOrg(org) {
+      stopTour();
       activeOrgFilter = org;
       activeLayerFilter = "all";
       const cur = index.repoMap.get(selectedRepoId);
@@ -2072,12 +2726,17 @@ export function createAtlasView(
         const top = dataset.repos
           .filter((r) => r.org === org)
           .sort((a, b) => b.stars - a.stars)[0];
-        if (top) selectedRepoId = top.full_name;
+        if (top) {
+          selectedRepoId = top.full_name;
+          selectStartTime = simTime;
+          if (!reducedMotion) shockwaves.push({ repoId: selectedRepoId, bornAt: simTime });
+        }
       }
       renderFilters();
       renderTelemetry();
       renderInspector();
       drawConstellation();
+      startLiveLoop();
     },
   };
 }
