@@ -1,10 +1,10 @@
 {
   "snapshot_date": "2027-01-01",
-  "generated_at": "2027-01-01T11:55:03.657Z",
+  "generated_at": "2027-01-01T12:56:53.678Z",
   "stats": {
     "repos": 44,
-    "stars": 447021,
-    "forks": 58019,
+    "stars": 447077,
+    "forks": 58022,
     "orgs": 12
   },
   "orgs": [
@@ -29,7 +29,7 @@
       "layer": "skills",
       "desc_tr": "Resmi Google ürün ve teknoloji Agent Skills kütüphanesi",
       "desc_en": "Agent Skills for Google products and technologies",
-      "stars": 28049,
+      "stars": 28053,
       "forks": 2329,
       "issues": 63,
       "lang": "Python",
@@ -45,16 +45,16 @@
       "url": "https://github.com/google/skills",
       "contributors": [
         {
-          "login": "cloud-ix-copybara",
-          "commits": 778
-        },
-        {
           "login": "holtskinner",
           "commits": 11
         },
         {
           "login": "rsamborski",
           "commits": 6
+        },
+        {
+          "login": "martinvarelaj",
+          "commits": 4
         }
       ],
       "latest_release": null,
@@ -68,7 +68,7 @@
       "layer": "skills",
       "desc_tr": "Gemini API, SDK ve ajan etkileşim skill'leri",
       "desc_en": "Skills for the Gemini API, SDK and model/agent interactions",
-      "stars": 8927,
+      "stars": 8932,
       "forks": 862,
       "issues": 30,
       "lang": "Python",
@@ -107,7 +107,7 @@
       "layer": "skills",
       "desc_tr": "Kodlama ajanları için kalıcı tasarım sistemi (DESIGN.md) standardı",
       "desc_en": "A format specification for describing a visual identity to coding agents. DESIGN.md gives agents a persistent, structured understanding of a design system.",
-      "stars": 30451,
+      "stars": 30455,
       "forks": 2382,
       "issues": 50,
       "lang": "TypeScript",
@@ -147,7 +147,7 @@
       "layer": "skills",
       "desc_tr": "Google Stitch MCP ile tasarım-kod Agent Skills kütüphanesi",
       "desc_en": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
-      "stars": 19257,
+      "stars": 19261,
       "forks": 1671,
       "issues": 23,
       "lang": "TypeScript",
@@ -199,15 +199,15 @@
       "url": "https://github.com/firebase/agent-skills",
       "contributors": [
         {
-          "login": "copybara-service[bot]",
-          "commits": 30
-        },
-        {
           "login": "joehan",
           "commits": 25
         },
         {
           "login": "AustinBenoit",
+          "commits": 16
+        },
+        {
+          "login": "charlotteliang",
           "commits": 16
         }
       ],
@@ -281,16 +281,16 @@
       "url": "https://github.com/gemini-cli-extensions/workspace",
       "contributors": [
         {
-          "login": "dependabot[bot]",
-          "commits": 139
-        },
-        {
           "login": "allenhutchison",
           "commits": 70
         },
         {
           "login": "raybell-md",
           "commits": 9
+        },
+        {
+          "login": "Andrej730",
+          "commits": 4
         }
       ],
       "latest_release": {
@@ -334,12 +334,12 @@
           "commits": 124
         },
         {
-          "login": "googleworkspace-bot",
-          "commits": 62
+          "login": "anshul-garg27",
+          "commits": 10
         },
         {
-          "login": "github-actions[bot]",
-          "commits": 12
+          "login": "malob",
+          "commits": 7
         }
       ],
       "latest_release": {
@@ -360,7 +360,7 @@
       "desc_en": "Antigravity CLI brings the reasoning, execution, and orchestration capabilities of Antigravity agent harness directly into your terminal.",
       "stars": 3993,
       "forks": 350,
-      "issues": 1639,
+      "issues": 1640,
       "lang": "Multi",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -399,7 +399,7 @@
       "desc_tr": "Google Antigravity Python Agent SDK",
       "desc_en": "A Python library for building AI agents that leverage the full power of Google Antigravity.",
       "stars": 4894,
-      "forks": 1866,
+      "forks": 1867,
       "issues": 51,
       "lang": "Python",
       "license": "Apache-2.0",
@@ -490,9 +490,9 @@
       "layer": "foundation",
       "desc_tr": "Code-first Python Agent Development Kit (ADK)",
       "desc_en": "An open-source, code-first Python toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
-      "stars": 22902,
-      "forks": 4679,
-      "issues": 913,
+      "stars": 22903,
+      "forks": 4680,
+      "issues": 916,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -515,12 +515,12 @@
           "commits": 1002
         },
         {
-          "login": "google-genai-bot",
-          "commits": 781
-        },
-        {
           "login": "DeanChensj",
           "commits": 449
+        },
+        {
+          "login": "seanzhougoogle",
+          "commits": 355
         }
       ],
       "latest_release": {
@@ -564,12 +564,12 @@
           "commits": 287
         },
         {
-          "login": "adk-foundry-bot",
-          "commits": 270
-        },
-        {
           "login": "AmaadMartin",
           "commits": 116
+        },
+        {
+          "login": "ScottMansfield",
+          "commits": 93
         }
       ],
       "latest_release": {
@@ -658,16 +658,16 @@
       "url": "https://github.com/google/adk-java",
       "contributors": [
         {
-          "login": "google-genai-bot",
-          "commits": 542
-        },
-        {
-          "login": "copybara-github",
-          "commits": 244
-        },
-        {
           "login": "damianmomotgoogle",
           "commits": 145
+        },
+        {
+          "login": "Poggecci",
+          "commits": 82
+        },
+        {
+          "login": "tilgalas",
+          "commits": 81
         }
       ],
       "latest_release": {
@@ -735,7 +735,7 @@
       "layer": "foundation",
       "desc_tr": "Ajanlar arası iletişim açık protokolü (Agent2Agent)",
       "desc_en": "Agent2Agent (A2A) is an open protocol enabling communication and interoperability between opaque agentic applications.",
-      "stars": 27146,
+      "stars": 27147,
       "forks": 2805,
       "issues": 451,
       "lang": "Shell",
@@ -812,8 +812,8 @@
           "commits": 35
         },
         {
-          "login": "dependabot[bot]",
-          "commits": 29
+          "login": "Nannan-Su",
+          "commits": 6
         }
       ],
       "latest_release": {
@@ -879,16 +879,16 @@
       "url": "https://github.com/googleapis/python-genai",
       "contributors": [
         {
-          "login": "google-genai-bot",
-          "commits": 241
-        },
-        {
           "login": "MarkDaoust",
           "commits": 186
         },
         {
-          "login": "release-please[bot]",
-          "commits": 164
+          "login": "yinghsienwu",
+          "commits": 131
+        },
+        {
+          "login": "wanlin31",
+          "commits": 118
         }
       ],
       "latest_release": {
@@ -923,12 +923,12 @@
           "commits": 205
         },
         {
-          "login": "google-genai-bot",
-          "commits": 204
-        },
-        {
           "login": "wanlin31",
           "commits": 153
+        },
+        {
+          "login": "MarkDaoust",
+          "commits": 140
         }
       ],
       "latest_release": {
@@ -963,12 +963,12 @@
           "commits": 123
         },
         {
-          "login": "release-please[bot]",
-          "commits": 112
+          "login": "MarkDaoust",
+          "commits": 92
         },
         {
-          "login": "google-genai-bot",
-          "commits": 102
+          "login": "matthew29tang",
+          "commits": 83
         }
       ],
       "latest_release": {
@@ -999,16 +999,16 @@
       "url": "https://github.com/googleapis/java-genai",
       "contributors": [
         {
-          "login": "release-please[bot]",
-          "commits": 298
-        },
-        {
           "login": "jaycee-li",
           "commits": 202
         },
         {
           "login": "MarkDaoust",
           "commits": 112
+        },
+        {
+          "login": "matthew29tang",
+          "commits": 99
         }
       ],
       "latest_release": {
@@ -1052,12 +1052,12 @@
           "commits": 389
         },
         {
-          "login": "renovate-bot",
-          "commits": 320
-        },
-        {
           "login": "twishabansal",
           "commits": 203
+        },
+        {
+          "login": "duwenxin99",
+          "commits": 197
         }
       ],
       "latest_release": {
@@ -1076,8 +1076,8 @@
       "layer": "infra",
       "desc_tr": "Gemini API medya, analiz ve derin araştırma CLI aracı",
       "desc_en": "An (experimental) CLI for the Gemini API",
-      "stars": 6383,
-      "forks": 474,
+      "stars": 6389,
+      "forks": 475,
       "issues": 72,
       "lang": "Go",
       "license": "Apache-2.0",
@@ -1170,7 +1170,7 @@
       "desc_en": "Official Python SDK for the Agent2Agent (A2A) Protocol",
       "stars": 2309,
       "forks": 626,
-      "issues": 212,
+      "issues": 213,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2027-01-01",
@@ -1197,8 +1197,8 @@
           "commits": 106
         },
         {
-          "login": "a2a-bot",
-          "commits": 83
+          "login": "kthota-g",
+          "commits": 50
         }
       ],
       "latest_release": {
@@ -1246,8 +1246,8 @@
           "commits": 24
         },
         {
-          "login": "google-github-actions-bot",
-          "commits": 22
+          "login": "leehagoodjames",
+          "commits": 19
         }
       ],
       "latest_release": {
@@ -1310,7 +1310,7 @@
       "layer": "security",
       "desc_tr": "OSV veritabanı ile açık kaynak bağımlılık zafiyet tarayıcısı",
       "desc_en": "Vulnerability scanner written in Go which uses the data provided by https://osv.dev",
-      "stars": 12386,
+      "stars": 12410,
       "forks": 968,
       "issues": 123,
       "lang": "Go",
@@ -1334,12 +1334,12 @@
           "commits": 529
         },
         {
-          "login": "renovate-bot",
-          "commits": 428
-        },
-        {
           "login": "another-rex",
           "commits": 392
+        },
+        {
+          "login": "osv-robot",
+          "commits": 238
         }
       ],
       "latest_release": {
@@ -1520,7 +1520,7 @@
       "layer": "kits",
       "desc_tr": "Gemini model demoları için skill, prompt ve yeniden üretim betikleri",
       "desc_en": "Skills, prompts, and scripts used to build and reproduce Gemini model demos",
-      "stars": 12365,
+      "stars": 12373,
       "forks": 761,
       "issues": 15,
       "lang": "JavaScript",
@@ -1575,12 +1575,12 @@
           "commits": 225
         },
         {
-          "login": "dependabot[bot]",
-          "commits": 191
-        },
-        {
           "login": "eliasecchig",
           "commits": 94
+        },
+        {
+          "login": "mstyer-google",
+          "commits": 75
         }
       ],
       "latest_release": null,
@@ -1632,7 +1632,7 @@
       "layer": "kits",
       "desc_tr": "Gemini Computer Use ajan önizleme ve referans uygulaması",
       "desc_en": "Gemini Computer Use agent preview and reference implementation",
-      "stars": 3371,
+      "stars": 3370,
       "forks": 416,
       "issues": 38,
       "lang": "Python",
@@ -1690,8 +1690,8 @@
           "commits": 3
         },
         {
-          "login": "dependabot[bot]",
-          "commits": 2
+          "login": "eltociear",
+          "commits": 1
         }
       ],
       "latest_release": null,
@@ -1725,8 +1725,8 @@
           "commits": 19
         },
         {
-          "login": "dependabot[bot]",
-          "commits": 9
+          "login": "regeter",
+          "commits": 2
         }
       ],
       "latest_release": null,
@@ -1800,16 +1800,16 @@
       "url": "https://github.com/a2aproject/a2a-samples",
       "contributors": [
         {
-          "login": "dependabot[bot]",
-          "commits": 95
-        },
-        {
           "login": "holtskinner",
           "commits": 67
         },
         {
           "login": "kthota-g",
           "commits": 47
+        },
+        {
+          "login": "pstephengoogle",
+          "commits": 14
         }
       ],
       "latest_release": null,
@@ -2090,136 +2090,136 @@
   ],
   "newly_discovered": [
     {
-      "full_name": "google/agent-workforce-toolkit",
-      "org": "google",
-      "name": "agent-workforce-toolkit",
-      "description": "A set of independent open-source tools for observing and governing AI agents on Google Cloud.",
-      "stars": 0,
-      "lang": "Python",
-      "pushed_at": "2026-12-31",
-      "created_at": "2026-12-18",
-      "url": "https://github.com/google/agent-workforce-toolkit"
-    },
-    {
-      "full_name": "GoogleCloudPlatform/data-analytics-migration-agent",
+      "full_name": "GoogleCloudPlatform/knowledge-compiler",
       "org": "GoogleCloudPlatform",
-      "name": "data-analytics-migration-agent",
-      "description": "",
-      "stars": 1,
+      "name": "knowledge-compiler",
+      "description": "Give AI coding agents persistent, local memory across sessions: compile decks, PDFs, docs, and chats into an OKF v0.3 Markdown wiki and 3D WebGL graph.",
+      "stars": 1215,
       "lang": "Python",
+      "pushed_at": "2026-12-29",
+      "created_at": "2026-11-04",
+      "url": "https://github.com/GoogleCloudPlatform/knowledge-compiler"
+    },
+    {
+      "full_name": "a2aproject/a2a-js",
+      "org": "a2aproject",
+      "name": "a2a-js",
+      "description": "Official JavaScript SDK for the Agent2Agent (A2A) Protocol",
+      "stars": 670,
+      "lang": "TypeScript",
       "pushed_at": "2026-12-30",
-      "created_at": "2026-12-16",
-      "url": "https://github.com/GoogleCloudPlatform/data-analytics-migration-agent"
+      "created_at": "2025-05-27",
+      "url": "https://github.com/a2aproject/a2a-js"
     },
     {
-      "full_name": "a2aproject/experimental-ext-elicitation",
-      "org": "a2aproject",
-      "name": "experimental-ext-elicitation",
-      "description": "Experimental A2A extension for task-scoped, stateful multi-item elicitations.",
-      "stars": 0,
-      "lang": "Multi",
-      "pushed_at": "2026-12-16",
-      "created_at": "2026-12-16",
-      "url": "https://github.com/a2aproject/experimental-ext-elicitation"
-    },
-    {
-      "full_name": "google/ambient-quality-agent",
-      "org": "google",
-      "name": "ambient-quality-agent",
-      "description": "",
-      "stars": 0,
-      "lang": "Multi",
-      "pushed_at": "2026-12-16",
-      "created_at": "2026-12-16",
-      "url": "https://github.com/google/ambient-quality-agent"
-    },
-    {
-      "full_name": "a2aproject/experimental-ext-collaborative-task",
-      "org": "a2aproject",
-      "name": "experimental-ext-collaborative-task",
-      "description": "The collaborative task extension for A2A. It defines how a relay entity can connect the tasks of multiple A2A agents so that each agent's output becomes input to its peers, enabling multi-agent collaboration without any agent needing to call another agent directly.",
-      "stars": 0,
-      "lang": "Multi",
-      "pushed_at": "2026-12-09",
-      "created_at": "2026-12-08",
-      "url": "https://github.com/a2aproject/experimental-ext-collaborative-task"
-    },
-    {
-      "full_name": "googleapis/swift-google-cloud-agentregistryendpoint-v1",
-      "org": "googleapis",
-      "name": "swift-google-cloud-agentregistryendpoint-v1",
-      "description": "Google Cloud Agent Registry Endpoint V1 Client Library for Swift",
-      "stars": 0,
-      "lang": "Swift",
-      "pushed_at": "2026-12-15",
-      "created_at": "2026-12-03",
-      "url": "https://github.com/googleapis/swift-google-cloud-agentregistryendpoint-v1"
-    },
-    {
-      "full_name": "googleapis/swift-google-cloud-agentregistry-v1",
-      "org": "googleapis",
-      "name": "swift-google-cloud-agentregistry-v1",
-      "description": "Google Cloud Agent Registry V1 Client Library for Swift",
-      "stars": 0,
-      "lang": "Swift",
-      "pushed_at": "2026-12-15",
-      "created_at": "2026-12-03",
-      "url": "https://github.com/googleapis/swift-google-cloud-agentregistry-v1"
-    },
-    {
-      "full_name": "googleapis/google-cloud-php-agentregistryendpoint",
-      "org": "googleapis",
-      "name": "google-cloud-php-agentregistryendpoint",
-      "description": "Google Cloud Agent Registry Endpoint Client for PHP",
-      "stars": 0,
-      "lang": "PHP",
-      "pushed_at": "2026-12-09",
-      "created_at": "2026-12-03",
-      "url": "https://github.com/googleapis/google-cloud-php-agentregistryendpoint"
-    },
-    {
-      "full_name": "a2aproject/polis",
-      "org": "a2aproject",
-      "name": "polis",
-      "description": "POLIS: POlicy Layer for the Internet of agentS. Governance for multi-agent systems",
-      "stars": 28,
-      "lang": "Rust",
-      "pushed_at": "2026-12-23",
-      "created_at": "2026-11-26",
-      "url": "https://github.com/a2aproject/polis"
-    },
-    {
-      "full_name": "a2aproject/agentbridge",
-      "org": "a2aproject",
-      "name": "agentbridge",
-      "description": "General-purpose agent interconnect over A2A",
-      "stars": 38,
-      "lang": "Rust",
-      "pushed_at": "2026-12-23",
-      "created_at": "2026-11-19",
-      "url": "https://github.com/a2aproject/agentbridge"
-    },
-    {
-      "full_name": "google-gemini/gemini-managed-agents-workshop",
+      "full_name": "google-gemini/jot-gemini-transcribe-macOS",
       "org": "google-gemini",
-      "name": "gemini-managed-agents-workshop",
-      "description": "AIE Code Summit 40-min Hands-On Workshop: Build a GitHub PR Reviewer with Gemini Managed Agents, Skills, Credentials API, and Remote MCP",
-      "stars": 17,
-      "lang": "HTML",
-      "pushed_at": "2026-11-11",
-      "created_at": "2026-11-09",
-      "url": "https://github.com/google-gemini/gemini-managed-agents-workshop"
+      "name": "jot-gemini-transcribe-macOS",
+      "description": "Gemini 3.5 Transcribe demo. Hold a key. Speak. It types. Smart dictation for macOS.",
+      "stars": 564,
+      "lang": "Swift",
+      "pushed_at": "2026-08-27",
+      "created_at": "2026-08-19",
+      "url": "https://github.com/google-gemini/jot-gemini-transcribe-macOS"
     },
     {
-      "full_name": "a2aproject/agent-plugins",
+      "full_name": "a2aproject/a2a-go",
       "org": "a2aproject",
-      "name": "agent-plugins",
-      "description": "Agent Plugins related to the A2A Ecosystem",
-      "stars": 6,
-      "lang": "JavaScript",
-      "pushed_at": "2026-11-19",
-      "created_at": "2026-10-27",
-      "url": "https://github.com/a2aproject/agent-plugins"
+      "name": "a2a-go",
+      "description": "Golang SDK for A2A Protocol",
+      "stars": 537,
+      "lang": "Go",
+      "pushed_at": "2026-12-29",
+      "created_at": "2025-05-30",
+      "url": "https://github.com/a2aproject/a2a-go"
+    },
+    {
+      "full_name": "a2aproject/a2a-java",
+      "org": "a2aproject",
+      "name": "a2a-java",
+      "description": "Official Java SDK for the Agent2Agent (A2A) Protocol",
+      "stars": 535,
+      "lang": "Java",
+      "pushed_at": "2026-12-28",
+      "created_at": "2025-05-02",
+      "url": "https://github.com/a2aproject/a2a-java"
+    },
+    {
+      "full_name": "a2aproject/a2a-inspector",
+      "org": "a2aproject",
+      "name": "a2a-inspector",
+      "description": "Validation Tools for A2A Agents",
+      "stars": 524,
+      "lang": "Go",
+      "pushed_at": "2027-01-01",
+      "created_at": "2025-06-10",
+      "url": "https://github.com/a2aproject/a2a-inspector"
+    },
+    {
+      "full_name": "a2aproject/a2a-dotnet",
+      "org": "a2aproject",
+      "name": "a2a-dotnet",
+      "description": "C#/.NET SDK for A2A Protocol",
+      "stars": 276,
+      "lang": "C#",
+      "pushed_at": "2026-12-28",
+      "created_at": "2025-05-29",
+      "url": "https://github.com/a2aproject/a2a-dotnet"
+    },
+    {
+      "full_name": "a2aproject/a2a-cli",
+      "org": "a2aproject",
+      "name": "a2a-cli",
+      "description": "The official command-line interface for interacting with A2A (Agent2Agent) compatible agents.",
+      "stars": 216,
+      "lang": "Go",
+      "pushed_at": "2026-12-11",
+      "created_at": "2026-07-28",
+      "url": "https://github.com/a2aproject/a2a-cli"
+    },
+    {
+      "full_name": "genkit-ai/genkit-dart",
+      "org": "genkit-ai",
+      "name": "genkit-dart",
+      "description": "Genkit for Dart and Flutter",
+      "stars": 178,
+      "lang": "Dart",
+      "pushed_at": "2026-12-18",
+      "created_at": "2025-05-13",
+      "url": "https://github.com/genkit-ai/genkit-dart"
+    },
+    {
+      "full_name": "google-gemini/api-examples",
+      "org": "google-gemini",
+      "name": "api-examples",
+      "description": "Example code for the Gemini API",
+      "stars": 149,
+      "lang": "Go",
+      "pushed_at": "2026-12-16",
+      "created_at": "2025-02-21",
+      "url": "https://github.com/google-gemini/api-examples"
+    },
+    {
+      "full_name": "a2aproject/a2a-rs",
+      "org": "a2aproject",
+      "name": "a2a-rs",
+      "description": "A2A Rust SDK",
+      "stars": 137,
+      "lang": "Rust",
+      "pushed_at": "2026-12-28",
+      "created_at": "2026-04-03",
+      "url": "https://github.com/a2aproject/a2a-rs"
+    },
+    {
+      "full_name": "google-gemini/gemini-live-translate-livekit",
+      "org": "google-gemini",
+      "name": "gemini-live-translate-livekit",
+      "description": "Real-time broadcast translation powered by the Gemini Live API and LiveKit.",
+      "stars": 75,
+      "lang": "TypeScript",
+      "pushed_at": "2026-12-30",
+      "created_at": "2026-05-13",
+      "url": "https://github.com/google-gemini/gemini-live-translate-livekit"
     }
   ],
   "pulse": {
@@ -2227,6 +2227,8 @@
     "has_30d_history": false,
     "baseline_7d_date": null,
     "baseline_30d_date": null,
+    "baseline_7d_days": null,
+    "baseline_30d_days": null,
     "history_count": 1,
     "rising_7d": [],
     "rising_30d": [],
@@ -2374,6 +2376,114 @@
         "tag": "v1.0.0",
         "published_at": "2026-11-15",
         "url": "https://github.com/GoogleCloudPlatform/agent-starter-pack/releases/tag/v1.0.0"
+      },
+      {
+        "full_name": "google-labs-code/design.md",
+        "org": "google-labs-code",
+        "name": "0.4.0",
+        "layer": "skills",
+        "tag": "0.4.0",
+        "published_at": "2026-07-27",
+        "url": "https://github.com/google-labs-code/design.md/releases/tag/0.4.0"
+      },
+      {
+        "full_name": "a2aproject/A2A",
+        "org": "a2aproject",
+        "name": "v1.0.1",
+        "layer": "foundation",
+        "tag": "v1.0.1",
+        "published_at": "2026-05-28",
+        "url": "https://github.com/a2aproject/A2A/releases/tag/v1.0.1"
+      },
+      {
+        "full_name": "google-labs-code/stitch-skills",
+        "org": "google-labs-code",
+        "name": "Stitch Skills Plugins Release",
+        "layer": "skills",
+        "tag": "v1.0",
+        "published_at": "2026-05-18",
+        "url": "https://github.com/google-labs-code/stitch-skills/releases/tag/v1.0"
+      },
+      {
+        "full_name": "gemini-cli-extensions/workspace",
+        "org": "gemini-cli-extensions",
+        "name": "v0.0.8",
+        "layer": "skills",
+        "tag": "v0.0.8",
+        "published_at": "2026-05-04",
+        "url": "https://github.com/gemini-cli-extensions/workspace/releases/tag/v0.0.8"
+      },
+      {
+        "full_name": "google-labs-code/stitch-sdk",
+        "org": "google-labs-code",
+        "name": "v0.1.1",
+        "layer": "kits",
+        "tag": "v0.1.1",
+        "published_at": "2026-04-27",
+        "url": "https://github.com/google-labs-code/stitch-sdk/releases/tag/v0.1.1"
+      },
+      {
+        "full_name": "google-github-actions/run-gemini-cli",
+        "org": "google-github-actions",
+        "name": "v0.1.22",
+        "layer": "security",
+        "tag": "v0.1.22",
+        "published_at": "2026-04-24",
+        "url": "https://github.com/google-github-actions/run-gemini-cli/releases/tag/v0.1.22"
+      },
+      {
+        "full_name": "gemini-cli-extensions/security",
+        "org": "gemini-cli-extensions",
+        "name": "v0.5.0",
+        "layer": "security",
+        "tag": "v0.5.0",
+        "published_at": "2026-04-01",
+        "url": "https://github.com/gemini-cli-extensions/security/releases/tag/v0.5.0"
+      },
+      {
+        "full_name": "googleworkspace/cli",
+        "org": "googleworkspace",
+        "name": "v0.22.5",
+        "layer": "skills",
+        "tag": "v0.22.5",
+        "published_at": "2026-03-31",
+        "url": "https://github.com/googleworkspace/cli/releases/tag/v0.22.5"
+      },
+      {
+        "full_name": "gemini-cli-extensions/conductor",
+        "org": "gemini-cli-extensions",
+        "name": "conductor: v0.4.1",
+        "layer": "skills",
+        "tag": "conductor-v0.4.1",
+        "published_at": "2026-03-11",
+        "url": "https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1"
+      },
+      {
+        "full_name": "google-gemini/genai-processors",
+        "org": "google-gemini",
+        "name": "GenAI Processors v2.0",
+        "layer": "infra",
+        "tag": "v2.0.0",
+        "published_at": "2026-03-10",
+        "url": "https://github.com/google-gemini/genai-processors/releases/tag/v2.0.0"
+      },
+      {
+        "full_name": "gemini-cli-extensions/ralph",
+        "org": "gemini-cli-extensions",
+        "name": "v1.0.1",
+        "layer": "kits",
+        "tag": "v1.0.1",
+        "published_at": "2026-02-02",
+        "url": "https://github.com/gemini-cli-extensions/ralph/releases/tag/v1.0.1"
+      },
+      {
+        "full_name": "gemini-cli-extensions/jules",
+        "org": "gemini-cli-extensions",
+        "name": "v0.1.0",
+        "layer": "kits",
+        "tag": "v0.1.0",
+        "published_at": "2025-10-29",
+        "url": "https://github.com/gemini-cli-extensions/jules/releases/tag/v0.1.0"
       }
     ]
   }

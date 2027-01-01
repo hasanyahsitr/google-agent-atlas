@@ -5,7 +5,6 @@
 
   /* Authentic nocturnal cosmic palette — monochrome + single warm solar-amber accent */
   --space-dark: #0f0b18;
-  --surface-dark: #131a2a;
   --panel-dark: rgba(14, 19, 32, 0.88);
   --panel-solid-dark: #0f1422;
   --card-dark: rgba(17, 23, 38, 0.82);
@@ -21,11 +20,12 @@
   --accent-soft-dark: rgba(255, 186, 135, 0.11);
   --accent-border-dark: rgba(255, 186, 135, 0.34);
   --accent-ink-dark: #14111a;
-  --done-dark: #e6d5c3;
+  --scrim-dark: rgba(3, 5, 12, 0.56);
+  --backdrop-dark: rgba(3, 5, 12, 0.72);
+  --drawer-shadow-dark: -24px 0 64px rgba(0, 0, 0, 0.42);
 
   /* Warm archival light theme (optional toggle) */
   --space-light: #f5f2ec;
-  --surface-light: #ebe7de;
   --panel-light: rgba(255, 253, 249, 0.92);
   --panel-solid-light: #fffdf9;
   --card-light: rgba(255, 253, 249, 0.88);
@@ -41,11 +41,12 @@
   --accent-soft-light: rgba(166, 74, 23, 0.09);
   --accent-border-light: rgba(166, 74, 23, 0.32);
   --accent-ink-light: #fffaf5;
-  --done-light: #3d3a48;
+  --scrim-light: rgba(22, 20, 29, 0.24);
+  --backdrop-light: rgba(22, 20, 29, 0.28);
+  --drawer-shadow-light: -16px 0 48px rgba(22, 20, 29, 0.14);
 
   /* Active bindings (default dark) */
   --bg: var(--space-dark);
-  --surface: var(--surface-dark);
   --panel: var(--panel-dark);
   --panel-solid: var(--panel-solid-dark);
   --card: var(--card-dark);
@@ -61,16 +62,16 @@
   --accent-soft: var(--accent-soft-dark);
   --accent-border: var(--accent-border-dark);
   --accent-ink: var(--accent-ink-dark);
-  --done: var(--done-dark);
+  --scrim: var(--scrim-dark);
+  --backdrop: var(--backdrop-dark);
+  --drawer-shadow: var(--drawer-shadow-dark);
 
-  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --scrollbar-track: #0c0913;
   --scrollbar-thumb: #3c3a4c;
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
     --bg: var(--space-light);
-    --surface: var(--surface-light);
     --panel: var(--panel-light);
     --panel-solid: var(--panel-solid-light);
     --card: var(--card-light);
@@ -86,7 +87,9 @@
     --accent-soft: var(--accent-soft-light);
     --accent-border: var(--accent-border-light);
     --accent-ink: var(--accent-ink-light);
-    --done: var(--done-light);
+    --scrim: var(--scrim-light);
+    --backdrop: var(--backdrop-light);
+    --drawer-shadow: var(--drawer-shadow-light);
 
     --scrollbar-track: #e9e4da;
     --scrollbar-thumb: #8f8a80;
@@ -137,6 +140,26 @@ body::after {
   opacity: 0.025;
 }
 
+/* Skip to main content link */
+#skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 60;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-160%);
+  transition: transform 0.14s ease;
+}
+#skip-link:focus {
+  transform: translateY(0);
+}
+
 /* Monumental tight-tracked neo-grotesk display scale */
 .font-display {
   font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
@@ -162,17 +185,34 @@ body::after {
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Focused skill/repo rectangular chip (matches aiskilltree.xyz restraint) */
+/* Focused skill/repo rectangular chip */
 .skill-chip {
   background-color: var(--card);
   border: 1px solid var(--border);
   border-radius: 9px;
-  padding: 7px 12px;
   transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 .skill-chip:hover {
   background-color: var(--card-hover);
   border-color: var(--accent-border);
+}
+
+/* Atlas bottom corner HUD: relative document flow on mobile/short screens so it never overlaps buttons or labels */
+.atlas-hud {
+  position: relative;
+  z-index: 20;
+  padding: 12px 16px 16px;
+  background: transparent;
+}
+@media (min-width: 640px) and (min-height: 700px) {
+  .atlas-hud {
+    position: fixed;
+    left: 24px;
+    right: 24px;
+    bottom: 14px;
+    padding: 0;
+    pointer-events: none;
+  }
 }
 
 /* Focus indicators — WCAG 2.1 AA */
@@ -210,6 +250,15 @@ body::after {
   display: none;
 }
 
+/* Mobile right-edge scroll fade affordance on horizontal filter strips */
+@media (max-width: 767px) {
+  .scroll-fade-x {
+    padding-right: 20px;
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+  }
+}
+
 .ledger-row {
   transition: background-color 0.14s ease;
 }
@@ -217,17 +266,18 @@ body::after {
   background-color: var(--subtle);
 }
 
-/* Slide-over matte detail sidebar drawer (.sidebar) */
+/* Slide-over matte detail sidebar drawer */
 .sidebar-scrim {
   position: fixed;
   inset: 0;
   z-index: 44;
-  background-color: rgba(3, 5, 12, 0.56);
+  background-color: var(--scrim);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
+  touch-action: none;
 }
 .sidebar-scrim.is-open {
   opacity: 1;
@@ -243,7 +293,7 @@ body::after {
   width: min(440px, 100vw);
   background-color: var(--panel-solid);
   border-left: 1px solid var(--border);
-  box-shadow: -24px 0 64px rgba(0, 0, 0, 0.42);
+  box-shadow: var(--drawer-shadow);
   display: flex;
   flex-direction: column;
   transform: translateX(100%);
@@ -273,9 +323,9 @@ dialog:modal {
 dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgba(3, 5, 12, 0);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: rgba(0, 0, 0, 0);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   transition-property: background-color, display, overlay;
   transition-duration: 0.2s;
   transition-timing-function: ease-out;
@@ -302,9 +352,12 @@ dialog {
   }
 }
 
-dialog[open]:where(:not([data-closing])) {
+dialog[open] {
   display: flex;
   flex-direction: column;
+}
+
+dialog[open]:where(:not([data-closing])) {
   opacity: 1;
 
   @starting-style {
@@ -321,10 +374,10 @@ dialog[open]:where(:not([data-closing])) {
 }
 
 dialog[open]:where(:not([data-closing]))::backdrop {
-  background-color: rgba(3, 5, 12, 0.72);
+  background-color: var(--backdrop);
 
   @starting-style {
-    background-color: rgba(3, 5, 12, 0);
+    background-color: rgba(0, 0, 0, 0);
   }
 }
 

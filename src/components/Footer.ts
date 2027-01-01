@@ -3,6 +3,10 @@ import type { KpiSummary } from "../lib/atlas-index";
 import { el } from "../lib/dom";
 import type { Locale, ViewId } from "../types/atlas";
 
+export interface FooterCallbacks {
+  onClearExplored: () => void;
+}
+
 export interface FooterRefs {
   root: HTMLElement;
   atlasHud: HTMLElement;
@@ -16,47 +20,70 @@ export interface FooterRefs {
   }) => void;
 }
 
-export function createFooter(): FooterRefs {
+export function createFooter(callbacks: FooterCallbacks): FooterRefs {
   // === Bare bottom-corner editorial micro-typography over the dark planet shadow ===
+  const blBrand = el("span", { class: "sm:hidden text-[var(--ink)] font-medium" }, [
+    "Google Agent Atlas",
+  ]);
   const blData = el("a", {
     href: "/data/latest.json",
     target: "_blank",
     rel: "noopener noreferrer",
-    class: "hover:text-[var(--ink)] transition-colors",
+    class: "hover:text-[var(--ink)] transition-colors whitespace-nowrap",
   });
-  const blDisclaimer = el("span", { class: "hidden md:inline" });
+  const blGitHub = el(
+    "a",
+    {
+      href: "https://github.com/hasanyahsitr/google-agent-atlas",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "sm:hidden hover:text-[var(--ink)] transition-colors whitespace-nowrap",
+    },
+    ["GitHub"]
+  );
+  const blSponsor = el(
+    "a",
+    {
+      href: "https://github.com/sponsors/hasanyahsitr",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class: "md:hidden text-[var(--accent)] hover:underline whitespace-nowrap",
+    },
+    ["Sponsor"]
+  );
+  const blDisclaimer = el("span", { class: "whitespace-nowrap" });
 
   const hudBl = el(
     "div",
     {
       class:
-        "pointer-events-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--muted)]",
+        "pointer-events-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] sm:text-xs text-[var(--muted)]",
     },
     [
+      blBrand,
       el(
         "a",
         {
           href: "https://github.com/hasanyahsitr",
           target: "_blank",
           rel: "noopener noreferrer",
-          class: "text-[var(--mid)] hover:text-[var(--ink)] transition-colors",
+          class: "text-[var(--mid)] hover:text-[var(--ink)] transition-colors whitespace-nowrap",
         },
         ["@hasanyahsitr"]
       ),
-      el("span", { class: "opacity-35" }, ["·"]),
       el(
         "a",
         {
           href: "https://hasanyahsi.com",
           target: "_blank",
           rel: "noopener noreferrer",
-          class: "hover:text-[var(--ink)] transition-colors",
+          class: "hover:text-[var(--ink)] transition-colors whitespace-nowrap",
         },
         ["hasanyahsi.com"]
       ),
-      el("span", { class: "opacity-35" }, ["·"]),
+      blGitHub,
+      blSponsor,
       blData,
-      el("span", { class: "hidden md:inline opacity-35" }, ["·"]),
       blDisclaimer,
     ]
   );
@@ -74,27 +101,39 @@ export function createFooter(): FooterRefs {
   const hOrgs = hudStat();
   const hRepos = hudStat();
   const hStars = hudStat();
-  const hExploredWrap = el("div", { hidden: true, class: "flex items-center gap-2.5" });
+
   const hExplored = hudStat();
   hExplored.val.className = "font-mono text-xs font-medium tabular-nums text-[var(--accent)]";
-  hExploredWrap.append(
-    el("span", { class: "w-px h-3 bg-[var(--border)]" }),
-    hExplored.node
+  const hResetBtn = el(
+    "button",
+    {
+      type: "button",
+      class:
+        "px-1.5 py-0.5 text-[11px] font-mono rounded border border-[var(--border-subtle)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--border)] cursor-pointer transition-colors whitespace-nowrap",
+    },
+    ["×"]
   );
+  hResetBtn.addEventListener("click", callbacks.onClearExplored);
+
+  const hExploredWrap = el("div", { hidden: true, class: "flex items-center gap-2 shrink-0" }, [
+    el("span", { class: "w-px h-3 bg-[var(--border)]", "aria-hidden": "true" }),
+    hExplored.node,
+    hResetBtn,
+  ]);
 
   const hudBr = el(
     "div",
     {
       class:
-        "pointer-events-auto flex items-center gap-2.5 overflow-x-auto no-scrollbar",
+        "pointer-events-auto flex flex-wrap items-center gap-x-2.5 gap-y-1",
     },
     [
       hLayers.node,
-      el("span", { class: "w-px h-3 bg-[var(--border)]" }),
+      el("span", { class: "w-px h-3 bg-[var(--border)]", "aria-hidden": "true" }),
       hOrgs.node,
-      el("span", { class: "w-px h-3 bg-[var(--border)]" }),
+      el("span", { class: "w-px h-3 bg-[var(--border)]", "aria-hidden": "true" }),
       hRepos.node,
-      el("span", { class: "hidden sm:inline w-px h-3 bg-[var(--border)]" }),
+      el("span", { class: "hidden sm:inline w-px h-3 bg-[var(--border)]", "aria-hidden": "true" }),
       el("div", { class: "hidden sm:block" }, [hStars.node]),
       hExploredWrap,
     ]
@@ -104,7 +143,7 @@ export function createFooter(): FooterRefs {
     "div",
     {
       class:
-        "fixed bottom-3.5 inset-x-4 sm:inset-x-6 z-20 pointer-events-none flex flex-col sm:flex-row sm:items-center justify-between gap-1.5",
+        "atlas-hud flex flex-col lg:flex-row lg:items-center justify-between gap-1.5",
     },
     [hudBl, hudBr]
   );
@@ -218,22 +257,25 @@ export function createFooter(): FooterRefs {
       atlasHud.hidden = !isAtlas;
       root.hidden = isAtlas;
 
-      blData.textContent = locale === "tr" ? "Açık JSON" : "Open JSON";
-      blDisclaimer.textContent =
-        locale === "tr" ? "Google ile bağlantısızdır" : "Not affiliated with Google LLC";
+      blData.textContent = t.footerDataShort;
+      blSponsor.textContent = t.sponsorShort;
+      blDisclaimer.textContent = t.footerDisclaimerShort;
+
       hLayers.val.textContent = String(kpis.layers);
-      hLayers.lbl.textContent = locale === "tr" ? "katman" : "layers";
+      hLayers.lbl.textContent = t.layersUnit;
       hOrgs.val.textContent = String(orgCount);
-      hOrgs.lbl.textContent = "orgs";
+      hOrgs.lbl.textContent = t.orgsUnit;
       hRepos.val.textContent = formatNumber(kpis.repos, locale);
-      hRepos.lbl.textContent = "repos";
+      hRepos.lbl.textContent = t.reposLabel;
       hStars.val.textContent = formatNumber(kpis.stars, locale);
-      hStars.lbl.textContent = locale === "tr" ? "yıldız" : "stars";
+      hStars.lbl.textContent = t.starsUnit;
 
       if (exploredCount > 0) {
         hExploredWrap.hidden = false;
         hExplored.val.textContent = `${exploredCount}/${kpis.repos}`;
-        hExplored.lbl.textContent = locale === "tr" ? "incelendi" : "explored";
+        hExplored.lbl.textContent = t.exploredLabel;
+        hResetBtn.textContent = t.resetExplored;
+        hResetBtn.setAttribute("aria-label", t.resetExploredAria);
       } else {
         hExploredWrap.hidden = true;
       }

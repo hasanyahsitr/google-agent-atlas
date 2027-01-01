@@ -1,4 +1,4 @@
-import { FIELD_NOTE_COUNT, getCuratorNote } from "../data/field-notes";
+import { getCuratorNote } from "../data/field-notes";
 import { I18N, daysSince, formatCompact, formatDelta, formatNumber } from "../data/i18n";
 import { LAYERS } from "../data/layers";
 import { filterRepos, sortStackRepos, type AtlasIndex } from "../lib/atlas-index";
@@ -11,6 +11,7 @@ export interface StackViewState {
   org: string | "all";
   lang: string;
   onlyNotes: boolean;
+  onlyExplored: boolean;
   sort: StackSort;
   explored: Set<string>;
 }
@@ -18,9 +19,11 @@ export interface StackViewState {
 export interface StackViewCallbacks {
   onSelectLang: (lang: string) => void;
   onToggleNotesOnly: () => void;
+  onToggleExploredOnly: () => void;
   onChangeSort: (sort: StackSort) => void;
   onResetFilters: () => void;
   onOpenRepo: (fullName: string) => void;
+  onAnnounce: (msg: string) => void;
 }
 
 export interface StackViewRefs {
@@ -29,16 +32,17 @@ export interface StackViewRefs {
 }
 
 export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks): StackViewRefs {
+  const headingEl = el("h1", { class: "sr-only" }, [I18N.en.stackHeading]);
   const langFiltersWrap = el("div", {
     id: "lang-filters",
-    class: "flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap",
+    class: "flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-x whitespace-nowrap py-1 px-0.5 min-w-0",
   });
 
   const sortLabel = el("label", { for: "stack-sort", class: "text-[var(--muted)]" });
   const sortSelect = el("select", {
     id: "stack-sort",
     class:
-      "px-2.5 py-1 text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
+      "px-2.5 py-1 min-h-[28px] text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
   }) as HTMLSelectElement;
   sortSelect.addEventListener("change", () =>
     callbacks.onChangeSort(sortSelect.value as StackSort)
@@ -55,12 +59,13 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
       hidden: "until-found",
     },
     [
+      headingEl,
       el("div", { class: "space-y-4" }, [
         el(
           "div",
           {
             class:
-              "matte-card flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs",
+              "matte-card flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs",
           },
           [
             langFiltersWrap,
@@ -74,24 +79,34 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
 
   function copyClone(cmd: string, btn: HTMLButtonElement, locale: Locale): void {
     const t = I18N[locale];
-    const original = btn.dataset.defaultLabel ?? t.rdCopy;
+    const original = btn.dataset.defaultLabel ?? t.cloneBtn;
+    const restore = () => {
+      btn.textContent = original;
+    };
+    const fail = () => {
+      btn.textContent = t.copyFailed;
+      callbacks.onAnnounce(t.copyFailed);
+      setTimeout(restore, 1600);
+    };
+    if (!navigator.clipboard?.writeText) {
+      fail();
+      return;
+    }
     navigator.clipboard
-      ?.writeText(cmd)
+      .writeText(cmd)
       .then(() => {
         btn.textContent = t.rdCopied;
-        setTimeout(() => {
-          btn.textContent = original;
-        }, 1400);
+        callbacks.onAnnounce(t.rdCopied);
+        setTimeout(restore, 1400);
       })
-      .catch(() => {
-        btn.textContent = t.rdCopied;
-      });
+      .catch(fail);
   }
 
   return {
     panel,
     render(state) {
       const t = I18N[state.locale];
+      headingEl.textContent = t.stackHeading;
       sortLabel.textContent = t.sortLabel;
       sortSelect.replaceChildren(
         el("option", { value: "stars" }, [t.sortStars]),
@@ -100,6 +115,10 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
       );
       sortSelect.value = state.sort;
 
+      const scopedRepos = filterRepos(index.dataset.repos, state.layer, state.org);
+      const dynamicNotesCount = scopedRepos.filter((r) => Boolean(getCuratorNote(r.full_name))).length;
+      const validExploredCount = scopedRepos.filter((r) => state.explored.has(r.full_name)).length;
+
       clearChildren(langFiltersWrap);
       const notesBtn = el(
         "button",
@@ -107,18 +126,38 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
           type: "button",
           "aria-pressed": String(state.onlyNotes),
           class: [
-            "px-2.5 py-1 rounded-lg text-xs font-medium border cursor-pointer shrink-0 transition-colors",
+            "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-medium border cursor-pointer shrink-0 transition-colors",
             state.onlyNotes
               ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]"
               : "bg-transparent text-[var(--mid)] border-[var(--border)] hover:text-[var(--ink)] hover:border-[var(--accent-border)]",
           ].join(" "),
         },
-        [`${t.notesFilter} (${FIELD_NOTE_COUNT})`]
+        [`${t.notesFilter} (${dynamicNotesCount})`]
       );
       notesBtn.addEventListener("click", callbacks.onToggleNotesOnly);
       langFiltersWrap.appendChild(notesBtn);
 
-      const langs = ["all", ...index.allLangs.slice(0, 8)];
+      if (state.explored.size > 0 || state.onlyExplored) {
+        const expBtn = el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(state.onlyExplored),
+            class: [
+              "px-2.5 py-1 min-h-[28px] rounded-lg text-xs font-medium border cursor-pointer shrink-0 transition-colors",
+              state.onlyExplored
+                ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]"
+                : "bg-transparent text-[var(--mid)] border-[var(--border)] hover:text-[var(--ink)] hover:border-[var(--accent-border)]",
+            ].join(" "),
+          },
+          [`${t.exploredFilter} (${validExploredCount})`]
+        );
+        expBtn.addEventListener("click", callbacks.onToggleExploredOnly);
+        langFiltersWrap.appendChild(expBtn);
+      }
+
+      // Render ALL languages (including Rust / googleworkspace/cli)
+      const langs = ["all", ...index.allLangs];
       for (const lang of langs) {
         const active = state.lang === lang;
         const btn = el(
@@ -127,7 +166,7 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
             type: "button",
             "aria-pressed": String(active),
             class: [
-              "px-2.5 py-1 rounded-lg text-xs border cursor-pointer shrink-0 transition-colors",
+              "px-2.5 py-1 min-h-[28px] rounded-lg text-xs border cursor-pointer shrink-0 transition-colors",
               active
                 ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)] font-medium"
                 : "bg-transparent text-[var(--muted)] border-transparent hover:text-[var(--ink)] hover:bg-[var(--subtle)]",
@@ -140,9 +179,10 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
       }
 
       clearChildren(layersWrap);
-      const filteredBase = filterRepos(index.dataset.repos, state.layer, state.org).filter((r) => {
+      const filteredBase = scopedRepos.filter((r) => {
         if (state.lang !== "all" && r.lang !== state.lang) return false;
         if (state.onlyNotes && !getCuratorNote(r.full_name)) return false;
+        if (state.onlyExplored && !state.explored.has(r.full_name)) return false;
         return true;
       });
 
@@ -152,7 +192,7 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
           {
             type: "button",
             class:
-              "px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[var(--accent-border)] text-[var(--accent)] bg-[var(--accent-soft)] cursor-pointer",
+              "px-3.5 py-1.5 min-h-[32px] text-xs font-medium rounded-lg border border-[var(--accent-border)] text-[var(--accent)] bg-[var(--accent-soft)] cursor-pointer",
           },
           [t.emptyFilterReset]
         );
@@ -193,7 +233,7 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
               ]),
             ]),
             el("div", { class: "font-mono text-xs tabular-nums text-[var(--muted)] shrink-0" }, [
-              `${repos.length} ${t.reposLabel} · ${formatNumber(layerStars, state.locale)}`,
+              `${t.repoCount(repos.length)} · ${formatNumber(layerStars, state.locale)}`,
             ]),
           ]
         );
@@ -212,6 +252,7 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
               "button",
               {
                 type: "button",
+                "data-repo": r.full_name,
                 class:
                   "text-left flex-1 flex flex-col gap-1.5 bg-transparent border-0 p-0 cursor-pointer min-w-0",
               },
@@ -222,10 +263,18 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
                   ]),
                   el(
                     "span",
-                    { class: "inline-flex items-center gap-1.5 text-xs font-mono tabular-nums text-[var(--mid)] shrink-0" },
+                    {
+                      class:
+                        "inline-flex items-center gap-1.5 text-xs font-mono tabular-nums text-[var(--mid)] shrink-0",
+                    },
                     [
-                      isDone ? el("span", { class: "text-[var(--accent)]" }, ["✓"]) : null,
-                      formatCompact(r.stars),
+                      isDone
+                        ? el("span", { class: "text-[var(--accent)]" }, [
+                            el("span", { "aria-hidden": "true" }, ["✓"]),
+                            el("span", { class: "sr-only" }, [`${t.exploredDone}: `]),
+                          ])
+                        : null,
+                      formatCompact(r.stars, state.locale),
                       typeof r.delta_stars_7d === "number" && r.delta_stars_7d > 0
                         ? el("span", { class: "text-[11px] text-[var(--accent)]" }, [
                             formatDelta(r.delta_stars_7d, state.locale),
@@ -234,8 +283,20 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
                     ]
                   ),
                 ]),
-                el("h3", { class: "text-sm font-medium text-[var(--ink)] truncate m-0 w-full" }, [
-                  r.name,
+                el("div", { class: "flex items-center gap-2 min-w-0 w-full" }, [
+                  el("h3", { class: "text-sm font-medium text-[var(--ink)] truncate m-0" }, [
+                    r.name,
+                  ]),
+                  r.archived
+                    ? el(
+                        "span",
+                        {
+                          class:
+                            "px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--card)] text-[10px] font-mono text-[var(--muted)] shrink-0",
+                        },
+                        [t.archivedBadge]
+                      )
+                    : null,
                 ]),
                 el("p", { class: "text-xs text-[var(--muted)] leading-relaxed line-clamp-2 m-0" }, [
                   desc,
@@ -245,18 +306,31 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
                       "div",
                       {
                         class:
-                          "mt-2 pl-2.5 pr-2 py-1.5 border-l-2 border-[var(--accent)] bg-[var(--subtle)] rounded-r-md space-y-0.5 w-full",
+                          "mt-auto pt-1.5 w-full",
                       },
                       [
-                        el("div", { class: "flex items-center justify-between gap-1 text-[10.5px] font-mono" }, [
-                          el("span", { class: "text-[var(--accent)]" }, ["@hasanyahsitr"]),
-                          el("span", { class: "text-[var(--muted)]" }, [
-                            state.locale === "tr" ? note.tag_tr : note.tag_en,
-                          ]),
-                        ]),
-                        el("p", { class: "text-xs leading-snug text-[var(--mid)] m-0" }, [
-                          state.locale === "tr" ? note.note_tr : note.note_en,
-                        ]),
+                        el(
+                          "div",
+                          {
+                            class:
+                              "pl-2.5 pr-2 py-1.5 border-l-2 border-[var(--accent)] bg-[var(--card)] rounded-r-md space-y-0.5 w-full",
+                          },
+                          [
+                            el(
+                              "div",
+                              { class: "flex items-center justify-between gap-1 text-[10.5px] font-mono" },
+                              [
+                                el("span", { class: "text-[var(--accent)]" }, ["@hasanyahsitr"]),
+                                el("span", { class: "text-[var(--muted)]" }, [
+                                  state.locale === "tr" ? note.tag_tr : note.tag_en,
+                                ]),
+                              ]
+                            ),
+                            el("p", { class: "text-xs leading-snug text-[var(--mid)] m-0" }, [
+                              state.locale === "tr" ? note.note_tr : note.note_en,
+                            ]),
+                          ]
+                        ),
                       ]
                     )
                   : null,
@@ -269,11 +343,12 @@ export function createStackView(index: AtlasIndex, callbacks: StackViewCallbacks
               {
                 type: "button",
                 "aria-label": t.copyCloneAria(r.full_name),
-                "data-default-label": t.rdCopy,
+                "data-default-label": t.cloneBtn,
+                title: cloneCmd,
                 class:
-                  "px-2 py-0.5 text-[11px] font-mono rounded-md border border-[var(--border-subtle)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--border)] cursor-pointer transition-colors shrink-0",
+                  "px-2.5 py-1 min-h-[28px] text-[11px] font-mono rounded-md border border-[var(--border-subtle)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--border)] cursor-pointer transition-colors shrink-0",
               },
-              [t.rdCopy]
+              [t.cloneBtn]
             );
             copyBtn.addEventListener("click", (e) => {
               e.stopPropagation();

@@ -12,6 +12,7 @@
     "sync:data": "node scripts/sync-data.mjs",
     "sync:dry-run": "node scripts/sync-data.mjs --dry-run",
     "copy:open-data": "node scripts/copy-open-data.mjs",
+    "generate:og": "node scripts/generate-og.mjs",
     "build": "tsc --noEmit && node scripts/validate-data.mjs && vite build && node scripts/copy-open-data.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173"
   },

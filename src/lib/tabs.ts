@@ -15,7 +15,11 @@ export function getInitialRepoFromUrl(): string | null {
   return repo && repo.includes("/") ? repo : null;
 }
 
-export function syncUrlState(view: ViewId, repo: string | null): void {
+export function syncUrlState(
+  view: ViewId,
+  repo: string | null,
+  mode: "push" | "replace" = "push"
+): void {
   const url = new URL(window.location.href);
   if (view === "atlas") url.searchParams.delete("view");
   else url.searchParams.set("view", view);
@@ -26,7 +30,8 @@ export function syncUrlState(view: ViewId, repo: string | null): void {
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (next !== current) {
-    window.history.replaceState(null, "", next);
+    if (mode === "push") window.history.pushState(null, "", next);
+    else window.history.replaceState(null, "", next);
   }
 }
 
@@ -69,7 +74,7 @@ export function bindAccessibleTabs(
         e.preventDefault();
         const view = tabs[next].dataset.view as ViewId;
         onSelect(view);
-        updateDom(view, true);
+        tabs[next].focus();
       }
     });
   });

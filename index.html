@@ -4,80 +4,121 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0f0b18" />
   <script>
     try {
       var s = localStorage.getItem("atlas-color-scheme");
       if (s === "light" || s === "dark") {
         document.querySelector('meta[name="color-scheme"]').content = s;
+        document.querySelector('meta[name="theme-color"]').content = s === "light" ? "#f5f2ec" : "#0f0b18";
       }
     } catch (_) {}
   </script>
 
-  <title>Google Agent Atlas — Live Ecosystem Map, Stack &amp; Pulse</title>
+  <title>Google Agent Atlas — Live Horizon Map, Stack &amp; Pulse</title>
   <meta
     name="description"
-    content="Independent live cosmic atlas, glowing horizon explorer, architectural blueprint, and daily momentum radar mapping 44+ official Google AI agent repositories across 12 GitHub organizations. Curated by Hasan Yahşi (@hasanyahsitr)."
+    content="Independent live horizon atlas, 5-layer architectural blueprint, and daily momentum radar mapping 44 official Google AI agent repositories across 12 GitHub organizations. Curated by Hasan Yahşi (@hasanyahsitr)."
   />
   <meta name="author" content="Hasan Yahşi (@hasanyahsitr)" />
   <link rel="canonical" href="https://atlas.hasanyahsi.com/" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <meta name="theme-color" content="#0f0b18" />
+  <link rel="icon" href="/favicon.ico" sizes="32x32" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="tr_TR" />
   <meta property="og:site_name" content="Google Agent Atlas" />
-  <meta property="og:title" content="Google Agent Atlas — Live Ecosystem Map, Stack &amp; Pulse" />
+  <meta property="og:title" content="Google Agent Atlas — Live Horizon Map, Stack &amp; Pulse" />
   <meta
     property="og:description"
     content="Explore how Antigravity, Gemini CLI, ADK, A2A, Genkit, MCP Toolbox, Stitch, Firebase, and Workspace connect across 12 official Google GitHub orgs. Independent project by @hasanyahsitr."
   />
   <meta property="og:url" content="https://atlas.hasanyahsi.com/" />
-  <meta property="og:image" content="https://atlas.hasanyahsi.com/og-image.png" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://atlas.hasanyahsi.com/og-image-v2.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Google Agent Atlas glowing cosmic horizon visualization connecting 12 Google GitHub organizations across 5 architectural layers." />
+  <meta property="og:image:alt" content="Google Agent Atlas solar-eclipse horizon preview connecting 12 Google GitHub organizations across 5 architectural layers." />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:creator" content="@hasanyahsitr" />
-  <meta name="twitter:title" content="Google Agent Atlas — Live Ecosystem Map, Stack &amp; Pulse" />
+  <meta name="twitter:title" content="Google Agent Atlas — Live Horizon Map, Stack &amp; Pulse" />
   <meta
     name="twitter:description"
-    content="Interactive cosmic horizon arch, 5-layer blueprint, Curator's Field Notes, and daily GitHub momentum radar for Google's AI agent stack."
+    content="Interactive horizon wheel, 5-layer blueprint, Curator's Field Notes, and daily GitHub momentum radar for Google's AI agent stack."
   />
-  <meta name="twitter:image" content="https://atlas.hasanyahsi.com/og-image.png" />
+  <meta name="twitter:image" content="https://atlas.hasanyahsi.com/og-image-v2.jpg" />
+  <meta name="twitter:image:alt" content="Google Agent Atlas solar-eclipse horizon preview connecting 12 Google GitHub organizations across 5 architectural layers." />
 
   <!-- Structured Data -->
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "WebApplication",
-      "name": "Google Agent Atlas",
-      "url": "https://atlas.hasanyahsi.com/",
-      "applicationCategory": "DeveloperApplication",
-      "operatingSystem": "Web",
-      "description": "Independent community-curated atlas, 5-layer stack blueprint, and daily momentum radar for Google's open-source AI agent ecosystem across 12 GitHub organizations.",
-      "inLanguage": ["en", "tr"],
-      "isAccessibleForFree": true,
-      "license": "https://opensource.org/licenses/MIT",
-      "author": {
-        "@type": "Person",
-        "name": "Hasan Yahşi",
-        "alternateName": "hasanyahsitr",
-        "url": "https://hasanyahsi.com",
-        "sameAs": ["https://github.com/hasanyahsitr"]
-      }
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "Google Agent Atlas",
+          "url": "https://atlas.hasanyahsi.com/",
+          "inLanguage": ["en", "tr"]
+        },
+        {
+          "@type": "WebApplication",
+          "name": "Google Agent Atlas",
+          "url": "https://atlas.hasanyahsi.com/",
+          "image": "https://atlas.hasanyahsi.com/og-image-v2.jpg",
+          "codeRepository": "https://github.com/hasanyahsitr/google-agent-atlas",
+          "softwareVersion": "1.0.0",
+          "applicationCategory": "DeveloperApplication",
+          "operatingSystem": "Web",
+          "description": "Independent community-curated atlas, 5-layer stack blueprint, and daily momentum radar for Google's open-source AI agent ecosystem across 12 GitHub organizations.",
+          "inLanguage": ["en", "tr"],
+          "isAccessibleForFree": true,
+          "license": "https://opensource.org/licenses/MIT",
+          "author": {
+            "@type": "Person",
+            "name": "Hasan Yahşi",
+            "alternateName": "hasanyahsitr",
+            "url": "https://hasanyahsi.com",
+            "sameAs": ["https://github.com/hasanyahsitr"]
+          }
+        },
+        {
+          "@type": "Dataset",
+          "name": "Google Agent Atlas Open Dataset",
+          "description": "Daily synced metadata, star counts, releases, ecosystem links, and human contributor summaries for official Google AI agent repositories across 12 GitHub organizations.",
+          "url": "https://atlas.hasanyahsi.com/",
+          "license": "https://opensource.org/licenses/MIT",
+          "dateModified": "2027-01-01",
+          "creator": {
+            "@type": "Person",
+            "name": "Hasan Yahşi",
+            "alternateName": "hasanyahsitr",
+            "url": "https://hasanyahsi.com"
+          },
+          "distribution": [
+            {
+              "@type": "DataDownload",
+              "encodingFormat": "application/json",
+              "contentUrl": "https://atlas.hasanyahsi.com/data/latest.json"
+            }
+          ]
+        }
+      ]
     }
   </script>
 </head>
 <body>
   <div id="app" class="min-h-screen flex flex-col">
     <noscript>
-      <p style="padding: 1.5rem; font-family: system-ui, sans-serif; color: #f7f8ff; background: #0b0914;">
-        Google Agent Atlas requires JavaScript to render the interactive cosmic horizon map and momentum radar.
+      <p style="padding: 1.5rem; font-family: system-ui, sans-serif; color: #f7f8ff; background: #0f0b18;">
+        Google Agent Atlas requires JavaScript to render the interactive horizon map and momentum radar.
         You can browse the open dataset directly at
-        <a href="https://github.com/hasanyahsitr/google-agent-atlas" style="color: #7cb3ff;">github.com/hasanyahsitr/google-agent-atlas</a>.
+        <a href="https://github.com/hasanyahsitr/google-agent-atlas" style="color: #ffba87;">github.com/hasanyahsitr/google-agent-atlas</a>.
       </p>
     </noscript>
   </div>

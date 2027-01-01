@@ -12,19 +12,42 @@ import type {
   StackSort,
 } from "../types/atlas";
 
+const BOT_NAME_RE =
+  /(^|[-_])(bot|copybara|renovate|dependabot|github-actions|release-please|mergify|codecov|imgbot|snyk|allcontributors)($|[-_])/i;
+
+const GITHUB_URL_RE =
+  /^https:\/\/github\.com\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+(\/.*)?$/;
+
 /**
- * Filter automated bot/mirror accounts from the left-arc human builder visualization.
+ * Filter automated bot/mirror accounts from contributor rankings.
  */
 export function isBotLogin(login: string): boolean {
-  const low = login.toLowerCase();
+  const low = login.trim().toLowerCase();
   return (
-    low.includes("bot") ||
-    low.includes("copybara") ||
-    low.includes("renovate") ||
-    low.includes("dependabot") ||
-    low.includes("github-actions") ||
-    low.startsWith("google-")
+    low.endsWith("[bot]") ||
+    BOT_NAME_RE.test(low) ||
+    low.startsWith("google-genai-") ||
+    low.startsWith("google-labs-")
   );
+}
+
+/**
+ * Allowlist GitHub repository/release URLs before placing them in href attributes.
+ */
+export function safeGithubUrl(url: string | null | undefined): string {
+  if (typeof url === "string" && GITHUB_URL_RE.test(url)) return url;
+  return "https://github.com/hasanyahsitr/google-agent-atlas";
+}
+
+/**
+ * Turkish-aware case and diacritic folding so "inceleme" matches "İnceleme" and "guvenlik" matches "Güvenlik".
+ */
+export function foldSearch(value: string): string {
+  return value
+    .toLocaleLowerCase("tr-TR")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .replace(/ı/g, "i");
 }
 
 export interface AtlasIndex {
@@ -72,14 +95,14 @@ export function buildAtlasIndex(dataset: AtlasDataset, maxBuilders = 18): AtlasI
       (a, b) =>
         b.repos.length - a.repos.length ||
         b.commits - a.commits ||
-        a.login.localeCompare(b.login)
+        a.login.localeCompare(b.login, "en")
     )
     .slice(0, maxBuilders);
 
   const builderMap = new Map<string, BuilderSummary>(topBuilders.map((b) => [b.login, b]));
 
   const allOrgs = Array.from(new Set(dataset.repos.map((r) => r.org))).sort((a, b) =>
-    a.localeCompare(b)
+    a.localeCompare(b, "en")
   );
 
   const langCounts = new Map<string, number>();
@@ -87,7 +110,7 @@ export function buildAtlasIndex(dataset: AtlasDataset, maxBuilders = 18): AtlasI
     langCounts.set(r.lang, (langCounts.get(r.lang) ?? 0) + 1);
   }
   const allLangs = Array.from(langCounts.keys()).sort(
-    (a, b) => (langCounts.get(b) ?? 0) - (langCounts.get(a) ?? 0) || a.localeCompare(b)
+    (a, b) => (langCounts.get(b) ?? 0) - (langCounts.get(a) ?? 0) || a.localeCompare(b, "en")
   );
 
   return { dataset, repoMap, archAdj, topBuilders, builderMap, allOrgs, allLangs };
@@ -121,8 +144,10 @@ export function filterByRecency(
 
 export function sortStackRepos(repos: RepoRecord[], sort: StackSort): RepoRecord[] {
   const copy = [...repos];
-  if (sort === "pushed") return copy.sort((a, b) => b.pushed_at.localeCompare(a.pushed_at) || b.stars - a.stars);
-  if (sort === "name") return copy.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "pushed") {
+    return copy.sort((a, b) => b.pushed_at.localeCompare(a.pushed_at) || b.stars - a.stars);
+  }
+  if (sort === "name") return copy.sort((a, b) => a.name.localeCompare(b.name, "en"));
   return copy.sort((a, b) => b.stars - a.stars);
 }
 
@@ -137,7 +162,7 @@ export function sortPulseRepos(repos: RepoRecord[], sort: PulseSort): RepoRecord
     );
   }
   if (sort === "forks") return copy.sort((a, b) => b.forks - a.forks);
-  if (sort === "name") return copy.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "name") return copy.sort((a, b) => a.name.localeCompare(b.name, "en"));
   return copy.sort((a, b) => b.pushed_at.localeCompare(a.pushed_at) || b.stars - a.stars);
 }
 
@@ -174,22 +199,22 @@ export function searchAtlas(
   query: string,
   locale: Locale
 ): SearchResultItem[] {
-  const q = query.trim().toLowerCase();
+  const q = foldSearch(query.trim());
 
   const repoHits: SearchResultItem[] = index.dataset.repos
     .filter((r) => {
       if (!q) return true;
       const note = FIELD_NOTES[r.full_name];
       return (
-        r.full_name.toLowerCase().includes(q) ||
-        r.desc_en.toLowerCase().includes(q) ||
-        r.desc_tr.toLowerCase().includes(q) ||
-        r.lang.toLowerCase().includes(q) ||
-        r.layer.toLowerCase().includes(q) ||
-        (note?.note_en.toLowerCase().includes(q) ?? false) ||
-        (note?.note_tr.toLowerCase().includes(q) ?? false) ||
-        (note?.tag_en.toLowerCase().includes(q) ?? false) ||
-        (note?.tag_tr.toLowerCase().includes(q) ?? false)
+        foldSearch(r.full_name).includes(q) ||
+        foldSearch(r.desc_en).includes(q) ||
+        foldSearch(r.desc_tr).includes(q) ||
+        foldSearch(r.lang).includes(q) ||
+        foldSearch(r.layer).includes(q) ||
+        (note ? foldSearch(note.note_en).includes(q) : false) ||
+        (note ? foldSearch(note.note_tr).includes(q) : false) ||
+        (note ? foldSearch(note.tag_en).includes(q) : false) ||
+        (note ? foldSearch(note.tag_tr).includes(q) : false)
       );
     })
     .sort((a, b) => b.stars - a.stars)
@@ -199,7 +224,7 @@ export function searchAtlas(
   if (!q) return repoHits;
 
   const orgHits: SearchResultItem[] = index.allOrgs
-    .filter((org) => org.toLowerCase().includes(q))
+    .filter((org) => foldSearch(org).includes(q))
     .slice(0, 4)
     .map((org) => ({
       type: "org",
@@ -209,9 +234,10 @@ export function searchAtlas(
 
   const layerHits: SearchResultItem[] = LAYERS.filter((l) => {
     return (
-      l.id.toLowerCase().includes(q) ||
-      l.label_en.toLowerCase().includes(q) ||
-      l.label_tr.toLowerCase().includes(q)
+      foldSearch(l.id).includes(q) ||
+      foldSearch(l.label_en).includes(q) ||
+      foldSearch(l.label_tr).includes(q) ||
+      foldSearch(l.short_tr).includes(q)
     );
   }).map((l) => ({
     type: "layer",
@@ -221,7 +247,7 @@ export function searchAtlas(
   }));
 
   const builderHits: SearchResultItem[] = index.topBuilders
-    .filter((b) => b.login.toLowerCase().includes(q))
+    .filter((b) => foldSearch(b.login).includes(q))
     .slice(0, 5)
     .map((builder) => ({ type: "builder", builder }));
 

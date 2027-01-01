@@ -118,12 +118,12 @@ export const FIELD_NOTES: Record<string, CuratorNote> = {
       "Ajan-araç çağrıları için MCP'yi, farklı servis, dil veya sağlayıcılar arasındaki ajan-ajan görev devri için A2A protokolünü kullanın.",
   },
   "GoogleCloudPlatform/agent-starter-pack": {
-    tag_en: "Production",
-    tag_tr: "Üretim",
+    tag_en: "Archived Ref",
+    tag_tr: "Arşiv Referans",
     note_en:
-      "Saves days of Terraform, CI/CD, and evaluation boilerplate when deploying ADK agents to Cloud Run or Vertex AI Agent Engine.",
+      "Archived on GitHub — still useful as a reference blueprint for ADK Terraform, Cloud Run/Vertex AI Agent Engine CI/CD, and evaluation scaffolding.",
     note_tr:
-      "ADK ajanlarını Cloud Run veya Vertex AI Agent Engine'e dağıtırken günlerce sürecek Terraform, CI/CD ve değerlendirme altyapısı kurulumundan kurtarır.",
+      "GitHub'da arşivlendi — ADK Terraform, Cloud Run/Vertex AI Agent Engine CI/CD ve değerlendirme iskeleti için hâlâ iyi bir referans kaynağıdır.",
   },
   "googleapis/python-genai": {
     tag_en: "Foundation SDK",

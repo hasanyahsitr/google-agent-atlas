@@ -1,0 +1,21 @@
+{
+  "name": "Google Agent Atlas",
+  "short_name": "Agent Atlas",
+  "description": "Independent live horizon atlas, 5-layer stack blueprint, and daily momentum radar for Google's AI agent ecosystem.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f0b18",
+  "theme_color": "#0f0b18",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

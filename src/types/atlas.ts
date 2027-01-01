@@ -4,8 +4,6 @@ export type ViewId = "atlas" | "stack" | "pulse";
 
 export type Locale = "en" | "tr";
 
-export type ChordMode = "both" | "arch" | "contrib";
-
 export type RecencyFilter = "all" | "7" | "30" | "old";
 
 export type StackSort = "stars" | "pushed" | "name";
@@ -81,6 +79,8 @@ export interface PulseMeta {
   has_30d_history: boolean;
   baseline_7d_date: string | null;
   baseline_30d_date: string | null;
+  baseline_7d_days?: number | null;
+  baseline_30d_days?: number | null;
   history_count: number;
   rising_7d: RisingEntry[];
   rising_30d: RisingEntry[];
@@ -105,14 +105,6 @@ export interface AtlasDataset {
   pulse?: PulseMeta;
 }
 
-export interface HistorySnapshot {
-  date: string; // YYYY-MM-DD
-  total_stars: number;
-  total_forks: number;
-  repo_count: number;
-  stars: Record<string, number>;
-}
-
 export interface CuratorNote {
   note_en: string;
   note_tr: string;
@@ -128,7 +120,6 @@ export interface LayerDefinition {
   short_tr: string;
   desc_en: string;
   desc_tr: string;
-  colorVar: string;
 }
 
 export interface BuilderSummary {

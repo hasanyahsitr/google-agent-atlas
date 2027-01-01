@@ -67,10 +67,3 @@ export function svgIcon(
 export function clearChildren(node: HTMLElement): void {
   node.replaceChildren();
 }
-
-export function initials(login: string): string {
-  const clean = login.replace(/[^a-zA-Z0-9]/g, " ").trim();
-  const parts = clean.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  return login.slice(0, 2).toUpperCase();
-}

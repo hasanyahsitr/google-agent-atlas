@@ -2,7 +2,7 @@
  * Native <dialog closedby="any"> helpers following Modern Web Guidance:
  * - Discrete display & overlay transition detection (handles Firefox bug 1882408).
  * - Smooth top-layer exit animation fallback using [data-closing].
- * - Safari light-dismiss fallback when 'closedBy' is absent on HTMLDialogElement.prototype.
+ * - Safari light-dismiss fallback guarded by pointerdown target check.
  */
 
 let supportsDisplayTransition: boolean | undefined;
@@ -47,25 +47,36 @@ export async function closeTopLayer(element: HTMLDialogElement): Promise<void> {
   element.close();
 }
 
+function isOutsideDialog(dialog: HTMLDialogElement, clientX: number, clientY: number): boolean {
+  const rect = dialog.getBoundingClientRect();
+  return (
+    clientY < rect.top ||
+    clientY > rect.top + rect.height ||
+    clientX < rect.left ||
+    clientX > rect.left + rect.width
+  );
+}
+
 export function attachDialogLightDismiss(dialog: HTMLDialogElement): void {
   // Route Esc / native close requests through closeTopLayer so exit animates cleanly
   dialog.addEventListener("cancel", (event) => {
-    event.preventDefault();
+    if (event.cancelable) event.preventDefault();
     void closeTopLayer(dialog);
   });
 
   // Fallback for browsers without <dialog closedby="any"> (e.g., Safari)
   if (!("closedBy" in HTMLDialogElement.prototype)) {
+    let pointerDownOutside = false;
+    dialog.addEventListener("pointerdown", (event) => {
+      pointerDownOutside =
+        event.target === dialog && isOutsideDialog(dialog, event.clientX, event.clientY);
+    });
     dialog.addEventListener("click", (event) => {
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      const inside =
-        rect.top <= event.clientY &&
-        event.clientY <= rect.top + rect.height &&
-        rect.left <= event.clientX &&
-        event.clientX <= rect.left + rect.width;
-      if (inside) return;
-      void closeTopLayer(dialog);
+      if (!pointerDownOutside || event.target !== dialog) return;
+      pointerDownOutside = false;
+      if (isOutsideDialog(dialog, event.clientX, event.clientY)) {
+        void closeTopLayer(dialog);
+      }
     });
   }
 }

@@ -3,20 +3,29 @@ const STORAGE_KEY = "atlas-color-scheme";
 export type ColorSchemePreference = "light" | "dark";
 
 let probeEl: HTMLSpanElement | null = null;
+let cachedPalette: CanvasPalette | null = null;
+let cachedScheme: ColorSchemePreference | null = null;
 
 function getMeta(): HTMLMetaElement | null {
   return document.querySelector('meta[name="color-scheme"]');
 }
 
-export function getEffectiveScheme(): "light" | "dark" {
+export function getEffectiveScheme(): ColorSchemePreference {
+  const meta = getMeta();
+  if (meta?.content === "light") return "light";
+  if (meta?.content === "dark") return "dark";
   try {
     const val = localStorage.getItem(STORAGE_KEY);
-    if (val === "light") return "light";
-    if (val === "dark") return "dark";
+    if (val === "light" || val === "dark") return val;
   } catch {
     // Ignore storage access errors
   }
-  return getMeta()?.content === "light" ? "light" : "dark";
+  return "dark";
+}
+
+export function invalidateCanvasPalette(): void {
+  cachedPalette = null;
+  cachedScheme = null;
 }
 
 export function applyMetaScheme(pref: ColorSchemePreference): void {
@@ -26,10 +35,11 @@ export function applyMetaScheme(pref: ColorSchemePreference): void {
   if (themeMeta) {
     themeMeta.content = pref === "dark" ? "#0f0b18" : "#f5f2ec";
   }
+  invalidateCanvasPalette();
 }
 
-export function toggleColorScheme(): "light" | "dark" {
-  const target: "light" | "dark" = getEffectiveScheme() === "dark" ? "light" : "dark";
+export function toggleColorScheme(): ColorSchemePreference {
+  const target: ColorSchemePreference = getEffectiveScheme() === "dark" ? "light" : "dark";
   try {
     if (target === "dark") localStorage.removeItem(STORAGE_KEY);
     else localStorage.setItem(STORAGE_KEY, "light");
@@ -66,8 +76,13 @@ export interface CanvasPalette {
 }
 
 export function getCanvasPalette(): CanvasPalette {
-  const dark = getEffectiveScheme() === "dark";
-  return {
+  const scheme = getEffectiveScheme();
+  if (cachedPalette && cachedScheme === scheme) {
+    return cachedPalette;
+  }
+  const dark = scheme === "dark";
+  cachedScheme = scheme;
+  cachedPalette = {
     dark,
     space: resolveCssColor("--bg", dark ? "#0f0b18" : "#f5f2ec"),
     panel: resolveCssColor("--panel-solid", dark ? "#0f1422" : "#fffdf9"),
@@ -78,12 +93,14 @@ export function getCanvasPalette(): CanvasPalette {
     accentHover: resolveCssColor("--accent-hover", dark ? "#ffd5ab" : "#873a0f"),
     line: dark ? "rgba(255, 255, 255, 0.14)" : "rgba(20, 17, 26, 0.14)",
   };
+  return cachedPalette;
 }
 
 export function subscribeThemeChanges(onChange: () => void): () => void {
   const onStorage = (e: StorageEvent) => {
     if (e.key === STORAGE_KEY) {
-      applyMetaScheme(getEffectiveScheme());
+      const next: ColorSchemePreference = e.newValue === "light" ? "light" : "dark";
+      applyMetaScheme(next);
       onChange();
     }
   };

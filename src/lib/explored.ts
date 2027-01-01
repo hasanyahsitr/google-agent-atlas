@@ -25,3 +25,22 @@ export function toggleExplored(fullName: string): Set<string> {
   }
   return next;
 }
+
+export function clearExplored(): Set<string> {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Ignore storage write errors
+  }
+  return new Set();
+}
+
+export function subscribeExploredChanges(onChange: (next: Set<string>) => void): () => void {
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === STORAGE_KEY || e.key === null) {
+      onChange(getExploredSet());
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}

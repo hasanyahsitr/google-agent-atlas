@@ -1,8 +1,8 @@
 # Google Agent Atlas
 
-**Independent live atlas, momentum radar, and stack builder for Google's agent ecosystem — curated by [Hasan Yahşi (`@hasanyahsitr`)](https://github.com/hasanyahsitr).**
+**Independent live horizon atlas, 5-layer architectural blueprint, and daily GitHub momentum radar for Google's AI agent ecosystem — curated by [Hasan Yahşi (`@hasanyahsitr`)](https://github.com/hasanyahsitr).**
 
-[![Live Site](https://img.shields.io/badge/live-atlas.hasanyahsi.com-0b57d0?style=flat-square)](https://atlas.hasanyahsi.com)
+[![Live Site](https://img.shields.io/badge/live-atlas.hasanyahsi.com-ffba87?style=flat-square&labelColor=0f0b18)](https://atlas.hasanyahsi.com)
 [![GitHub Stars](https://img.shields.io/github/stars/hasanyahsitr/google-agent-atlas?style=flat-square)](https://github.com/hasanyahsitr/google-agent-atlas/stargazers)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
 [![Sponsor @hasanyahsitr](https://img.shields.io/badge/sponsor-%40hasanyahsitr-ea4aaa?style=flat-square&logo=githubsponsors)](https://github.com/sponsors/hasanyahsitr)
@@ -17,44 +17,59 @@ Google's AI agent tooling is powerful, fast-moving, and **scattered across 12+ s
 
 `google-antigravity` · `google-gemini` · `google` · `googleapis` · `googleworkspace` · `firebase` · `genkit-ai` · `a2aproject` · `google-labs-code` · `gemini-cli-extensions` · `GoogleCloudPlatform` · `google-github-actions`
 
-Finding out how Antigravity, Gemini CLI, ADK, A2A, Genkit, MCP Toolbox, Stitch, Firebase, and Workspace fit together shouldn't take twelve browser tabs. **Google Agent Atlas** brings them into one fast, open-source, daily-updated map — starting with **44 verified official repositories** (**446,996 stars** and **58,014 forks** in the [`data/seed-repos.json`](data/seed-repos.json) snapshot dated `2027-01-01`).
+Finding out how Antigravity, Gemini CLI, ADK, A2A, Genkit, MCP Toolbox, Stitch, Firebase, and Workspace fit together shouldn't take twelve browser tabs. **Google Agent Atlas** brings them into one fast, open-source, daily-updated horizon — tracking **44 verified official repositories** (**447,077 stars** and **58,022 forks** in [`data/latest.json`](data/latest.json) as of `2027-01-01`).
 
-- **Default English (`en`)** with a **1-click Turkish (`tr`)** toggle.
-- **Open data:** Every daily snapshot will live directly in this repository for researchers, builders, and tooling authors.
-- **Zero-cost static stack:** Vite + TypeScript + Tailwind CSS + HiDPI Canvas, synced via GitHub Actions and served from Cloudflare Pages at `atlas.hasanyahsi.com`.
+- **Default English (`en`)** with a **1-click Turkish (`tr`)** toggle (persisted in `localStorage`).
+- **Open data:** Every daily snapshot and historical baseline lives directly under [`data/`](data/) for researchers, builders, and tooling authors.
+- **Zero-cost static stack:** Vite + TypeScript + Tailwind CSS v4 + HiDPI Canvas, synced via GitHub Actions and served from Cloudflare Pages at `atlas.hasanyahsi.com`.
 
 ---
 
-## Roadmap (2-Wave Rollout)
+## Shipped V1 Features
 
-### V1 — Launch Wave
-- **`Atlas`** — Interactive radial ensemble map linking 12+ Google GitHub organizations, core repositories, and top human contributors.
-- **`Stack`** — 5-layer architectural blueprint (*Skills*, *Foundation*, *Infra*, *Security*, *Kits*) enriched with short **Curator's Field Notes** by `@hasanyahsitr`.
-- **`Pulse`** — Automated daily GitHub Actions sync tracking 7-day / 30-day star deltas, latest releases, and newly launched repos across tracked orgs.
-- **Brand & Access** — `⌘K` instant search, repo inspector modal, prominent `@hasanyahsitr` attribution & GitHub Sponsors CTAs, and default EN + 1-click TR toggle.
+- **`Atlas`** — Interactive solar-eclipse planetary horizon wheel with draggable, mouse-wheel, and keyboard (`←`/`→`/`Home`/`End`) station browsing across **5 Layers** or **12 Organizations**, plus a slide-over detail drawer (`RepoSidebar`) with sticky clone/GitHub CTAs, ecosystem connections, back-stack history, human contributors, and local `Explored` progress tracking.
+- **`Stack`** — Filterable 5-layer architectural blueprint (*Skills*, *Foundation*, *Infra*, *Security*, *Kits*) with full language filtering, Curator's Notes toggle, Explored filter, Archived indicators, and experience-backed **Curator's Field Notes** by `@hasanyahsitr`.
+- **`Pulse`** — Daily automated GitHub Actions radar featuring an astronomical horology dial, 7d/30d rising momentum with transparent baseline dates, latest tagged releases across all layers, recent pushes, and high-signal newly discovered org repos.
+- **Search & Access** — `⌘K` / `F` / `/` combobox search across repos, orgs, layers, contributors, and notes; Turkish-aware case/diacritic folding; dark nocturnal & warm archival light themes; and full deep-linkable URLs (`?view=stack`, `?view=pulse`, `?repo=...`) with browser Back/Forward support.
 
-### V1.1 — Utility & Community Wave
+## Roadmap — V1.1 (Planned, Not Yet Shipped)
+
 - **`Stack Builder`** — Capability-pill selector generating curated stack recommendations, copyable quickstart commands, and shareable `?stack=...` recipe URLs.
 - **`Community` Registry** — Visually separated from official Google repos (`Official` vs `Community` badges) with strict PR curation and automated CI validation.
 - **Weekly Pulse Digest** — Automated Markdown draft summarizing top risers, new releases, and newly added skills/extensions for X and LinkedIn.
 
-See [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) for the full technical and product specification.
+See [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md) for the full specification.
+
+---
+
+## Local Development
+
+```bash
+npm ci
+npm run dev          # local Vite dev server
+npm run typecheck    # strict TypeScript check
+npm run validate:data # validate seed, latest, and history snapshots
+npm run test         # Vitest unit tests
+npm run build        # typecheck + validate + vite build + copy open data
+npm run sync:dry-run # test GitHub metadata sync without writing files
+npm run generate:og  # regenerate OG cards and icons from live data
+```
 
 ---
 
 ## Contributing
 
-V1.1 opens curated PR submissions for high-quality **Antigravity Skills**, **Gemini CLI Extensions**, **Google-ecosystem MCP Servers**, and **Starter Kits**. Please review the mandatory quality bar in [`CONTRIBUTING.md`](CONTRIBUTING.md) before opening a pull request — every submission passes automated checks and manual maintainer review.
+V1.1 will open curated PR submissions for high-quality **Antigravity Skills**, **Gemini CLI Extensions**, **Google-ecosystem MCP Servers**, and **Starter Kits**. In the meantime, fixes to official repository descriptions, layers, or Curator notes are welcome — please read [`CONTRIBUTING.md`](CONTRIBUTING.md) and run `npm run validate:data` before opening a PR.
 
 ---
 
 ## Türkçe Özet
 
-**Google Agent Atlas**, Google'ın 12+ farklı GitHub organizasyonuna dağılmış Gemini, Antigravity, ADK, A2A, Genkit, MCP, Firebase ve Workspace ajan araçlarını tek bir canlı haritada birleştiren bağımsız ve açık kaynaklı bir geliştirici kaynağıdır.
+**Google Agent Atlas**, Google'ın 12+ farklı GitHub organizasyonuna dağılmış Gemini, Antigravity, ADK, A2A, Genkit, MCP, Firebase ve Workspace ajan araçlarını tek bir canlı ufuk haritasında birleştiren bağımsız ve açık kaynaklı bir geliştirici kaynağıdır.
 
-- **Varsayılan dil İngilizce (`en`)**, üst çubuktan **tek tıkla Türkçe (`tr`)** geçiş destekler.
-- **2 dalgalı yayın:** **V1** (`Atlas` + `Stack` + Küratör Notları + canlı `Pulse` radarı) ve **V1.1** (interaktif `Stack Builder` + yüksek kaliteli `Community` PR kayıt defteri + haftalık X/LinkedIn özeti).
-- Proje planı ve mimari detaylar için [`PROJECT_BRIEF.md`](PROJECT_BRIEF.md), topluluk PR kabul kriterleri için [`CONTRIBUTING.md`](CONTRIBUTING.md), doğrulanmış başlangıç veri seti için [`data/seed-repos.json`](data/seed-repos.json) dosyasına göz atabilirsiniz.
+- **Varsayılan dil İngilizce (`en`)**, üst çubuktan **tek tıkla Türkçe (`tr`)** geçiş ve Türkçe duyarlı arama destekler.
+- **V1 (Yayında):** Etkileşimli `Atlas` ufuk çarkı, sağ detay çekmecesi (`RepoSidebar`), `Stack` (5 katman + `@hasanyahsitr` Küratör Saha Notları) ve günlük GitHub Actions senkronlu canlı `Pulse` radarı.
+- **V1.1 (Planlandı):** İnteraktif `Stack Builder`, `Community` PR kayıt defteri ve haftalık X/LinkedIn özeti.
 
 ---
 
@@ -65,7 +80,5 @@ Built and maintained by **Hasan Yahşi** (`@hasanyahsitr`) — Systems & Full-St
 - GitHub: [github.com/hasanyahsitr](https://github.com/hasanyahsitr)
 - Website: [hasanyahsi.com](https://hasanyahsi.com)
 - Sponsor this project: [github.com/sponsors/hasanyahsitr](https://github.com/sponsors/hasanyahsitr)
-
-If Google Agent Atlas saves you time navigating the ecosystem, consider starring the repo or [sponsoring `@hasanyahsitr` on GitHub](https://github.com/sponsors/hasanyahsitr).
 
 Licensed under the [MIT License](LICENSE).

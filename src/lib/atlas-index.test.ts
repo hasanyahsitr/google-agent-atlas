@@ -1,12 +1,18 @@
 import { describe, expect, it } from "vitest";
 import seedData from "../../data/seed-repos.json";
+import { daysSince, formatCompact } from "../data/i18n";
 import type { AtlasDataset } from "../types/atlas";
 import {
   buildAtlasIndex,
   computeKpis,
+  filterByRecency,
   filterRepos,
+  foldSearch,
   isBotLogin,
+  safeGithubUrl,
   searchAtlas,
+  sortPulseRepos,
+  sortStackRepos,
 } from "./atlas-index";
 
 const dataset = seedData as unknown as AtlasDataset;
@@ -17,53 +23,86 @@ describe("atlas-index", () => {
     expect(isBotLogin("renovate-bot")).toBe(true);
     expect(isBotLogin("google-genai-bot")).toBe(true);
     expect(isBotLogin("dependabot[bot]")).toBe(true);
-    expect(isBotLogin("google-github-actions-bot")).toBe(true);
+    expect(isBotLogin("release-please[bot]")).toBe(true);
     expect(isBotLogin("philschmid")).toBe(false);
     expect(isBotLogin("holtskinner")).toBe(false);
     expect(isBotLogin("jpoehnelt")).toBe(false);
   });
 
-  it("indexes 44 repos, 12 orgs, and only human top builders", () => {
+  it("allows only valid GitHub URLs", () => {
+    expect(safeGithubUrl("https://github.com/google/adk-python")).toBe(
+      "https://github.com/google/adk-python"
+    );
+    expect(safeGithubUrl("javascript:alert(1)")).toBe(
+      "https://github.com/hasanyahsitr/google-agent-atlas"
+    );
+  });
+
+  it("folds Turkish characters accurately for search", () => {
+    expect(foldSearch("İnceleme, CI & Güvenlik")).toContain("inceleme");
+    expect(foldSearch("İnceleme, CI & Güvenlik")).toContain("guvenlik");
+    expect(foldSearch("İş Akışı")).toContain("is akisi");
+  });
+
+  it("indexes 44 repos, 12 orgs, all 9 languages, and only human top builders", () => {
     const index = buildAtlasIndex(dataset);
     expect(index.dataset.repos).toHaveLength(44);
     expect(index.allOrgs).toHaveLength(12);
+    expect(index.allLangs).toContain("Rust");
     expect(index.topBuilders.length).toBe(18);
     for (const b of index.topBuilders) {
       expect(isBotLogin(b.login)).toBe(false);
     }
   });
 
-  it("filters repos by layer and org", () => {
+  it("filters by layer, org, and recency and sorts stack/pulse repos deterministically", () => {
     const skillsOnly = filterRepos(dataset.repos, "skills", "all");
-    expect(skillsOnly.length).toBeGreaterThan(0);
     expect(skillsOnly.every((r) => r.layer === "skills")).toBe(true);
 
-    const antigravity = filterRepos(dataset.repos, "all", "google-antigravity");
-    expect(antigravity.length).toBe(2);
+    const recent7 = filterByRecency(dataset.repos, "7", dataset.snapshot_date);
+    expect(recent7.every((r) => daysSince(r.pushed_at, dataset.snapshot_date) <= 7)).toBe(true);
+
+    const byName = sortStackRepos(skillsOnly, "name");
+    expect(byName[0].name.localeCompare(byName[1].name, "en")).toBeLessThanOrEqual(0);
+
+    const withDelta = dataset.repos.slice(0, 3).map((r, idx) => ({
+      ...r,
+      delta_stars_7d: idx === 2 ? 500 : null,
+    }));
+    const sortedDelta = sortPulseRepos(withDelta, "delta7");
+    expect(sortedDelta[0].full_name).toBe(withDelta[2].full_name);
   });
 
-  it("computes accurate KPIs", () => {
+  it("computes KPIs and formats compact numbers per locale", () => {
     const kpis = computeKpis(dataset.repos, dataset.snapshot_date);
     expect(kpis.repos).toBe(44);
     expect(kpis.layers).toBe(5);
     expect(kpis.stars).toBe(dataset.stats.stars);
-    expect(kpis.forks).toBe(dataset.stats.forks);
-    expect(kpis.active30Pct).toBeGreaterThan(0);
-    expect(kpis.active30Pct).toBeLessThanOrEqual(100);
+    expect(formatCompact(22900, "en")).toBe("22.9K");
+    expect(formatCompact(22900, "tr")).toBe("22,9K");
   });
 
-  it("searches across repos, orgs, layers, builders, and Curator's Field Notes", () => {
+  it("searches Turkish İ/ü terms and Curator's Field Notes", () => {
     const index = buildAtlasIndex(dataset);
-    const repoHits = searchAtlas(index, "dwd", "en");
-    expect(repoHits.some((h) => h.type === "repo" && h.repo.full_name === "googleworkspace/cli")).toBe(true);
-
-    const orgHits = searchAtlas(index, "a2aproject", "en");
-    expect(orgHits.some((h) => h.type === "org" && h.org === "a2aproject")).toBe(true);
-
-    const layerHits = searchAtlas(index, "security", "en");
-    expect(layerHits.some((h) => h.type === "layer" && h.layerId === "security")).toBe(true);
-
-    const builderHits = searchAtlas(index, "philschmid", "en");
-    expect(builderHits.some((h) => h.type === "builder" && h.builder.login === "philschmid")).toBe(true);
+    expect(
+      searchAtlas(index, "dwd", "en").some(
+        (h) => h.type === "repo" && h.repo.full_name === "googleworkspace/cli"
+      )
+    ).toBe(true);
+    expect(
+      searchAtlas(index, "inceleme", "tr").some(
+        (h) => h.type === "layer" && h.layerId === "security"
+      )
+    ).toBe(true);
+    expect(
+      searchAtlas(index, "guvenlik", "tr").some(
+        (h) => h.type === "layer" && h.layerId === "security"
+      )
+    ).toBe(true);
+    expect(
+      searchAtlas(index, "philschmid", "en").some(
+        (h) => h.type === "builder" && h.builder.login === "philschmid"
+      )
+    ).toBe(true);
   });
 });

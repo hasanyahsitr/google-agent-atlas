@@ -29,19 +29,26 @@ export function createSearchModal(
       type: "button",
       id: "find-close-btn",
       class:
-        "px-2 py-1 text-[11px] font-mono rounded-md border border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
+        "px-2 py-1 min-h-[28px] text-[11px] font-mono rounded-md border border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
     },
     ["Esc"]
   );
   const input = el("input", {
     id: "find-input",
+    name: "find-input",
     type: "search",
+    role: "combobox",
+    "aria-expanded": "true",
+    "aria-autocomplete": "list",
+    "aria-controls": "find-results",
     autocomplete: "off",
     class:
       "w-full px-3 py-2 text-sm rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] placeholder:text-[var(--muted)]",
   }) as HTMLInputElement;
   const resultsWrap = el("div", {
     id: "find-results",
+    role: "listbox",
+    "aria-label": "Search results",
     class: "overflow-y-auto divide-y divide-[var(--border-subtle)] max-h-[55vh] p-1.5",
   });
 
@@ -70,26 +77,31 @@ export function createSearchModal(
   let items: SearchResultItem[] = [];
   let activeIdx = 0;
 
-  function activate(item: SearchResultItem): void {
-    void closeTopLayer(dialog);
+  async function activate(item: SearchResultItem): Promise<void> {
+    await closeTopLayer(dialog);
     if (item.type === "repo") callbacks.onSelectRepo(item.repo.full_name);
     else if (item.type === "org") callbacks.onSelectOrg(item.org);
     else if (item.type === "layer") callbacks.onSelectLayer(item.layerId);
     else callbacks.onSelectBuilder(item.builder.login);
   }
 
-  function renderResults(): void {
+  function renderResults(scrollActive = false): void {
     const t = I18N[locale];
     items = searchAtlas(index, input.value, locale);
     activeIdx = Math.min(activeIdx, Math.max(0, items.length - 1));
     clearChildren(resultsWrap);
 
     if (items.length === 0) {
+      input.removeAttribute("aria-activedescendant");
       resultsWrap.appendChild(
-        el("div", { class: "p-6 text-center text-xs text-[var(--muted)]" }, [t.noResults])
+        el("div", { role: "status", class: "p-6 text-center text-xs text-[var(--muted)]" }, [
+          t.noResults,
+        ])
       );
       return;
     }
+
+    input.setAttribute("aria-activedescendant", `find-opt-${activeIdx}`);
 
     items.forEach((entry, i) => {
       const sel = i === activeIdx;
@@ -105,7 +117,7 @@ export function createSearchModal(
             ]),
           ]),
           el("span", { class: "font-mono text-[11px] tabular-nums text-[var(--muted)] shrink-0" }, [
-            formatCompact(entry.repo.stars),
+            formatCompact(entry.repo.stars, locale),
           ]),
         ];
       } else if (entry.type === "org") {
@@ -114,7 +126,7 @@ export function createSearchModal(
             el("div", { class: "text-xs font-mono font-medium text-[var(--ink)] truncate" }, [
               entry.org,
             ]),
-            el("div", { class: "text-[11px] text-[var(--muted)]" }, [`${entry.count} ${t.reposLabel}`]),
+            el("div", { class: "text-[11px] text-[var(--muted)]" }, [t.repoCount(entry.count)]),
           ]),
           el("span", { class: "text-[11px] font-mono text-[var(--accent)] shrink-0" }, [t.orgTag]),
         ];
@@ -122,7 +134,7 @@ export function createSearchModal(
         inner = [
           el("div", { class: "min-w-0" }, [
             el("div", { class: "text-xs font-medium text-[var(--ink)] truncate" }, [entry.label]),
-            el("div", { class: "text-[11px] text-[var(--muted)]" }, [`${entry.count} ${t.reposLabel}`]),
+            el("div", { class: "text-[11px] text-[var(--muted)]" }, [t.repoCount(entry.count)]),
           ]),
           el("span", { class: "text-[11px] font-mono text-[var(--accent)] shrink-0" }, [t.layerTag]),
         ];
@@ -133,10 +145,12 @@ export function createSearchModal(
               `@${entry.builder.login}`,
             ]),
             el("div", { class: "text-[11px] text-[var(--muted)]" }, [
-              `${entry.builder.repos.length} ${t.reposLabel}`,
+              t.repoCount(entry.builder.repos.length),
             ]),
           ]),
-          el("span", { class: "text-[11px] font-mono text-[var(--accent)] shrink-0" }, ["Atlas →"]),
+          el("span", { class: "text-[11px] font-mono text-[var(--accent)] shrink-0" }, [
+            t.builderTag,
+          ]),
         ];
       }
 
@@ -144,35 +158,56 @@ export function createSearchModal(
         "button",
         {
           type: "button",
+          id: `find-opt-${i}`,
+          role: "option",
+          "aria-selected": String(sel),
           class: [
-            "w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-2 border-0 cursor-pointer transition-colors",
-            sel ? "bg-[var(--subtle)]" : "bg-transparent hover:bg-[var(--subtle)]",
+            "w-full text-left px-3 py-2 rounded-lg flex items-center justify-between gap-2 cursor-pointer transition-colors",
+            sel
+              ? "bg-[var(--accent-soft)] border border-[var(--accent-border)]"
+              : "bg-transparent border border-transparent hover:bg-[var(--subtle)]",
           ].join(" "),
         },
         inner
       );
-      btn.addEventListener("click", () => activate(entry));
+      btn.addEventListener("click", () => void activate(entry));
       resultsWrap.appendChild(btn);
+      if (sel && scrollActive) {
+        btn.scrollIntoView({ block: "nearest" });
+      }
     });
   }
 
   closeBtn.addEventListener("click", () => void closeTopLayer(dialog));
   input.addEventListener("input", () => {
     activeIdx = 0;
-    renderResults();
+    renderResults(false);
   });
   input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (input.value.trim()) {
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = "";
+        activeIdx = 0;
+        renderResults(false);
+      } else {
+        e.preventDefault();
+        void closeTopLayer(dialog);
+      }
+      return;
+    }
     if (e.key === "ArrowDown") {
       e.preventDefault();
       activeIdx = Math.min(items.length - 1, activeIdx + 1);
-      renderResults();
+      renderResults(true);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
       activeIdx = Math.max(0, activeIdx - 1);
-      renderResults();
+      renderResults(true);
     } else if (e.key === "Enter" && items[activeIdx]) {
       e.preventDefault();
-      activate(items[activeIdx]);
+      void activate(items[activeIdx]);
     }
   });
 
@@ -185,8 +220,10 @@ export function createSearchModal(
       closeBtn.setAttribute("aria-label", t.closeLabel);
       input.placeholder = t.findPlaceholder;
       input.setAttribute("aria-label", t.findTitle);
+      resultsWrap.setAttribute("aria-label", t.findTitle);
+      dialog.removeAttribute("data-closing");
       activeIdx = 0;
-      renderResults();
+      renderResults(false);
       if (!dialog.open) dialog.showModal();
       input.focus();
       input.select();

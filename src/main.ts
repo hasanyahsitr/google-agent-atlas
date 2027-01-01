@@ -1,5 +1,6 @@
 import "./styles/main.css";
 import latestData from "../data/latest.json";
+import { I18N } from "./data/i18n";
 import { createAtlasView, type ArchScope } from "./components/AtlasView";
 import { createCosmicBackdrop } from "./components/CosmicBackdrop";
 import { createFooter } from "./components/Footer";
@@ -11,7 +12,12 @@ import { createSearchModal } from "./components/SearchModal";
 import { createStackView } from "./components/StackView";
 import { buildAtlasIndex, computeKpis, filterRepos } from "./lib/atlas-index";
 import { el } from "./lib/dom";
-import { getExploredSet, toggleExplored } from "./lib/explored";
+import {
+  clearExplored,
+  getExploredSet,
+  subscribeExploredChanges,
+  toggleExplored,
+} from "./lib/explored";
 import {
   bindAccessibleTabs,
   getInitialRepoFromUrl,
@@ -60,6 +66,7 @@ const state: {
   org: string | "all";
   stackLang: string;
   onlyNotes: boolean;
+  onlyExplored: boolean;
   stackSort: StackSort;
   recency: RecencyFilter;
   pulseSort: PulseSort;
@@ -75,6 +82,7 @@ const state: {
   org: "all",
   stackLang: "all",
   onlyNotes: false,
+  onlyExplored: false,
   stackSort: "stars",
   recency: "all",
   pulseSort: "pushed",
@@ -84,7 +92,37 @@ const state: {
   openRepo: null,
 };
 
+function getValidExploredCount(): number {
+  let count = 0;
+  for (const name of state.explored) {
+    if (index.repoMap.has(name)) count++;
+  }
+  return count;
+}
+
+const liveRegion = el("div", {
+  id: "a11y-announcer",
+  role: "status",
+  "aria-live": "polite",
+  "aria-atomic": "true",
+  class: "sr-only",
+});
+let announceTimer: number | null = null;
+function announce(message: string): void {
+  if (announceTimer !== null) window.clearTimeout(announceTimer);
+  liveRegion.textContent = "";
+  announceTimer = window.setTimeout(() => {
+    liveRegion.textContent = message;
+  }, 40);
+}
+
 const cosmicBackdrop = createCosmicBackdrop();
+
+const skipLink = el(
+  "a",
+  { id: "skip-link", href: "#main-content" },
+  [I18N[state.locale].skipToContent]
+);
 
 const tooltip = el("div", {
   id: "viz-tooltip",
@@ -114,55 +152,70 @@ function hideTooltip(): void {
 const repoSidebar = createRepoSidebar(index, {
   onToggleExplored(fullName) {
     state.explored = toggleExplored(fullName);
-    renderAll();
+    // Re-render background UI without tearing down the drawer or dropping focus
+    renderChromeAndView();
     return state.explored;
+  },
+  onNavigateRepo(fullName) {
+    state.openRepo = fullName;
+    syncUrlState(state.view, fullName, "push");
   },
   onClose() {
     state.openRepo = null;
-    syncUrlState(state.view, null);
+    syncUrlState(state.view, null, "replace");
   },
+  onAnnounce: announce,
 });
 
-function openRepo(fullName: string): void {
+function openRepo(fullName: string, urlMode: "push" | "replace" = "push"): void {
   if (!index.repoMap.has(fullName)) return;
   state.openRepo = fullName;
-  syncUrlState(state.view, fullName);
+  syncUrlState(state.view, fullName, urlMode);
   repoSidebar.open(fullName, state.locale, state.explored);
 }
 
 const searchModal = createSearchModal(index, {
-  onSelectRepo: openRepo,
+  onSelectRepo(fullName) {
+    if (state.view === "atlas") {
+      atlasView.selectStationForRepo(fullName);
+    }
+    openRepo(fullName, "push");
+  },
   onSelectOrg(org) {
     if (state.view === "atlas") {
       state.scope = "orgs";
-      renderAll();
+      renderChromeAndView();
       atlasView.selectStationById(org);
     } else {
       state.org = org;
-      renderAll();
+      renderChromeAndView();
+      announce(I18N[state.locale].orgFilterActive(org));
     }
   },
   onSelectLayer(layer) {
     if (state.view === "atlas") {
       state.scope = "layers";
-      renderAll();
+      renderChromeAndView();
       atlasView.selectStationById(layer);
     } else {
       state.layer = layer;
-      renderAll();
+      renderChromeAndView();
     }
   },
   onSelectBuilder(login) {
     const b = index.builderMap.get(login);
-    if (b && b.repos[0]) openRepo(b.repos[0]);
+    if (b && b.repos[0]) {
+      if (state.view === "atlas") atlasView.selectStationForRepo(b.repos[0]);
+      openRepo(b.repos[0], "push");
+    }
   },
 });
 
 const header = createHeader({
-  onSelectView: (view) => switchView(view),
-  onToggleScope() {
-    state.scope = state.scope === "layers" ? "orgs" : "layers";
-    renderAll();
+  onSetScope(scope) {
+    if (state.scope === scope) return;
+    state.scope = scope;
+    renderChromeAndView();
   },
   onResetHome() {
     state.layer = "all";
@@ -181,21 +234,30 @@ const header = createHeader({
   onToggleLang() {
     state.locale = state.locale === "en" ? "tr" : "en";
     saveLocale(state.locale);
-    renderAll();
+    renderChromeAndView();
+    repoSidebar.refresh(state.locale, state.explored);
   },
-  onOpenSearch: () => searchModal.open(state.locale),
+  onOpenSearch() {
+    if (repoSidebar.isOpen()) repoSidebar.close();
+    searchModal.open(state.locale);
+  },
 });
 
-const layerStrip = createLayerStrip((layer) => {
-  state.layer = layer;
-  renderAll();
-});
+const layerStrip = createLayerStrip(
+  (layer) => {
+    state.layer = layer;
+    renderChromeAndView();
+  },
+  () => {
+    state.org = "all";
+    renderChromeAndView();
+    announce(I18N[state.locale].clearOrgFilter);
+  }
+);
 
 const atlasView = createAtlasView(dataset, {
-  onOpenRepo: openRepo,
-  onActiveStationChange() {
-    // Keep HUD subtle and calm
-  },
+  onOpenRepo: (name) => openRepo(name, "push"),
+  onStationAnnounce: announce,
 });
 
 const stackView = createStackView(index, {
@@ -207,6 +269,10 @@ const stackView = createStackView(index, {
     state.onlyNotes = !state.onlyNotes;
     renderStack();
   },
+  onToggleExploredOnly() {
+    state.onlyExplored = !state.onlyExplored;
+    renderStack();
+  },
   onChangeSort(sort) {
     state.stackSort = sort;
     renderStack();
@@ -216,9 +282,11 @@ const stackView = createStackView(index, {
     state.org = "all";
     state.stackLang = "all";
     state.onlyNotes = false;
-    renderAll();
+    state.onlyExplored = false;
+    renderChromeAndView();
   },
-  onOpenRepo: openRepo,
+  onOpenRepo: (name) => openRepo(name, "push"),
+  onAnnounce: announce,
 });
 
 const pulseView = createPulseView(index, {
@@ -238,12 +306,20 @@ const pulseView = createPulseView(index, {
     state.pushTab = tab;
     renderPulse();
   },
-  onOpenRepo: openRepo,
+  onOpenRepo: (name) => openRepo(name, "push"),
   onShowTooltip: showTooltip,
   onHideTooltip: hideTooltip,
 });
 
-const footer = createFooter();
+const footer = createFooter({
+  onClearExplored() {
+    state.explored = clearExplored();
+    state.onlyExplored = false;
+    renderChromeAndView();
+    repoSidebar.refresh(state.locale, state.explored);
+    announce(I18N[state.locale].resetExploredAria);
+  },
+});
 
 function renderStack(): void {
   stackView.render({
@@ -252,6 +328,7 @@ function renderStack(): void {
     org: state.org,
     lang: state.stackLang,
     onlyNotes: state.onlyNotes,
+    onlyExplored: state.onlyExplored,
     sort: state.stackSort,
     explored: state.explored,
   });
@@ -271,18 +348,21 @@ function renderPulse(): void {
 
 const contentShell = el(
   "div",
-  { class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-10 space-y-3 relative z-10 flex-1" },
+  {
+    id: "content-shell",
+    class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-10 space-y-3 relative z-10 flex-1",
+  },
   [layerStrip.root, stackView.panel, pulseView.panel, footer.root]
 );
 
-const mainEl = el("main", { class: "relative z-10 min-w-0 flex-1 flex flex-col" }, [
+const mainEl = el("main", { id: "main-content", class: "relative z-10 min-w-0 flex-1 flex flex-col" }, [
   atlasView.panel,
   contentShell,
 ]);
 
 const appRoot = document.getElementById("app");
 if (appRoot) {
-  appRoot.replaceChildren(cosmicBackdrop.canvas, header.root, mainEl, footer.atlasHud);
+  appRoot.replaceChildren(skipLink, cosmicBackdrop.canvas, header.root, mainEl, footer.atlasHud, liveRegion);
 }
 document.body.append(tooltip, searchModal.dialog, repoSidebar.scrim, repoSidebar.drawer);
 
@@ -296,23 +376,32 @@ const tabsController = bindAccessibleTabs(
   (nextView) => switchView(nextView)
 );
 
-function switchView(nextView: ViewId): void {
+function switchView(nextView: ViewId, urlMode: "push" | "replace" = "push"): void {
   state.view = nextView;
   hideTooltip();
-  tabsController.updateDom(nextView);
-  syncUrlState(nextView, state.openRepo);
-  renderAll();
+  if (nextView !== "atlas") atlasView.pause();
+  syncUrlState(nextView, state.openRepo, urlMode);
+  renderChromeAndView();
   if (nextView !== "atlas") window.scrollTo({ top: 0 });
 }
 
-function renderAll(): void {
+function renderChromeAndView(): void {
+  const t = I18N[state.locale];
   document.documentElement.lang = state.locale;
+  document.title = t.docTitle[state.view];
+  skipLink.textContent = t.skipToContent;
+
   const isAtlas = state.view === "atlas";
   const orgFiltered =
     state.org === "all" ? dataset.repos : dataset.repos.filter((r) => r.org === state.org);
   const filtered = filterRepos(dataset.repos, state.layer, state.org);
 
-  contentShell.hidden = isAtlas;
+  // Keep contentShell in flow without display:none so hidden="until-found" works on inactive panels
+  contentShell.style.display = isAtlas ? "" : "";
+  contentShell.className = isAtlas
+    ? "max-w-[1440px] w-full mx-auto px-3 sm:px-6 h-0 overflow-hidden relative z-10"
+    : "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-10 space-y-3 relative z-10 flex-1";
+  layerStrip.root.hidden = isAtlas;
 
   header.update({
     locale: state.locale,
@@ -323,6 +412,7 @@ function renderAll(): void {
   layerStrip.update({
     locale: state.locale,
     activeLayer: state.layer,
+    activeOrg: state.org,
     orgFilteredRepos: orgFiltered,
   });
 
@@ -332,7 +422,6 @@ function renderAll(): void {
     atlasView.render({
       locale: state.locale,
       scope: state.scope,
-      orgFilter: state.org,
       explored: state.explored,
     });
   } else if (state.view === "stack") {
@@ -346,31 +435,72 @@ function renderAll(): void {
     view: state.view,
     snapshotDate: dataset.snapshot_date,
     orgCount: index.allOrgs.length,
-    exploredCount: state.explored.size,
+    exploredCount: getValidExploredCount(),
     kpis: computeKpis(isAtlas ? dataset.repos : filtered, dataset.snapshot_date),
   });
 }
 
-// Keyboard shortcuts: Cmd/Ctrl+K, F, or / to search
-document.addEventListener("keydown", (e) => {
-  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(
-    document.activeElement?.tagName ?? ""
-  );
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-    e.preventDefault();
-    if (searchModal.isOpen()) searchModal.close();
-    else searchModal.open(state.locale);
-  } else if (
-    !typing &&
-    !searchModal.isOpen() &&
-    !repoSidebar.isOpen() &&
-    (e.key === "/" || (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey))
-  ) {
-    e.preventDefault();
-    searchModal.open(state.locale);
+// Browser Back / Forward sync
+window.addEventListener("popstate", () => {
+  const nextView = getInitialViewFromUrl();
+  const nextRepo = getInitialRepoFromUrl();
+  if (nextView !== state.view) {
+    state.view = nextView;
+    hideTooltip();
+    if (nextView !== "atlas") atlasView.pause();
+    renderChromeAndView();
+  }
+  if (nextRepo && index.repoMap.has(nextRepo)) {
+    state.openRepo = nextRepo;
+    repoSidebar.open(nextRepo, state.locale, state.explored, false);
+  } else if (repoSidebar.isOpen()) {
+    repoSidebar.close();
   }
 });
 
+// Keyboard shortcuts: Cmd/Ctrl+K, F, /, and Atlas ArrowLeft/ArrowRight/Home/End
+document.addEventListener("keydown", (e) => {
+  const active = document.activeElement;
+  const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(active?.tagName ?? "");
+  const inTablist = Boolean(active?.closest('[role="tablist"]'));
+
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    if (searchModal.isOpen()) {
+      searchModal.close();
+    } else {
+      if (repoSidebar.isOpen()) repoSidebar.close();
+      searchModal.open(state.locale);
+    }
+    return;
+  }
+
+  if (searchModal.isOpen() || repoSidebar.isOpen() || typing) return;
+
+  if (e.key === "/" || (e.key.toLowerCase() === "f" && !e.metaKey && !e.ctrlKey && !e.altKey)) {
+    e.preventDefault();
+    searchModal.open(state.locale);
+    return;
+  }
+
+  if (state.view === "atlas" && !inTablist) {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      atlasView.goStep(-1);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      atlasView.goStep(1);
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      atlasView.goEdge("first");
+    } else if (e.key === "End") {
+      e.preventDefault();
+      atlasView.goEdge("last");
+    }
+  }
+});
+
+// Cross-tab sync for theme, explored progress, and locale
 subscribeThemeChanges(() => {
   requestAnimationFrame(() => {
     cosmicBackdrop.redraw();
@@ -379,9 +509,23 @@ subscribeThemeChanges(() => {
   });
 });
 
-renderAll();
+subscribeExploredChanges((next) => {
+  state.explored = next;
+  renderChromeAndView();
+  repoSidebar.refresh(state.locale, state.explored);
+});
+
+window.addEventListener("storage", (e) => {
+  if (e.key === LANG_STORAGE_KEY && (e.newValue === "en" || e.newValue === "tr")) {
+    state.locale = e.newValue;
+    renderChromeAndView();
+    repoSidebar.refresh(state.locale, state.explored);
+  }
+});
+
+renderChromeAndView();
 
 const initialRepo = getInitialRepoFromUrl();
 if (initialRepo && index.repoMap.has(initialRepo)) {
-  openRepo(initialRepo);
+  openRepo(initialRepo, "replace");
 }

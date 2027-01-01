@@ -1,41 +1,42 @@
 import type { Locale } from "../types/atlas";
 
 export interface Dictionary {
-  siteTitle: string;
-  byline: string;
+  skipToContent: string;
+  docTitle: { atlas: string; stack: string; pulse: string };
   tabLabel: string;
   tabs: { atlas: string; stack: string; pulse: string };
+  scopeLayers: string;
+  scopeOrgs: string;
+  scopeAria: string;
   allLayers: string;
-  allOrgs: string;
   allLangs: string;
   notesFilter: string;
+  exploredFilter: string;
+  orgFilterActive: (org: string) => string;
+  clearOrgFilter: string;
   findBtn: string;
   findTitle: string;
   findPlaceholder: string;
-  findGroups: { repos: string; orgs: string; layers: string; builders: string };
   themeSwitchToDark: string;
   themeSwitchToLight: string;
   langToggleLabel: string;
-  githubLabel: string;
+  langToggleAria: string;
+  githubRepoAria: string;
   sponsorLabel: string;
   sponsorShort: string;
-  orgFilterAria: string;
   layerStripAria: string;
   closeLabel: string;
-  ensembleHint: string;
-  heroTitle: string;
-  heroSubtitle: string;
-  rotateLeftLabel: string;
-  rotateRightLabel: string;
-  dragHint: string;
-  legendLeft: string;
-  legendRight: string;
-  chordModes: { both: string; arch: string; contrib: string };
-  clearPin: string;
-  pinnedContrib: string;
-  mobileBuildersHeading: string;
-  mobileReposHeading: string;
-  captionAtlas: string;
+  backLabel: string;
+  sidebarSearchPlaceholder: string;
+  sidebarSearchAria: string;
+  atlasCanvasAria: string;
+  navHint: (idx: number, total: number) => string;
+  prevStation: string;
+  nextStation: string;
+  curatorDotLegend: string;
+  archivedBadge: string;
+  stackHeading: string;
+  pulseHeading: string;
   captionStack: string;
   captionPulse: string;
   kpiRepos: string;
@@ -49,16 +50,26 @@ export interface Dictionary {
   recencyOld: string;
   pulseSyncedPrefix: string;
   pulseOpenData: string;
+  pulseDialAria: string;
+  pulseDialLegend: { d7: string; d30: string; older: string };
+  pulseDialActive7: (n: number) => string;
   pulseRisingTitle: string;
   pulseRisingBaseline: (date: string) => string;
+  pulseRisingWindowNote: (date: string, days: number) => string;
+  pulseNoRising30: (days: number) => string;
+  pulseNoRising: string;
   pulseTopActiveSub: string;
   pulseReleasesTitle: string;
   pulseNoReleases: string;
   pulsePushesTitle: string;
+  pulseNoPushes: string;
   pulseTabPushes: string;
   pulseTabDiscovered: string;
   pulseNoDiscovered: string;
   pulseLedgerHeading: string;
+  pulseEmptyLedger: string;
+  win7d: string;
+  win30d: string;
   sortLabel: string;
   sortPushed: string;
   sortStars: string;
@@ -73,7 +84,6 @@ export interface Dictionary {
   thForks: string;
   thRelease: string;
   thPush: string;
-  rdOfficial: string;
   rdStars: string;
   rdForks: string;
   rdIssues: string;
@@ -83,17 +93,25 @@ export interface Dictionary {
   rdContribs: string;
   rdLinks: string;
   rdCopy: string;
+  cloneBtn: string;
   rdCopied: string;
+  copyFailed: string;
   rdOpenGh: string;
   rdOpenRelease: string;
   copyCloneAria: (name: string) => string;
+  markExplored: string;
+  exploredDone: string;
+  exploredLabel: string;
+  resetExplored: string;
+  resetExploredAria: string;
   noResults: string;
   emptyFilterTitle: string;
   emptyFilterReset: string;
-  commitsLabel: string;
   reposLabel: string;
-  layersLabel: string;
-  reposUpper: string;
+  repoCount: (n: number) => string;
+  starsUnit: string;
+  orgsUnit: string;
+  layersUnit: string;
   orgTag: string;
   layerTag: string;
   builderTag: string;
@@ -102,59 +120,56 @@ export interface Dictionary {
   footerWebsite: string;
   footerRepo: string;
   footerData: string;
+  footerDataShort: string;
   footerSponsorCta: string;
   footerDisclaimer: string;
+  footerDisclaimerShort: string;
   footerMetaPrefix: string;
 }
 
 export const I18N: Record<Locale, Dictionary> = {
   en: {
-    siteTitle: "GOOGLE AGENT ATLAS",
-    byline: "by @hasanyahsitr",
+    skipToContent: "Skip to main content",
+    docTitle: {
+      atlas: "Google Agent Atlas — Live Horizon Map, Stack & Pulse",
+      stack: "Stack Blueprint & Field Notes — Google Agent Atlas",
+      pulse: "Live Momentum Radar — Google Agent Atlas",
+    },
     tabLabel: "View selector",
     tabs: { atlas: "Atlas", stack: "Stack", pulse: "Pulse" },
+    scopeLayers: "Layers",
+    scopeOrgs: "Orgs",
+    scopeAria: "Horizon grouping",
     allLayers: "All Layers",
-    allOrgs: "All Orgs",
     allLangs: "All Languages",
     notesFilter: "Curator's Notes",
+    exploredFilter: "Explored",
+    orgFilterActive: (org) => `Org: ${org}`,
+    clearOrgFilter: "Clear org filter",
     findBtn: "Find",
     findTitle: "Search Atlas",
     findPlaceholder: "Search repos, orgs, layers, builders, or notes...",
-    findGroups: {
-      repos: "Repositories",
-      orgs: "Organizations",
-      layers: "Layers",
-      builders: "Top Builders",
-    },
     themeSwitchToDark: "Switch to dark theme",
     themeSwitchToLight: "Switch to light theme",
     langToggleLabel: "TR",
-    githubLabel: "GitHub",
+    langToggleAria: "Switch language to Turkish",
+    githubRepoAria: "GitHub — Source repository",
     sponsorLabel: "Sponsor on GitHub",
     sponsorShort: "Sponsor",
-    orgFilterAria: "Filter by Google GitHub organization",
     layerStripAria: "Filter by architectural layer",
     closeLabel: "Close",
-    ensembleHint: "Drag the glowing horizon to orbit · Click a repo to inspect · Click a builder to pin",
-    heroTitle: "Google Agent Atlas",
-    heroSubtitle:
-      "Every official Gemini, Antigravity, ADK, A2A, Genkit, MCP, Firebase, and Workspace repo across 12 Google orgs — mapped on one open horizon.",
-    rotateLeftLabel: "Rotate arch left",
-    rotateRightLabel: "Rotate arch right",
-    dragHint: "Drag to orbit",
-    legendLeft: "Top Builders (Inner Arc)",
-    legendRight: "Official Repos (Right Arc)",
-    chordModes: {
-      both: "Stack + Builders",
-      arch: "Architecture Only",
-      contrib: "Builders Only",
-    },
-    clearPin: "Clear Pin",
-    pinnedContrib: "Pinned:",
-    mobileBuildersHeading: "Multi-repo Builders",
-    mobileReposHeading: "Official Repositories",
-    captionAtlas:
-      "How Google's open-source AI agent stack connects across 12 GitHub organizations. Multi-repo human builders sit on the left arc; official repos grouped into 5 layers sit on the right with live cross-layer chords.",
+    backLabel: "Back",
+    sidebarSearchPlaceholder: "Search inside drawer...",
+    sidebarSearchAria: "Filter repositories",
+    atlasCanvasAria:
+      "Interactive warm solar-eclipse horizon wheel showing Google agent layers and organizations. Drag horizontally, scroll, or use arrow keys to navigate.",
+    navHint: (idx, total) => `${idx} / ${total} · drag or ← →`,
+    prevStation: "Previous section",
+    nextStation: "Next section",
+    curatorDotLegend: "Curator's Field Note",
+    archivedBadge: "Archived",
+    stackHeading: "Architectural Stack Blueprint and Curator's Field Notes",
+    pulseHeading: "Live Repository Momentum Radar",
     captionStack:
       "Complete 5-layer architectural blueprint covering Skills, Foundation, Infra, Security, and Kits — enriched with experience-backed Curator's Field Notes by @hasanyahsitr.",
     captionPulse:
@@ -170,17 +185,30 @@ export const I18N: Record<Locale, Dictionary> = {
     recencyOld: "Earlier",
     pulseSyncedPrefix: "Snapshot",
     pulseOpenData: "Open JSON",
+    pulseDialAria:
+      "Astronomical momentum dial ordering tracked Google agent repositories clockwise by most recent push date.",
+    pulseDialLegend: { d7: "≤7d", d30: "≤30d", older: ">30d" },
+    pulseDialActive7: (n) => `${n} active ≤7d`,
     pulseRisingTitle: "Rising Momentum",
     pulseRisingBaseline: (date) =>
       `Baseline snapshot recorded (${date}). Star deltas activate automatically once a prior daily snapshot is available.`,
+    pulseRisingWindowNote: (date, days) => `vs ${date} (${days}d window)`,
+    pulseNoRising30: (days) =>
+      `30d star deltas unlock automatically once snapshot history reaches 14+ days (currently ${days}d).`,
+    pulseNoRising: "No positive star delta in this filter window.",
     pulseTopActiveSub: "Top starred repos active in last 7 days:",
     pulseReleasesTitle: "Latest Releases",
     pulseNoReleases: "No tagged releases returned yet.",
     pulsePushesTitle: "Recent Pushes & Discovery",
+    pulseNoPushes: "No pushes recorded in the last 7 days for this filter.",
     pulseTabPushes: "Pushed ≤7d",
     pulseTabDiscovered: "New in Orgs",
-    pulseNoDiscovered: "No additional agent repos discovered outside the curated list in the latest scan.",
+    pulseNoDiscovered:
+      "No additional high-signal agent repos discovered outside the curated list for this filter.",
     pulseLedgerHeading: "Live Repository Momentum Ledger",
+    pulseEmptyLedger: "No repositories match the active layer, org, or recency filter.",
+    win7d: "7d",
+    win30d: "30d",
     sortLabel: "Sort:",
     sortPushed: "Last Push",
     sortStars: "Stars",
@@ -195,7 +223,6 @@ export const I18N: Record<Locale, Dictionary> = {
     thForks: "Forks",
     thRelease: "Release",
     thPush: "Last Push",
-    rdOfficial: "Official Google Org",
     rdStars: "Stars",
     rdForks: "Forks",
     rdIssues: "Open Issues",
@@ -203,81 +230,86 @@ export const I18N: Record<Locale, Dictionary> = {
     rdLatestRelease: "Latest Release",
     rdNoteHeading: "Curator's Field Note · @hasanyahsitr",
     rdContribs: "Top Contributors",
-    rdLinks: "Ensemble Connections",
+    rdLinks: "Ecosystem Connections",
     rdCopy: "Copy",
+    cloneBtn: "Clone",
     rdCopied: "Copied!",
+    copyFailed: "Copy failed",
     rdOpenGh: "Open on GitHub",
     rdOpenRelease: "Release notes",
     copyCloneAria: (name) => `Copy clone command for ${name}`,
+    markExplored: "Mark explored",
+    exploredDone: "Explored",
+    exploredLabel: "explored",
+    resetExplored: "Reset",
+    resetExploredAria: "Clear explored repository progress",
     noResults: "No matching repos, orgs, layers, or builders found.",
     emptyFilterTitle: "No repositories match the active filters.",
     emptyFilterReset: "Reset filters",
-    commitsLabel: "commits",
     reposLabel: "repos",
-    layersLabel: "LAYERS",
-    reposUpper: "REPOS",
+    repoCount: (n) => `${n} ${n === 1 ? "repo" : "repos"}`,
+    starsUnit: "stars",
+    orgsUnit: "orgs",
+    layersUnit: "layers",
     orgTag: "Org filter →",
     layerTag: "Layer filter →",
-    builderTag: "Pin in Atlas →",
+    builderTag: "Top repo →",
     daysAgo: (d) => (d === 0 ? "Today" : `${d}d ago`),
     footerMaintainer: "Curated & maintained by Hasan Yahşi (@hasanyahsitr)",
     footerWebsite: "hasanyahsi.com",
     footerRepo: "Source Repo",
     footerData: "Open Data JSON",
+    footerDataShort: "Open JSON",
     footerSponsorCta: "Sponsor @hasanyahsitr",
     footerDisclaimer:
       "Independent community-curated developer resource. Not affiliated with, sponsored by, or endorsed by Google LLC. Metadata belongs to respective repository owners via public GitHub APIs.",
+    footerDisclaimerShort: "Not affiliated with Google LLC",
     footerMetaPrefix: "GitHub API",
   },
   tr: {
-    siteTitle: "GOOGLE AGENT ATLAS",
-    byline: "@hasanyahsitr tarafından",
+    skipToContent: "Ana içeriğe geç",
+    docTitle: {
+      atlas: "Google Agent Atlas — Canlı Ufuk Haritası, Stack & Pulse",
+      stack: "Mimari Harita & Saha Notları — Google Agent Atlas",
+      pulse: "Canlı İvme Radarı — Google Agent Atlas",
+    },
     tabLabel: "Görünüm seçici",
     tabs: { atlas: "Atlas", stack: "Stack", pulse: "Pulse" },
+    scopeLayers: "Katman",
+    scopeOrgs: "Org",
+    scopeAria: "Ufuk gruplaması",
     allLayers: "Tüm Katmanlar",
-    allOrgs: "Tüm Org'lar",
     allLangs: "Tüm Diller",
     notesFilter: "Küratör Notları",
+    exploredFilter: "İncelenen",
+    orgFilterActive: (org) => `Org: ${org}`,
+    clearOrgFilter: "Org filtresini temizle",
     findBtn: "Ara",
     findTitle: "Atlas'ta Ara",
     findPlaceholder: "Repo, org, katman, katkıcı veya not ara...",
-    findGroups: {
-      repos: "Repolar",
-      orgs: "Organizasyonlar",
-      layers: "Katmanlar",
-      builders: "Öne Çıkan Katkıcılar",
-    },
     themeSwitchToDark: "Karanlık temaya geç",
     themeSwitchToLight: "Aydınlık temaya geç",
     langToggleLabel: "EN",
-    githubLabel: "GitHub",
+    langToggleAria: "Dili İngilizceye çevir",
+    githubRepoAria: "GitHub — Kaynak repo",
     sponsorLabel: "GitHub'da Sponsor Ol",
     sponsorShort: "Sponsor",
-    orgFilterAria: "Google GitHub organizasyonuna göre filtrele",
     layerStripAria: "Mimari katmana göre filtrele",
     closeLabel: "Kapat",
-    ensembleHint: "Yörüngeyi döndürmek için sürükle · Repoya tıkla incele · Katkıcıya tıkla sabitle",
-    heroTitle: "Google Agent Atlas",
-    heroSubtitle:
-      "12 Google organizasyonundaki resmi Gemini, Antigravity, ADK, A2A, Genkit, MCP, Firebase ve Workspace depolarının tek açık ufuk haritası.",
-    rotateLeftLabel: "Yayı sola döndür",
-    rotateRightLabel: "Yayı sağa döndür",
-    dragHint: "Sürükleyerek döndür",
-    legendLeft: "Öne Çıkan Katkıcılar (İç Yay)",
-    legendRight: "Resmi Repolar (Sağ Yay)",
-    chordModes: {
-      both: "Katman + Katkıcı",
-      arch: "Sadece Mimari",
-      contrib: "Sadece Katkıcı",
-    },
-    clearPin: "Seçimi Temizle",
-    pinnedContrib: "Sabitli:",
-    mobileBuildersHeading: "Çoklu Repo Katkıcıları",
-    mobileReposHeading: "Resmi Repolar",
-    captionAtlas:
-      "Google'ın 12 GitHub organizasyonuna dağılmış açık kaynak AI ajan yığınının canlı bağlantıları. Sol yayda çoklu repo katkıcıları, sağ yayda ise 5 mimari katmandaki resmi repolar yer alır.",
+    backLabel: "Geri",
+    sidebarSearchPlaceholder: "Repolar içinde ara...",
+    sidebarSearchAria: "Repoları filtrele",
+    atlasCanvasAria:
+      "Google ajan katmanlarını ve organizasyonlarını gösteren etkileşimli solar-eclipse ufuk çarkı. Gezinmek için yatay sürükleyin, kaydırın veya ok tuşlarını kullanın.",
+    navHint: (idx, total) => `${idx} / ${total} · sürükle veya ← →`,
+    prevStation: "Önceki bölüm",
+    nextStation: "Sonraki bölüm",
+    curatorDotLegend: "Küratör Saha Notu",
+    archivedBadge: "Arşivlendi",
+    stackHeading: "Mimari Yığın Haritası ve Küratör Saha Notları",
+    pulseHeading: "Canlı Repo İvme Radarı",
     captionStack:
-      "Skills, Foundation, Infra, Security ve Kits katmanlarında tam mimari harita — @hasanyahsitr tarafından hazırlanan saha deneyimi notlarıyla birlikte.",
+      "Yetenekler, Temel, Altyapı & SDK, Güvenlik ve Kitler & Live katmanlarında tam mimari harita — @hasanyahsitr tarafından hazırlanan saha deneyimi notlarıyla birlikte.",
     captionPulse:
       "GitHub Actions ile günlük güncellenen ve data/ altındaki şeffaf JSON anlık görüntüleriyle çalışan canlı ivme radarı. Yıldız farklarını, sürümleri ve yeni keşfedilen repoları takip edin.",
     kpiRepos: "Repo",
@@ -291,17 +323,30 @@ export const I18N: Record<Locale, Dictionary> = {
     recencyOld: "Önceki",
     pulseSyncedPrefix: "Güncelleme",
     pulseOpenData: "Açık JSON",
+    pulseDialAria:
+      "İzlenen Google ajan repolarını son push tarihine göre saat yönünde sıralayan astronomik ivme kadranı.",
+    pulseDialLegend: { d7: "≤7g", d30: "≤30g", older: ">30g" },
+    pulseDialActive7: (n) => `${n} repo son 7g`,
     pulseRisingTitle: "Yükselen İvme",
     pulseRisingBaseline: (date) =>
       `Başlangıç kaydı oluşturuldu (${date}). Yıldız artışları (Δ) bir sonraki günlük senkronizasyondan itibaren otomatik görünür.`,
+    pulseRisingWindowNote: (date, days) => `${date} tarihine göre (${days}g aralık)`,
+    pulseNoRising30: (days) =>
+      `30 günlük yıldız farkları geçmiş veri 14+ güne ulaştığında otomatik açılır (şu an ${days}g).`,
+    pulseNoRising: "Bu filtre aralığında pozitif yıldız artışı yok.",
     pulseTopActiveSub: "Son 7 günde aktif en çok yıldızlı repolar:",
     pulseReleasesTitle: "Son Sürümler",
     pulseNoReleases: "Henüz etiketlenmiş sürüm bulunamadı.",
     pulsePushesTitle: "Son Push ve Keşifler",
+    pulseNoPushes: "Bu filtrede son 7 günde push kaydı yok.",
     pulseTabPushes: "Push ≤7g",
     pulseTabDiscovered: "Yeni Keşifler",
-    pulseNoDiscovered: "Son taramada küratörlü liste dışında yeni ajan reposu tespit edilmedi.",
+    pulseNoDiscovered:
+      "Bu filtrede küratörlü liste dışında yüksek sinyalli yeni ajan reposu tespit edilmedi.",
     pulseLedgerHeading: "Canlı Repo İvme Defteri",
+    pulseEmptyLedger: "Seçili katman, org veya güncellik filtresiyle eşleşen repo yok.",
+    win7d: "7g",
+    win30d: "30g",
     sortLabel: "Sırala:",
     sortPushed: "Son Push",
     sortStars: "Yıldız",
@@ -316,7 +361,6 @@ export const I18N: Record<Locale, Dictionary> = {
     thForks: "Fork",
     thRelease: "Sürüm",
     thPush: "Son Push",
-    rdOfficial: "Resmi Google Org",
     rdStars: "Yıldız",
     rdForks: "Fork",
     rdIssues: "Açık Issue",
@@ -324,30 +368,40 @@ export const I18N: Record<Locale, Dictionary> = {
     rdLatestRelease: "Son Sürüm",
     rdNoteHeading: "Küratör Saha Notu · @hasanyahsitr",
     rdContribs: "Öne Çıkan Katkıcılar",
-    rdLinks: "Ensemble Bağlantıları",
+    rdLinks: "Ekosistem Bağlantıları",
     rdCopy: "Kopyala",
+    cloneBtn: "Klonla",
     rdCopied: "Kopyalandı!",
+    copyFailed: "Kopyalanamadı",
     rdOpenGh: "GitHub'da Aç",
     rdOpenRelease: "Sürüm notları",
     copyCloneAria: (name) => `${name} için klonlama komutunu kopyala`,
+    markExplored: "İşaretle",
+    exploredDone: "İncelendi",
+    exploredLabel: "incelendi",
+    resetExplored: "Sıfırla",
+    resetExploredAria: "İncelenen repo ilerlemesini temizle",
     noResults: "Eşleşen repo, org, katman veya katkıcı bulunamadı.",
     emptyFilterTitle: "Seçili filtrelerle eşleşen repo bulunamadı.",
     emptyFilterReset: "Filtreleri sıfırla",
-    commitsLabel: "katkı",
     reposLabel: "repo",
-    layersLabel: "KATMAN",
-    reposUpper: "REPO",
+    repoCount: (n) => `${n} repo`,
+    starsUnit: "yıldız",
+    orgsUnit: "org",
+    layersUnit: "katman",
     orgTag: "Org filtresi →",
     layerTag: "Katman filtresi →",
-    builderTag: "Atlas'ta sabitle →",
+    builderTag: "Ana repo →",
     daysAgo: (d) => (d === 0 ? "Bugün" : `${d}g önce`),
     footerMaintainer: "Hazırlayan ve sürdüren: Hasan Yahşi (@hasanyahsitr)",
     footerWebsite: "hasanyahsi.com",
     footerRepo: "Kaynak Repo",
     footerData: "Açık Veri JSON",
+    footerDataShort: "Açık JSON",
     footerSponsorCta: "@hasanyahsitr'a Sponsor Ol",
     footerDisclaimer:
       "Bağımsız ve topluluk kürasyonlu geliştirici kaynağıdır. Google LLC ile bağlantılı değildir veya desteklenmemektedir. Depo metaverileri açık GitHub API üzerinden ilgili sahiplerine aittir.",
+    footerDisclaimerShort: "Google ile bağlantısızdır",
     footerMetaPrefix: "GitHub API",
   },
 };
@@ -356,9 +410,12 @@ export function formatNumber(n: number, locale: Locale): string {
   return n.toLocaleString(locale === "tr" ? "tr-TR" : "en-US");
 }
 
-export function formatCompact(n: number): string {
+export function formatCompact(n: number, locale: Locale = "en"): string {
   if (n >= 100000) return `${Math.round(n / 1000)}K`;
-  if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}K`;
+  if (n >= 1000) {
+    const val = (n / 1000).toFixed(1).replace(/\.0$/, "");
+    return `${locale === "tr" ? val.replace(".", ",") : val}K`;
+  }
   return String(n);
 }
 

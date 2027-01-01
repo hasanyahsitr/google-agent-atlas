@@ -37,7 +37,7 @@ Once the `Community` registry launches in V1.1:
    - How it integrates with the Google agent ecosystem.
    - Verification proof (screenshot, CLI output, or quick test snippet).
 
-Found an issue with an **official** repository description, category layer, or missing link across Google's 12+ orgs? You can open an Issue or PR right away with the repository URL and suggested change.
+Found an issue with an **official** repository description, category layer, or missing link across Google's 12+ orgs? Open an Issue or edit [`data/latest.json`](data/latest.json) (and [`src/data/field-notes.ts`](src/data/field-notes.ts) for Curator's Field Notes), run `npm run validate:data`, and submit a PR with the repository URL and rationale.
 
 ---
 

@@ -3,6 +3,7 @@ import { LAYER_MAP } from "../data/layers";
 import {
   filterByRecency,
   filterRepos,
+  safeGithubUrl,
   sortPulseRepos,
   type AtlasIndex,
 } from "../lib/atlas-index";
@@ -45,9 +46,10 @@ export interface PulseViewRefs {
 }
 
 export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks): PulseViewRefs {
+  const headingEl = el("h1", { class: "sr-only" }, [I18N.en.pulseHeading]);
   const recencyFiltersWrap = el("div", {
     id: "recency-filters",
-    class: "flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap",
+    class: "flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-x whitespace-nowrap py-1 px-0.5 min-w-0",
   });
   const syncBadge = el("div", { class: "flex items-center gap-2 shrink-0 text-xs font-mono" });
 
@@ -55,13 +57,37 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     id: "pulse-canvas",
     class: "block w-full h-full cursor-pointer",
     role: "img",
-    "aria-label":
-      "Astronomical momentum dial ordering tracked Google agent repositories clockwise by most recent push date.",
+    "aria-label": I18N.en.pulseDialAria,
   }) as HTMLCanvasElement;
+
+  const legendD7 = el("span", {}, [I18N.en.pulseDialLegend.d7]);
+  const legendD30 = el("span", {}, [I18N.en.pulseDialLegend.d30]);
+  const legendOlder = el("span", {}, [I18N.en.pulseDialLegend.older]);
+  const dialLegend = el(
+    "div",
+    {
+      class:
+        "flex flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 pb-3 text-[11px] font-mono text-[var(--muted)]",
+    },
+    [
+      el("span", { class: "inline-flex items-center gap-1.5" }, [
+        el("span", { class: "w-2.5 h-0.5 rounded-full bg-[var(--accent)]", "aria-hidden": "true" }),
+        legendD7,
+      ]),
+      el("span", { class: "inline-flex items-center gap-1.5" }, [
+        el("span", { class: "w-2.5 h-0.5 rounded-full bg-[var(--mid)]", "aria-hidden": "true" }),
+        legendD30,
+      ]),
+      el("span", { class: "inline-flex items-center gap-1.5" }, [
+        el("span", { class: "w-2.5 h-0.5 rounded-full bg-[#4b556b]", "aria-hidden": "true" }),
+        legendOlder,
+      ]),
+    ]
+  );
 
   const canvasWrap = el(
     "div",
-    { id: "pulse-canvas-wrap", class: "relative w-full h-[290px] sm:h-[380px]" },
+    { id: "pulse-canvas-wrap", class: "relative w-full h-[270px] sm:h-[360px]" },
     [canvas]
   );
 
@@ -74,21 +100,35 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
   const sortSelect = el("select", {
     id: "pulse-sort",
     class:
-      "px-2.5 py-1 text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
+      "px-2.5 py-1 min-h-[28px] text-xs rounded-lg border border-[var(--border)] bg-[var(--subtle)] text-[var(--ink)] cursor-pointer",
   }) as HTMLSelectElement;
   sortSelect.addEventListener("change", () =>
     callbacks.onChangeSort(sortSelect.value as PulseSort)
   );
 
-  const thRepo = el("th", { class: "py-2.5 px-4" });
-  const thLayer = el("th", { class: "py-2.5 px-3 hidden sm:table-cell" });
-  const thLang = el("th", { class: "py-2.5 px-3 hidden md:table-cell" });
-  const thStars = el("th", { class: "py-2.5 px-3 text-right" });
-  const thDelta7 = el("th", { class: "py-2.5 px-3 text-right hidden lg:table-cell" });
-  const thForks = el("th", { class: "py-2.5 px-3 text-right hidden sm:table-cell" });
-  const thRelease = el("th", { class: "py-2.5 px-3 hidden md:table-cell" });
-  const thPush = el("th", { class: "py-2.5 px-4 text-right" });
+  const thRepo = el("th", { scope: "col", class: "py-2.5 px-4" });
+  const thLayer = el("th", { scope: "col", class: "py-2.5 px-3 hidden sm:table-cell" });
+  const thLang = el("th", { scope: "col", class: "py-2.5 px-3 hidden md:table-cell" });
+  const thStars = el("th", { scope: "col", class: "py-2.5 px-3 text-right" });
+  const thDelta7 = el("th", { scope: "col", class: "py-2.5 px-3 text-right hidden lg:table-cell" });
+  const thForks = el("th", { scope: "col", class: "py-2.5 px-3 text-right hidden sm:table-cell" });
+  const thRelease = el("th", { scope: "col", class: "py-2.5 px-3 hidden md:table-cell" });
+  const thPush = el("th", { scope: "col", class: "py-2.5 px-4 text-right" });
+  const tableEl = el("table", {
+    class: "w-full text-left border-collapse text-xs",
+    "aria-label": I18N.en.pulseLedgerHeading,
+  });
   const tbody = el("tbody", { class: "divide-y divide-[var(--border-subtle)]" });
+  tableEl.append(
+    el("thead", {}, [
+      el(
+        "tr",
+        { class: "border-b border-[var(--border-subtle)] text-[var(--muted)] font-medium" },
+        [thRepo, thLayer, thLang, thStars, thDelta7, thForks, thRelease, thPush]
+      ),
+    ]),
+    tbody
+  );
 
   const panel = el(
     "section",
@@ -99,17 +139,19 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       hidden: "until-found",
     },
     [
+      headingEl,
       el("div", { class: "space-y-4" }, [
         el("div", { class: "matte-card overflow-hidden" }, [
           el(
             "div",
             {
               class:
-                "flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border-subtle)] text-xs",
+                "flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-[var(--border-subtle)] text-xs",
             },
             [recencyFiltersWrap, syncBadge]
           ),
           canvasWrap,
+          dialLegend,
         ]),
         highlightsGrid,
         el("div", { class: "matte-card overflow-hidden" }, [
@@ -121,18 +163,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
             },
             [ledgerHeading, el("div", { class: "flex items-center gap-1.5 text-xs" }, [sortLabel, sortSelect])]
           ),
-          el("div", { class: "overflow-x-auto" }, [
-            el("table", { class: "w-full text-left border-collapse text-xs" }, [
-              el("thead", {}, [
-                el(
-                  "tr",
-                  { class: "border-b border-[var(--border-subtle)] text-[var(--muted)] font-medium" },
-                  [thRepo, thLayer, thLang, thStars, thDelta7, thForks, thRelease, thPush]
-                ),
-              ]),
-              tbody,
-            ]),
-          ]),
+          el("div", { class: "overflow-x-auto" }, [tableEl]),
         ]),
       ]),
     ]
@@ -141,6 +172,9 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
   let currentState: PulseViewState | null = null;
   let hoverRepoId: string | null = null;
   let spikes: SpikeGeom[] = [];
+  let cachedW = 0;
+  let cachedH = 0;
+  let cachedDpr = 1;
 
   function draw(): void {
     if (!currentState) return;
@@ -148,14 +182,22 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     if (rect.width < 10 || rect.height < 10) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(rect.width * dpr);
-    canvas.height = Math.round(rect.height * dpr);
+    const nextW = Math.round(rect.width * dpr);
+    const nextH = Math.round(rect.height * dpr);
+    if (canvas.width !== nextW || canvas.height !== nextH || cachedDpr !== dpr) {
+      canvas.width = nextW;
+      canvas.height = nextH;
+      cachedDpr = dpr;
+    }
+    cachedW = rect.width;
+    cachedH = rect.height;
+
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const W = rect.width;
-    const H = rect.height;
+    const W = cachedW;
+    const H = cachedH;
     const cx = W / 2;
     const cy = H / 2;
     const innerR = Math.min(W, H) * 0.25;
@@ -164,7 +206,6 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
 
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle warm solar corona behind the astronomical horology dial
     const aura = ctx.createRadialGradient(cx, cy, innerR * 0.15, cx, cy, innerR + maxSpike * 1.15);
     aura.addColorStop(0, pal.dark ? "rgba(255, 186, 135, 0.12)" : "rgba(166, 74, 23, 0.08)");
     aura.addColorStop(1, "rgba(0,0,0,0)");
@@ -208,9 +249,8 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       const isActive = activeIds.has(repo.full_name);
       const isHover = hoverRepoId === repo.full_name;
 
-      // Astronomical palette: warm solar-amber for <=7d, silver for <=30d, muted slate older
       const spikeColor =
-        d <= 7 ? pal.accent : d <= 30 ? pal.mid : pal.dark ? "#4b556b" : "#9c98a3";
+        d <= 7 ? pal.accent : d <= 30 ? pal.mid : pal.dark ? "#4b556b" : "#8b8794";
 
       ctx.save();
       ctx.beginPath();
@@ -219,7 +259,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ctx.strokeStyle = isHover ? pal.ink : spikeColor;
       ctx.lineWidth = isHover ? 4 : Math.max(2, Math.min(3.5, W / 300));
       ctx.lineCap = "round";
-      ctx.globalAlpha = isHover ? 1 : isActive ? 0.9 : 0.2;
+      ctx.globalAlpha = isHover ? 1 : isActive ? 0.92 : 0.2;
       ctx.stroke();
       ctx.restore();
 
@@ -230,14 +270,17 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       (r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7
     ).length;
 
+    const t = I18N[currentState.locale];
     ctx.save();
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     const hovered = hoverRepoId ? index.repoMap.get(hoverRepoId) : null;
     if (hovered) {
+      const label =
+        hovered.name.length > 18 ? `${hovered.name.slice(0, 17)}…` : hovered.name;
       ctx.font = "500 12px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillStyle = pal.ink;
-      ctx.fillText(hovered.name.slice(0, 18), cx, cy - 8);
+      ctx.fillText(label, cx, cy - 8);
       ctx.font = "400 11px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.fillStyle = pal.accent;
       ctx.fillText(hovered.pushed_at, cx, cy + 10);
@@ -247,11 +290,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       ctx.fillText(String(activeRepos.length), cx, cy - 9);
       ctx.font = "400 11.5px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.fillStyle = pal.muted;
-      ctx.fillText(
-        currentState.locale === "tr" ? `${d7Count} repo son 7g` : `${d7Count} active ≤7d`,
-        cx,
-        cy + 16
-      );
+      ctx.fillText(t.pulseDialActive7(d7Count), cx, cy + 16);
     }
     ctx.restore();
   }
@@ -291,7 +330,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
           `${hit.pushed_at} (${t.daysAgo(daysSince(hit.pushed_at, index.dataset.snapshot_date))})`,
         ]),
         el("div", { class: "font-mono tabular-nums mt-1 text-[var(--accent)]" }, [
-          `${formatNumber(hit.stars, currentState.locale)} stars`,
+          `${formatNumber(hit.stars, currentState.locale)} ${t.starsUnit}`,
         ]),
       ]);
     } else {
@@ -317,7 +356,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         type: "button",
         "aria-pressed": String(active),
         class: [
-          "px-2 py-0.5 text-[11px] font-mono rounded-md border cursor-pointer transition-colors",
+          "px-2.5 py-1 min-h-[28px] text-[11px] font-mono rounded-md border cursor-pointer transition-colors shrink-0",
           active
             ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)]"
             : "bg-transparent text-[var(--muted)] border-[var(--border-subtle)] hover:text-[var(--ink)]",
@@ -334,39 +373,62 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     const t = I18N[state.locale];
     const pulse = index.dataset.pulse;
     const filteredRepos = filterRepos(index.dataset.repos, state.layer, state.org);
-    const allowedSet = new Set(filteredRepos.map((r) => r.full_name));
 
-    // 1) Rising Momentum
+    // 1) Rising Momentum — computed directly from filteredRepos (no pre-truncation bug!)
     const is7 = state.risingWindow === "7d";
     const hasHistory = is7 ? Boolean(pulse?.has_7d_history) : Boolean(pulse?.has_30d_history);
-    const risingEntries = (is7 ? pulse?.rising_7d : pulse?.rising_30d) ?? [];
+    const baselineDate = is7 ? pulse?.baseline_7d_date : pulse?.baseline_30d_date;
+    const baselineDays = is7 ? pulse?.baseline_7d_days : pulse?.baseline_30d_days;
+    const deltaField = is7 ? "delta_stars_7d" : "delta_stars_30d";
+
+    const filteredRising = filteredRepos
+      .filter((r) => typeof r[deltaField] === "number" && (r[deltaField] as number) > 0)
+      .sort((a, b) => ((b[deltaField] as number) - (a[deltaField] as number)) || b.stars - a.stars)
+      .slice(0, 6);
 
     let risingBody: HTMLElement;
-    if (hasHistory && risingEntries.length > 0) {
+    if (hasHistory) {
+      risingBody = el("div", { class: "space-y-2" }, [
+        baselineDate && typeof baselineDays === "number"
+          ? el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [
+              t.pulseRisingWindowNote(baselineDate, baselineDays),
+            ])
+          : null,
+        filteredRising.length === 0
+          ? el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.pulseNoRising])
+          : el(
+              "ul",
+              { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
+              filteredRising.map((repo) => {
+                const delta = repo[deltaField] as number;
+                const btn = el(
+                  "button",
+                  {
+                    type: "button",
+                    "data-repo": repo.full_name,
+                    class:
+                      "w-full text-left py-2 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
+                  },
+                  [
+                    el("span", { class: "text-xs text-[var(--ink)] truncate" }, [repo.name]),
+                    el("span", { class: "font-mono text-xs text-[var(--accent)] shrink-0" }, [
+                      formatDelta(delta, state.locale),
+                    ]),
+                  ]
+                );
+                btn.addEventListener("click", () => callbacks.onOpenRepo(repo.full_name));
+                return el("li", {}, [btn]);
+              })
+            ),
+      ]);
+    } else if (!is7 && pulse?.has_7d_history) {
       risingBody = el(
-        "ul",
-        { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
-        risingEntries
-          .filter((e) => allowedSet.has(e.full_name))
-          .slice(0, 6)
-          .map((entry) => {
-            const btn = el(
-              "button",
-              {
-                type: "button",
-                class:
-                  "w-full text-left py-2 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
-              },
-              [
-                el("span", { class: "text-xs text-[var(--ink)] truncate" }, [entry.name]),
-                el("span", { class: "font-mono text-xs text-[var(--accent)] shrink-0" }, [
-                  formatDelta(entry.delta, state.locale),
-                ]),
-              ]
-            );
-            btn.addEventListener("click", () => callbacks.onOpenRepo(entry.full_name));
-            return el("li", {}, [btn]);
-          })
+        "p",
+        {
+          class:
+            "text-xs leading-relaxed text-[var(--muted)] border-l-2 border-[var(--accent)] pl-2.5 py-0.5 m-0",
+        },
+        [t.pulseNoRising30(pulse.baseline_7d_days ?? pulse.history_count)]
       );
     } else {
       const topActive7 = filteredRepos
@@ -382,29 +444,36 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
           },
           [t.pulseRisingBaseline(index.dataset.snapshot_date)]
         ),
-        el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [t.pulseTopActiveSub]),
-        el(
-          "ul",
-          { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
-          topActive7.map((r) => {
-            const btn = el(
-              "button",
-              {
-                type: "button",
-                class:
-                  "w-full text-left py-1.5 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
-              },
-              [
-                el("span", { class: "text-xs text-[var(--ink)] truncate" }, [r.name]),
-                el("span", { class: "font-mono text-xs text-[var(--muted)] shrink-0 tabular-nums" }, [
-                  formatCompact(r.stars),
-                ]),
-              ]
-            );
-            btn.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
-            return el("li", {}, [btn]);
-          })
-        ),
+        topActive7.length > 0
+          ? el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [t.pulseTopActiveSub])
+          : null,
+        topActive7.length === 0
+          ? el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.pulseNoPushes])
+          : el(
+              "ul",
+              { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
+              topActive7.map((r) => {
+                const btn = el(
+                  "button",
+                  {
+                    type: "button",
+                    "data-repo": r.full_name,
+                    class:
+                      "w-full text-left py-1.5 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
+                  },
+                  [
+                    el("span", { class: "text-xs text-[var(--ink)] truncate" }, [r.name]),
+                    el(
+                      "span",
+                      { class: "font-mono text-xs text-[var(--muted)] shrink-0 tabular-nums" },
+                      [formatCompact(r.stars, state.locale)]
+                    ),
+                  ]
+                );
+                btn.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
+                return el("li", {}, [btn]);
+              })
+            ),
       ]);
     }
 
@@ -414,15 +483,24 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
           t.pulseRisingTitle,
         ]),
         el("div", { class: "flex items-center gap-1" }, [
-          togglePill("7d", is7, () => callbacks.onSelectRisingWindow("7d")),
-          togglePill("30d", !is7, () => callbacks.onSelectRisingWindow("30d")),
+          togglePill(t.win7d, is7, () => callbacks.onSelectRisingWindow("7d")),
+          togglePill(t.win30d, !is7, () => callbacks.onSelectRisingWindow("30d")),
         ]),
       ]),
       risingBody,
     ]);
 
-    // 2) Latest Releases
-    const releases = (pulse?.latest_releases ?? []).filter((r) => allowedSet.has(r.full_name)).slice(0, 6);
+    // 2) Latest Releases — derived directly from filteredRepos (zero pre-truncation bugs!)
+    const releases = filteredRepos
+      .filter((r) => r.latest_release && r.latest_release.tag && r.latest_release.published_at)
+      .map((r) => ({ repo: r, rel: r.latest_release! }))
+      .sort(
+        (a, b) =>
+          b.rel.published_at.localeCompare(a.rel.published_at) ||
+          a.repo.full_name.localeCompare(b.repo.full_name, "en")
+      )
+      .slice(0, 6);
+
     const releasesCard = el("section", { class: "matte-card p-4 space-y-3 min-w-0" }, [
       el("h2", { class: "text-[11px] font-mono uppercase tracking-wider text-[var(--muted)] m-0" }, [
         t.pulseReleasesTitle,
@@ -432,18 +510,20 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         : el(
             "ul",
             { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
-            releases.map((rel) =>
-              el("li", { class: "py-2 flex items-center justify-between gap-2 min-w-0" }, [
+            releases.map(({ repo, rel }) => {
+              const safeUrl = safeGithubUrl(rel.url);
+              return el("li", { class: "py-2 flex items-center justify-between gap-2 min-w-0" }, [
                 el("div", { class: "min-w-0" }, [
                   el(
                     "a",
                     {
-                      href: rel.url,
+                      href: safeUrl,
                       target: "_blank",
                       rel: "noopener noreferrer",
+                      title: rel.name || rel.tag,
                       class: "text-xs text-[var(--ink)] hover:text-[var(--accent)] truncate block",
                     },
-                    [rel.full_name.split("/")[1]]
+                    [repo.name]
                   ),
                   el("div", { class: "text-[11px] font-mono text-[var(--muted)]" }, [
                     rel.published_at,
@@ -452,54 +532,65 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                 el(
                   "a",
                   {
-                    href: rel.url,
+                    href: safeUrl,
                     target: "_blank",
                     rel: "noopener noreferrer",
+                    title: rel.name && rel.name !== rel.tag ? `${rel.tag} — ${rel.name}` : rel.tag,
                     class:
-                      "text-[11px] font-mono text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-1.5 py-0.5 rounded shrink-0 max-w-[115px] truncate",
+                      "inline-flex items-center min-h-[28px] text-[11px] font-mono text-[var(--accent)] border border-[var(--accent-border)] bg-[var(--accent-soft)] px-2 py-0.5 rounded shrink-0 max-w-[125px] truncate",
                   },
                   [rel.tag]
                 ),
-              ])
-            )
+              ]);
+            })
           ),
     ]);
 
-    // 3) Pushes & Discovery
+    // 3) Pushes & Discovery (filtered by state.org with proper empty states)
     const isPushes = state.pushTab === "pushes";
+    const orgFilteredDiscovered = (index.dataset.newly_discovered ?? []).filter(
+      (item) => state.org === "all" || item.org === state.org
+    );
+
     let pushBody: HTMLElement;
     if (isPushes) {
       const recent = filteredRepos
         .filter((r) => daysSince(r.pushed_at, index.dataset.snapshot_date) <= 7)
         .sort((a, b) => b.pushed_at.localeCompare(a.pushed_at) || b.stars - a.stars)
         .slice(0, 6);
-      pushBody = el(
-        "ul",
-        { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
-        recent.map((r) => {
-          const btn = el(
-            "button",
-            {
-              type: "button",
-              class:
-                "w-full text-left py-2 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
-            },
-            [
-              el("div", { class: "min-w-0" }, [
-                el("div", { class: "text-xs text-[var(--ink)] truncate" }, [r.name]),
-                el("div", { class: "text-[11px] font-mono text-[var(--muted)] truncate" }, [r.org]),
-              ]),
-              el("span", { class: "font-mono text-[11px] text-[var(--accent)] shrink-0" }, [
-                t.daysAgo(daysSince(r.pushed_at, index.dataset.snapshot_date)),
-              ]),
-            ]
-          );
-          btn.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
-          return el("li", {}, [btn]);
-        })
-      );
+      pushBody =
+        recent.length === 0
+          ? el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.pulseNoPushes])
+          : el(
+              "ul",
+              { class: "divide-y divide-[var(--border-subtle)] m-0 p-0 list-none" },
+              recent.map((r) => {
+                const btn = el(
+                  "button",
+                  {
+                    type: "button",
+                    "data-repo": r.full_name,
+                    class:
+                      "w-full text-left py-2 flex items-center justify-between gap-2 bg-transparent border-0 hover:bg-[var(--subtle)] px-1 rounded cursor-pointer",
+                  },
+                  [
+                    el("div", { class: "min-w-0" }, [
+                      el("div", { class: "text-xs text-[var(--ink)] truncate" }, [r.name]),
+                      el("div", { class: "text-[11px] font-mono text-[var(--muted)] truncate" }, [
+                        r.org,
+                      ]),
+                    ]),
+                    el("span", { class: "font-mono text-[11px] text-[var(--accent)] shrink-0" }, [
+                      t.daysAgo(daysSince(r.pushed_at, index.dataset.snapshot_date)),
+                    ]),
+                  ]
+                );
+                btn.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
+                return el("li", {}, [btn]);
+              })
+            );
     } else {
-      const discovered = (index.dataset.newly_discovered ?? []).slice(0, 6);
+      const discovered = orgFilteredDiscovered.slice(0, 6);
       pushBody =
         discovered.length === 0
           ? el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.pulseNoDiscovered])
@@ -512,7 +603,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                     el(
                       "a",
                       {
-                        href: item.url,
+                        href: safeGithubUrl(item.url),
                         target: "_blank",
                         rel: "noopener noreferrer",
                         class: "text-xs text-[var(--ink)] hover:text-[var(--accent)] truncate",
@@ -520,7 +611,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
                       [item.full_name]
                     ),
                     el("span", { class: "font-mono text-[11px] text-[var(--muted)] shrink-0" }, [
-                      formatCompact(item.stars),
+                      formatCompact(item.stars, state.locale),
                     ]),
                   ]),
                   el("p", { class: "text-[11px] text-[var(--muted)] truncate m-0" }, [
@@ -539,7 +630,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         el("div", { class: "flex items-center gap-1" }, [
           togglePill(t.pulseTabPushes, isPushes, () => callbacks.onSelectPushTab("pushes")),
           togglePill(
-            `${t.pulseTabDiscovered} (${index.dataset.newly_discovered?.length ?? 0})`,
+            `${t.pulseTabDiscovered} (${orgFilteredDiscovered.length})`,
             !isPushes,
             () => callbacks.onSelectPushTab("discovered")
           ),
@@ -561,6 +652,11 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
     render(state) {
       currentState = state;
       const t = I18N[state.locale];
+      headingEl.textContent = t.pulseHeading;
+      canvas.setAttribute("aria-label", t.pulseDialAria);
+      legendD7.textContent = t.pulseDialLegend.d7;
+      legendD30.textContent = t.pulseDialLegend.d30;
+      legendOlder.textContent = t.pulseDialLegend.older;
 
       clearChildren(recencyFiltersWrap);
       const base = filterRepos(index.dataset.repos, state.layer, state.org);
@@ -588,7 +684,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
             target: "_blank",
             rel: "noopener noreferrer",
             class:
-              "px-2 py-0.5 rounded-md border border-[var(--border-subtle)] text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--border)] transition-colors",
+              "inline-flex items-center min-h-[28px] px-2.5 py-0.5 rounded-md border border-[var(--border-subtle)] text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--border)] transition-colors",
           },
           [t.pulseOpenData]
         )
@@ -597,6 +693,7 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
       renderHighlights(state);
 
       ledgerHeading.textContent = t.pulseLedgerHeading;
+      tableEl.setAttribute("aria-label", t.pulseLedgerHeading);
       sortLabel.textContent = t.sortLabel;
       sortSelect.replaceChildren(
         el("option", { value: "pushed" }, [t.sortPushed]),
@@ -621,58 +718,85 @@ export function createPulseView(index: AtlasIndex, callbacks: PulseViewCallbacks
         state.sort
       );
       clearChildren(tbody);
-      for (const r of list) {
-        const d = daysSince(r.pushed_at, index.dataset.snapshot_date);
-        const lDef = LAYER_MAP.get(r.layer);
-        const lLbl = lDef ? (state.locale === "tr" ? lDef.short_tr : lDef.short_en) : r.layer;
-        const tr = el("tr", { class: "ledger-row cursor-pointer", tabindex: "0" }, [
-          el("td", { class: "py-2.5 px-4" }, [
-            el("div", { class: "min-w-0" }, [
-              el("div", { class: "font-medium text-[var(--ink)] truncate" }, [r.name]),
-              el("div", { class: "text-[var(--muted)] font-mono truncate" }, [r.org]),
-            ]),
-          ]),
-          el("td", { class: "py-2.5 px-3 hidden sm:table-cell text-[var(--muted)] whitespace-nowrap" }, [
-            lLbl,
-          ]),
-          el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
-            r.lang,
-          ]),
-          el("td", { class: "py-2.5 px-3 text-right font-mono tabular-nums text-[var(--ink)] whitespace-nowrap" }, [
-            formatNumber(r.stars, state.locale),
-          ]),
-          el("td", { class: "py-2.5 px-3 text-right hidden lg:table-cell font-mono tabular-nums whitespace-nowrap" }, [
+      if (list.length === 0) {
+        tbody.appendChild(
+          el("tr", {}, [
             el(
-              "span",
-              {
-                class:
-                  typeof r.delta_stars_7d === "number" && r.delta_stars_7d > 0
-                    ? "text-[var(--accent)]"
-                    : "text-[var(--muted)]",
-              },
-              [formatDelta(r.delta_stars_7d, state.locale)]
+              "td",
+              { colspan: 8, class: "py-8 px-4 text-center text-xs text-[var(--muted)]" },
+              [t.pulseEmptyLedger]
             ),
-          ]),
-          el("td", { class: "py-2.5 px-3 text-right hidden sm:table-cell font-mono tabular-nums text-[var(--muted)] whitespace-nowrap" }, [
-            formatNumber(r.forks, state.locale),
-          ]),
-          el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
-            r.latest_release?.tag ?? "—",
-          ]),
-          el("td", { class: "py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap" }, [
-            el("span", { class: d <= 7 ? "text-[var(--accent)]" : "text-[var(--muted)]" }, [
-              r.pushed_at,
-            ]),
-          ]),
-        ]);
-        tr.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
-        tr.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
+          ])
+        );
+      } else {
+        for (const r of list) {
+          const d = daysSince(r.pushed_at, index.dataset.snapshot_date);
+          const lDef = LAYER_MAP.get(r.layer);
+          const lLbl = lDef ? (state.locale === "tr" ? lDef.short_tr : lDef.short_en) : r.layer;
+          const rowBtn = el(
+            "button",
+            {
+              type: "button",
+              "data-repo": r.full_name,
+              class: "text-left bg-transparent border-0 p-0 cursor-pointer min-w-0 w-full",
+            },
+            [
+              el("div", { class: "flex items-center gap-1.5 min-w-0" }, [
+                el("span", { class: "font-medium text-[var(--ink)] truncate" }, [r.name]),
+                r.archived
+                  ? el(
+                      "span",
+                      { class: "px-1 py-0.5 rounded border border-[var(--border)] text-[9.5px] font-mono text-[var(--muted)] shrink-0" },
+                      [t.archivedBadge]
+                    )
+                  : null,
+              ]),
+              el("div", { class: "text-[var(--muted)] font-mono truncate" }, [r.org]),
+            ]
+          );
+          rowBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
             callbacks.onOpenRepo(r.full_name);
-          }
-        });
-        tbody.appendChild(tr);
+          });
+
+          const tr = el("tr", { class: "ledger-row cursor-pointer" }, [
+            el("td", { class: "py-2.5 px-4" }, [rowBtn]),
+            el("td", { class: "py-2.5 px-3 hidden sm:table-cell text-[var(--muted)] whitespace-nowrap" }, [
+              lLbl,
+            ]),
+            el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
+              r.lang,
+            ]),
+            el("td", { class: "py-2.5 px-3 text-right font-mono tabular-nums text-[var(--ink)] whitespace-nowrap" }, [
+              formatNumber(r.stars, state.locale),
+            ]),
+            el("td", { class: "py-2.5 px-3 text-right hidden lg:table-cell font-mono tabular-nums whitespace-nowrap" }, [
+              el(
+                "span",
+                {
+                  class:
+                    typeof r.delta_stars_7d === "number" && r.delta_stars_7d > 0
+                      ? "text-[var(--accent)]"
+                      : "text-[var(--muted)]",
+                },
+                [formatDelta(r.delta_stars_7d, state.locale)]
+              ),
+            ]),
+            el("td", { class: "py-2.5 px-3 text-right hidden sm:table-cell font-mono tabular-nums text-[var(--muted)] whitespace-nowrap" }, [
+              formatNumber(r.forks, state.locale),
+            ]),
+            el("td", { class: "py-2.5 px-3 hidden md:table-cell font-mono text-[var(--muted)] whitespace-nowrap" }, [
+              r.latest_release?.tag ?? "—",
+            ]),
+            el("td", { class: "py-2.5 px-4 text-right font-mono tabular-nums whitespace-nowrap" }, [
+              el("span", { class: d <= 7 ? "text-[var(--accent)]" : "text-[var(--muted)]" }, [
+                r.pushed_at,
+              ]),
+            ]),
+          ]);
+          tr.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
+          tbody.appendChild(tr);
+        }
       }
 
       requestAnimationFrame(draw);
