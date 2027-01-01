@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1200px;
+      height: 630px;
+      overflow: hidden;
+      background: #0d1117;
+      color: #eef2f6;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 64px 72px;
+      position: relative;
+      background-image:
+        radial-gradient(circle at 78% 50%, rgba(96, 165, 250, 0.14), transparent 46%),
+        radial-gradient(rgba(148, 163, 184, 0.13) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px;
+    }
+    .left {
+      width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      z-index: 2;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid #283141;
+      background: #141923;
+      color: #93c5fd;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      width: fit-content;
+    }
+    h1 {
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+      font-size: 62px;
+      line-height: 1.06;
+      letter-spacing: 0.03em;
+      color: #f8fafc;
+    }
+    .sub {
+      font-size: 21px;
+      line-height: 1.45;
+      color: #98a6b8;
+      max-width: 560px;
+    }
+    .stats {
+      display: flex;
+      gap: 28px;
+      padding-top: 8px;
+    }
+    .stat-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 28px;
+      font-weight: 700;
+      color: #eef2f6;
+    }
+    .stat-lbl {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7c8ca1;
+      margin-top: 2px;
+    }
+    .layers {
+      display: flex;
+      gap: 8px;
+      padding-top: 6px;
+    }
+    .layer-pill {
+      height: 6px;
+      width: 72px;
+      border-radius: 999px;
+    }
+    .footer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 16px;
+      color: #93c5fd;
+      margin-top: 6px;
+    }
+    .right {
+      width: 440px;
+      height: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div class="left">
+    <div class="badge">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="#60a5fa"><path d="M12 1.5C12.7 7.6 16.4 11.3 22.5 12C16.4 12.7 12.7 16.4 12 22.5C11.3 16.4 7.6 12.7 1.5 12C7.6 11.3 11.3 7.6 12 1.5Z"/></svg>
+      <span>INDEPENDENT COMMUNITY ATLAS</span>
+    </div>
+    <h1>GOOGLE<br/>AGENT ATLAS</h1>
+    <p class="sub">Live radial ensemble map, 5-layer blueprint, Curator's Field Notes, and daily GitHub momentum radar across 12 Google organizations.</p>
+    <div class="layers">
+      <span class="layer-pill" style="background:#60a5fa"></span>
+      <span class="layer-pill" style="background:#2dd4bf"></span>
+      <span class="layer-pill" style="background:#fbbf24"></span>
+      <span class="layer-pill" style="background:#f87171"></span>
+      <span class="layer-pill" style="background:#38bdf8"></span>
+    </div>
+    <div class="stats">
+      <div><div class="stat-val" id="s-repos">44</div><div class="stat-lbl">Official Repos</div></div>
+      <div><div class="stat-val" id="s-orgs">12</div><div class="stat-lbl">Google Orgs</div></div>
+      <div><div class="stat-val" id="s-stars">447K+</div><div class="stat-lbl">GitHub Stars</div></div>
+    </div>
+    <div class="footer">atlas.hasanyahsi.com · Curated by @hasanyahsitr</div>
+  </div>
+  <div class="right">
+    <canvas id="og-canvas" width="880" height="880" style="width:440px;height:440px;"></canvas>
+  </div>
+  <script>
+    const c = document.getElementById("og-canvas");
+    const ctx = c.getContext("2d");
+    const cx = 440, cy = 440, R = 340;
+    const colors = ["#60a5fa", "#2dd4bf", "#fbbf24", "#f87171", "#38bdf8"];
+
+    [0.24, 0.48, 0.74, 1].forEach((f, i) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * f, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(148,163,184,0.22)";
+      ctx.lineWidth = i === 3 ? 2 : 1.4;
+      ctx.setLineDash(i === 1 ? [5, 8] : []);
+      ctx.stroke();
+    });
+    ctx.setLineDash([]);
+
+    const rightNodes = [];
+    let deg = -102;
+    const counts = [8, 11, 8, 6, 11];
+    counts.forEach((cnt, li) => {
+      const span = 186 * (cnt / 44);
+      const col = colors[li];
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 16, (deg * Math.PI) / 180, ((deg + span) * Math.PI) / 180);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 7;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      for (let i = 0; i < cnt; i++) {
+        const a = ((deg + (i + 0.5) * (span / cnt)) * Math.PI) / 180;
+        rightNodes.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, col });
+      }
+      deg += span + 4.5;
+    });
+
+    const leftNodes = [];
+    for (let i = 0; i < 16; i++) {
+      const a = ((126 + (i + 0.5) * (108 / 16)) * Math.PI) / 180;
+      leftNodes.push({ x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R });
+    }
+
+    // Cross-layer chords
+    for (let i = 0; i < rightNodes.length; i++) {
+      const a = rightNodes[i];
+      const b = rightNodes[(i * 7 + 5) % rightNodes.length];
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(cx + (a.x + b.x - 2 * cx) * 0.08, cy + (a.y + b.y - 2 * cy) * 0.08, b.x, b.y);
+      ctx.strokeStyle = a.col;
+      ctx.globalAlpha = 0.28;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    // Builder chords
+    for (let i = 0; i < leftNodes.length; i++) {
+      const l = leftNodes[i];
+      for (let k = 0; k < 2; k++) {
+        const r = rightNodes[(i * 3 + k * 9) % rightNodes.length];
+        ctx.beginPath();
+        ctx.moveTo(l.x, l.y);
+        ctx.quadraticCurveTo(cx, cy, r.x, r.y);
+        ctx.strokeStyle = r.col;
+        ctx.globalAlpha = 0.24;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    rightNodes.forEach((n, idx) => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, idx % 5 === 0 ? 11 : 7, 0, Math.PI * 2);
+      ctx.fillStyle = n.col;
+      ctx.fill();
+    });
+
+    leftNodes.forEach((n) => {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, 13, 0, Math.PI * 2);
+      ctx.fillStyle = "#1b2230";
+      ctx.fill();
+      ctx.strokeStyle = "#60a5fa";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    });
+
+    ctx.beginPath();
+    ctx.arc(cx, cy, 78, 0, Math.PI * 2);
+    ctx.fillStyle = "#141923";
+    ctx.fill();
+    ctx.strokeStyle = "#283141";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    const sr = 28;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - sr);
+    ctx.quadraticCurveTo(cx + sr * 0.14, cy - sr * 0.14, cx + sr, cy);
+    ctx.quadraticCurveTo(cx + sr * 0.14, cy + sr * 0.14, cx, cy + sr);
+    ctx.quadraticCurveTo(cx - sr * 0.14, cy + sr * 0.14, cx - sr, cy);
+    ctx.quadraticCurveTo(cx - sr * 0.14, cy - sr * 0.14, cx, cy - sr);
+    ctx.closePath();
+    ctx.fillStyle = "#60a5fa";
+    ctx.fill();
+  </script>
+</body>
+</html>

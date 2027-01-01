@@ -1,0 +1,18 @@
+# Google Agent Atlas
+
+> Independent community-curated atlas, 5-layer architectural blueprint, and daily momentum radar for Google's open-source AI agent ecosystem across 12 GitHub organizations. Not affiliated with or endorsed by Google LLC.
+
+Curated and maintained by Hasan Yahşi (@hasanyahsitr) — https://hasanyahsi.com
+
+## Views
+- [Atlas (Radial Ensemble Map)](https://atlas.hasanyahsi.com/): Interactive visualization connecting multi-repo human contributors and official repositories across 5 layers (`skills`, `foundation`, `infra`, `security`, `kits`).
+- [Stack (Blueprint & Curator's Field Notes)](https://atlas.hasanyahsi.com/?view=stack): Filterable 5-layer architecture explorer with experience-backed engineering notes by `@hasanyahsitr`.
+- [Pulse (Momentum Radar)](https://atlas.hasanyahsi.com/?view=pulse): Daily GitHub Actions sync tracking star deltas (7d/30d), latest releases, recent pushes, and newly discovered agent repos.
+
+## Open Data (JSON)
+- [Latest Snapshot](https://atlas.hasanyahsi.com/data/latest.json): Full current dataset including repos, cross-layer `ensemble_links`, `latest_release`, `newly_discovered`, and `pulse` telemetry.
+- [Seed Dataset](https://atlas.hasanyahsi.com/data/seed-repos.json): Verified initial baseline snapshot (`2027-01-01`).
+
+## Source & Support
+- [GitHub Repository](https://github.com/hasanyahsitr/google-agent-atlas): MIT-licensed source code, daily sync workflows, and open data history.
+- [Sponsor @hasanyahsitr](https://github.com/sponsors/hasanyahsitr): Support ongoing curation and maintenance.

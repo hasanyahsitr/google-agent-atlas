@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      var s = localStorage.getItem("atlas-color-scheme");
+      if (s === "light" || s === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = s;
+      }
+    } catch (_) {}
+  </script>
+
+  <title>Google Agent Atlas — Live Ecosystem Map, Stack &amp; Pulse</title>
+  <meta
+    name="description"
+    content="Independent live atlas, architectural blueprint, and daily momentum radar mapping 44+ official Google AI agent repositories across 12 GitHub organizations. Curated by Hasan Yahşi (@hasanyahsitr)."
+  />
+  <meta name="author" content="Hasan Yahşi (@hasanyahsitr)" />
+  <link rel="canonical" href="https://atlas.hasanyahsi.com/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="theme-color" content="#0b57d0" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Google Agent Atlas" />
+  <meta property="og:title" content="Google Agent Atlas — Live Ecosystem Map, Stack &amp; Pulse" />
+  <meta
+    property="og:description"
+    content="Explore how Antigravity, Gemini CLI, ADK, A2A, Genkit, MCP Toolbox, Stitch, Firebase, and Workspace connect across 12 official Google GitHub orgs. Independent project by @hasanyahsitr."
+  />
+  <meta property="og:url" content="https://atlas.hasanyahsi.com/" />
+  <meta property="og:image" content="https://atlas.hasanyahsi.com/og-image.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Google Agent Atlas radial ensemble visualization connecting 12 Google GitHub organizations across 5 architectural layers." />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:creator" content="@hasanyahsitr" />
+  <meta name="twitter:title" content="Google Agent Atlas — Live Ecosystem Map, Stack &amp; Pulse" />
+  <meta
+    name="twitter:description"
+    content="Interactive radial map, 5-layer blueprint, Curator's Field Notes, and daily GitHub momentum radar for Google's AI agent stack."
+  />
+  <meta name="twitter:image" content="https://atlas.hasanyahsi.com/og-image.png" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Google Agent Atlas",
+      "url": "https://atlas.hasanyahsi.com/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web",
+      "description": "Independent community-curated atlas, 5-layer stack blueprint, and daily momentum radar for Google's open-source AI agent ecosystem across 12 GitHub organizations.",
+      "inLanguage": ["en", "tr"],
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+        "@type": "Person",
+        "name": "Hasan Yahşi",
+        "alternateName": "hasanyahsitr",
+        "url": "https://hasanyahsi.com",
+        "sameAs": ["https://github.com/hasanyahsitr"]
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app" class="min-h-screen flex flex-col">
+    <noscript>
+      <p style="padding: 1.5rem; font-family: system-ui, sans-serif;">
+        Google Agent Atlas requires JavaScript to render the interactive radial map and momentum radar.
+        You can browse the open dataset directly at
+        <a href="https://github.com/hasanyahsitr/google-agent-atlas">github.com/hasanyahsitr/google-agent-atlas</a>.
+      </p>
+    </noscript>
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

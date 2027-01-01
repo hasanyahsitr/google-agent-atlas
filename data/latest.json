@@ -1,0 +1,2380 @@
+{
+  "snapshot_date": "2027-01-01",
+  "generated_at": "2027-01-01T11:55:03.657Z",
+  "stats": {
+    "repos": 44,
+    "stars": 447021,
+    "forks": 58019,
+    "orgs": 12
+  },
+  "orgs": [
+    "a2aproject",
+    "firebase",
+    "gemini-cli-extensions",
+    "genkit-ai",
+    "google",
+    "google-antigravity",
+    "google-gemini",
+    "google-github-actions",
+    "google-labs-code",
+    "googleapis",
+    "GoogleCloudPlatform",
+    "googleworkspace"
+  ],
+  "repos": [
+    {
+      "full_name": "google/skills",
+      "org": "google",
+      "name": "skills",
+      "layer": "skills",
+      "desc_tr": "Resmi Google ürün ve teknoloji Agent Skills kütüphanesi",
+      "desc_en": "Agent Skills for Google products and technologies",
+      "stars": 28049,
+      "forks": 2329,
+      "issues": 63,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2026-03-31",
+      "archived": false,
+      "topics": [
+        "google",
+        "googlecloud",
+        "skills"
+      ],
+      "url": "https://github.com/google/skills",
+      "contributors": [
+        {
+          "login": "cloud-ix-copybara",
+          "commits": 778
+        },
+        {
+          "login": "holtskinner",
+          "commits": 11
+        },
+        {
+          "login": "rsamborski",
+          "commits": 6
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/gemini-skills",
+      "org": "google-gemini",
+      "name": "gemini-skills",
+      "layer": "skills",
+      "desc_tr": "Gemini API, SDK ve ajan etkileşim skill'leri",
+      "desc_en": "Skills for the Gemini API, SDK and model/agent interactions",
+      "stars": 8927,
+      "forks": 862,
+      "issues": 30,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-18",
+      "created_at": "2026-02-06",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-api",
+        "skills"
+      ],
+      "url": "https://github.com/google-gemini/gemini-skills",
+      "contributors": [
+        {
+          "login": "philschmid",
+          "commits": 67
+        },
+        {
+          "login": "markmcd",
+          "commits": 58
+        },
+        {
+          "login": "Giom-V",
+          "commits": 21
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-labs-code/design.md",
+      "org": "google-labs-code",
+      "name": "design.md",
+      "layer": "skills",
+      "desc_tr": "Kodlama ajanları için kalıcı tasarım sistemi (DESIGN.md) standardı",
+      "desc_en": "A format specification for describing a visual identity to coding agents. DESIGN.md gives agents a persistent, structured understanding of a design system.",
+      "stars": 30451,
+      "forks": 2382,
+      "issues": 50,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-10",
+      "created_at": "2026-04-10",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-labs-code/design.md",
+      "contributors": [
+        {
+          "login": "davideast",
+          "commits": 21
+        },
+        {
+          "login": "xkxx",
+          "commits": 11
+        },
+        {
+          "login": "rmyndharis",
+          "commits": 9
+        }
+      ],
+      "latest_release": {
+        "tag": "0.4.0",
+        "name": "0.4.0",
+        "published_at": "2026-07-27",
+        "url": "https://github.com/google-labs-code/design.md/releases/tag/0.4.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-labs-code/stitch-skills",
+      "org": "google-labs-code",
+      "name": "stitch-skills",
+      "layer": "skills",
+      "desc_tr": "Google Stitch MCP ile tasarım-kod Agent Skills kütüphanesi",
+      "desc_en": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
+      "stars": 19257,
+      "forks": 1671,
+      "issues": 23,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-22",
+      "created_at": "2026-01-16",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "contributors": [
+        {
+          "login": "JLXIA",
+          "commits": 104
+        },
+        {
+          "login": "davideast",
+          "commits": 12
+        },
+        {
+          "login": "rudycelekli",
+          "commits": 9
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.0",
+        "name": "Stitch Skills Plugins Release",
+        "published_at": "2026-05-18",
+        "url": "https://github.com/google-labs-code/stitch-skills/releases/tag/v1.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "firebase/agent-skills",
+      "org": "firebase",
+      "name": "agent-skills",
+      "layer": "skills",
+      "desc_tr": "Firebase geliştirme ve güvenlik kuralları Agent Skills paketi",
+      "desc_en": "Agent Skills for Firebase",
+      "stars": 575,
+      "forks": 140,
+      "issues": 63,
+      "lang": "JavaScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-24",
+      "created_at": "2026-02-10",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/firebase/agent-skills",
+      "contributors": [
+        {
+          "login": "copybara-service[bot]",
+          "commits": 30
+        },
+        {
+          "login": "joehan",
+          "commits": 25
+        },
+        {
+          "login": "AustinBenoit",
+          "commits": 16
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "gemini-cli-extensions/conductor",
+      "org": "gemini-cli-extensions",
+      "name": "conductor",
+      "layer": "skills",
+      "desc_tr": "Antigravity ve CLI için Spec-Driven Development eklentisi",
+      "desc_en": "A plugin for AI coding agents (Antigravity, Claude Code) enabling Spec-Driven Development to specify, plan, and implement software features.",
+      "stars": 3933,
+      "forks": 309,
+      "issues": 79,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-09-01",
+      "created_at": "2025-12-17",
+      "archived": false,
+      "topics": [
+        "antigravity",
+        "antigravity-cli",
+        "antigravity-cli-plugins",
+        "gemini",
+        "google",
+        "spec-driven-development"
+      ],
+      "url": "https://github.com/gemini-cli-extensions/conductor",
+      "contributors": [
+        {
+          "login": "moisgobg",
+          "commits": 40
+        },
+        {
+          "login": "sherzat3",
+          "commits": 33
+        },
+        {
+          "login": "mahimashanware",
+          "commits": 14
+        }
+      ],
+      "latest_release": {
+        "tag": "conductor-v0.4.1",
+        "name": "conductor: v0.4.1",
+        "published_at": "2026-03-11",
+        "url": "https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "gemini-cli-extensions/workspace",
+      "org": "gemini-cli-extensions",
+      "name": "workspace",
+      "layer": "skills",
+      "desc_tr": "Google Workspace entegrasyon eklentisi",
+      "desc_en": "Access Google Workspace when using Gemini CLI",
+      "stars": 665,
+      "forks": 110,
+      "issues": 52,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-28",
+      "created_at": "2025-08-28",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/gemini-cli-extensions/workspace",
+      "contributors": [
+        {
+          "login": "dependabot[bot]",
+          "commits": 139
+        },
+        {
+          "login": "allenhutchison",
+          "commits": 70
+        },
+        {
+          "login": "raybell-md",
+          "commits": 9
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.0.8",
+        "name": "v0.0.8",
+        "published_at": "2026-05-04",
+        "url": "https://github.com/gemini-cli-extensions/workspace/releases/tag/v0.0.8"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "googleworkspace/cli",
+      "org": "googleworkspace",
+      "name": "cli",
+      "layer": "skills",
+      "desc_tr": "Google Workspace API'leri için açık kaynak CLI & 40+ skill",
+      "desc_en": "Community CLI for Google Workspace APIs.",
+      "stars": 32989,
+      "forks": 2077,
+      "issues": 139,
+      "lang": "Rust",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-15",
+      "created_at": "2026-03-02",
+      "archived": false,
+      "topics": [
+        "agent-skills",
+        "ai-agent",
+        "automation",
+        "cli",
+        "discovery-api",
+        "gemini-cli-extension",
+        "google-admin",
+        "google-api"
+      ],
+      "url": "https://github.com/googleworkspace/cli",
+      "contributors": [
+        {
+          "login": "jpoehnelt",
+          "commits": 124
+        },
+        {
+          "login": "googleworkspace-bot",
+          "commits": 62
+        },
+        {
+          "login": "github-actions[bot]",
+          "commits": 12
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.22.5",
+        "name": "v0.22.5",
+        "published_at": "2026-03-31",
+        "url": "https://github.com/googleworkspace/cli/releases/tag/v0.22.5"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-antigravity/antigravity-cli",
+      "org": "google-antigravity",
+      "name": "antigravity-cli",
+      "layer": "foundation",
+      "desc_tr": "Antigravity akıl yürütme ve orkestrasyon motoru CLI",
+      "desc_en": "Antigravity CLI brings the reasoning, execution, and orchestration capabilities of Antigravity agent harness directly into your terminal.",
+      "stars": 3993,
+      "forks": 350,
+      "issues": 1639,
+      "lang": "Multi",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2026-05-13",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-antigravity/antigravity-cli",
+      "contributors": [
+        {
+          "login": "haofan",
+          "commits": 110
+        },
+        {
+          "login": "yaoshengzhe",
+          "commits": 24
+        },
+        {
+          "login": "khou22",
+          "commits": 3
+        }
+      ],
+      "latest_release": {
+        "tag": "1.6.7",
+        "name": "1.6.7",
+        "published_at": "2026-12-31",
+        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-antigravity/antigravity-sdk-python",
+      "org": "google-antigravity",
+      "name": "antigravity-sdk-python",
+      "layer": "foundation",
+      "desc_tr": "Google Antigravity Python Agent SDK",
+      "desc_en": "A Python library for building AI agents that leverage the full power of Google Antigravity.",
+      "stars": 4894,
+      "forks": 1866,
+      "issues": 51,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-11-19",
+      "created_at": "2026-04-29",
+      "archived": false,
+      "topics": [
+        "ai-agents",
+        "antigravity",
+        "gemini",
+        "gemini-api",
+        "google",
+        "llm-agents",
+        "mcp",
+        "python-sdk"
+      ],
+      "url": "https://github.com/google-antigravity/antigravity-sdk-python",
+      "contributors": [
+        {
+          "login": "karmel",
+          "commits": 149
+        },
+        {
+          "login": "abhipatel12",
+          "commits": 63
+        },
+        {
+          "login": "allenhutchison",
+          "commits": 25
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/gemini-cli",
+      "org": "google-gemini",
+      "name": "gemini-cli",
+      "layer": "foundation",
+      "desc_tr": "Terminalde açık kaynak Gemini AI kodlama ajanı",
+      "desc_en": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
+      "stars": 110510,
+      "forks": 15287,
+      "issues": 951,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "created_at": "2025-04-17",
+      "archived": false,
+      "topics": [
+        "ai",
+        "ai-agents",
+        "cli",
+        "gemini",
+        "gemini-api",
+        "mcp-client",
+        "mcp-server"
+      ],
+      "url": "https://github.com/google-gemini/gemini-cli",
+      "contributors": [
+        {
+          "login": "scidomino",
+          "commits": 391
+        },
+        {
+          "login": "NTaylorMullen",
+          "commits": 332
+        },
+        {
+          "login": "abhipatel12",
+          "commits": 273
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.74.1",
+        "name": "Release v0.74.1",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/adk-python",
+      "org": "google",
+      "name": "adk-python",
+      "layer": "foundation",
+      "desc_tr": "Code-first Python Agent Development Kit (ADK)",
+      "desc_en": "An open-source, code-first Python toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
+      "stars": 22902,
+      "forks": 4679,
+      "issues": 913,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2025-04-01",
+      "archived": false,
+      "topics": [
+        "agent",
+        "agentic",
+        "agentic-ai",
+        "agents",
+        "agents-sdk",
+        "ai",
+        "ai-agents",
+        "aiagentframework"
+      ],
+      "url": "https://github.com/google/adk-python",
+      "contributors": [
+        {
+          "login": "GWeale",
+          "commits": 1002
+        },
+        {
+          "login": "google-genai-bot",
+          "commits": 781
+        },
+        {
+          "login": "DeanChensj",
+          "commits": 449
+        }
+      ],
+      "latest_release": {
+        "tag": "v2.17.1",
+        "name": "v2.17.1",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/google/adk-python/releases/tag/v2.17.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/adk-js",
+      "org": "google",
+      "name": "adk-js",
+      "layer": "foundation",
+      "desc_tr": "TypeScript / JavaScript Agent Development Kit (ADK)",
+      "desc_en": "An open-source, code-first Typescript toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
+      "stars": 1596,
+      "forks": 331,
+      "issues": 239,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-30",
+      "created_at": "2025-08-14",
+      "archived": false,
+      "topics": [
+        "agent",
+        "agentic",
+        "agentic-ai",
+        "agents",
+        "agents-sdk",
+        "ai",
+        "ai-agents",
+        "aiagentframework"
+      ],
+      "url": "https://github.com/google/adk-js",
+      "contributors": [
+        {
+          "login": "kalenkevich",
+          "commits": 287
+        },
+        {
+          "login": "adk-foundry-bot",
+          "commits": 270
+        },
+        {
+          "login": "AmaadMartin",
+          "commits": 116
+        }
+      ],
+      "latest_release": {
+        "tag": "integrations-v2.7.0",
+        "name": "integrations: v2.7.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/google/adk-js/releases/tag/integrations-v2.7.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/adk-go",
+      "org": "google",
+      "name": "adk-go",
+      "layer": "foundation",
+      "desc_tr": "Go için Agent Development Kit (ADK)",
+      "desc_en": "An open-source, code-first Go toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
+      "stars": 9153,
+      "forks": 1033,
+      "issues": 458,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2025-05-05",
+      "archived": false,
+      "topics": [
+        "a2a",
+        "agents",
+        "agents-sdk",
+        "ai",
+        "aiagentframework",
+        "gemini",
+        "genai",
+        "go"
+      ],
+      "url": "https://github.com/google/adk-go",
+      "contributors": [
+        {
+          "login": "baptmont",
+          "commits": 100
+        },
+        {
+          "login": "wolo-lab",
+          "commits": 91
+        },
+        {
+          "login": "dpasiukevich",
+          "commits": 86
+        }
+      ],
+      "latest_release": {
+        "tag": "v2.11.0",
+        "name": "v2.11.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/google/adk-go/releases/tag/v2.11.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/adk-java",
+      "org": "google",
+      "name": "adk-java",
+      "layer": "foundation",
+      "desc_tr": "Java için Agent Development Kit (ADK)",
+      "desc_en": "An open-source, code-first Java toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
+      "stars": 1848,
+      "forks": 487,
+      "issues": 164,
+      "lang": "Java",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2025-05-05",
+      "archived": false,
+      "topics": [
+        "agent",
+        "agentic",
+        "agentic-ai",
+        "agentic-workflow",
+        "agents",
+        "agents-sdk",
+        "ai",
+        "ai-agents"
+      ],
+      "url": "https://github.com/google/adk-java",
+      "contributors": [
+        {
+          "login": "google-genai-bot",
+          "commits": 542
+        },
+        {
+          "login": "copybara-github",
+          "commits": 244
+        },
+        {
+          "login": "damianmomotgoogle",
+          "commits": 145
+        }
+      ],
+      "latest_release": {
+        "tag": "v2.0.1",
+        "name": "v2.0.1",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/google/adk-java/releases/tag/v2.0.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "genkit-ai/genkit",
+      "org": "genkit-ai",
+      "name": "genkit",
+      "layer": "foundation",
+      "desc_tr": "Tip güvenli çok dilli (JS/Go/Python/Dart) ajan çatısı",
+      "desc_en": "Open-source framework for building agentic apps in JavaScript, Go, Dart, and Python, built and used in production by Google",
+      "stars": 6767,
+      "forks": 917,
+      "issues": 460,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "created_at": "2024-04-29",
+      "archived": false,
+      "topics": [
+        "agents",
+        "ai",
+        "embedders",
+        "genkit",
+        "llm",
+        "multimodal",
+        "rag",
+        "vector-database"
+      ],
+      "url": "https://github.com/genkit-ai/genkit",
+      "contributors": [
+        {
+          "login": "pavelgj",
+          "commits": 949
+        },
+        {
+          "login": "yesudeep",
+          "commits": 383
+        },
+        {
+          "login": "huangjeff5",
+          "commits": 330
+        }
+      ],
+      "latest_release": {
+        "tag": "go/v1.15.0",
+        "name": "Genkit Go v1.15.0",
+        "published_at": "2026-12-14",
+        "url": "https://github.com/genkit-ai/genkit/releases/tag/go/v1.15.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/A2A",
+      "org": "a2aproject",
+      "name": "A2A",
+      "layer": "foundation",
+      "desc_tr": "Ajanlar arası iletişim açık protokolü (Agent2Agent)",
+      "desc_en": "Agent2Agent (A2A) is an open protocol enabling communication and interoperability between opaque agentic applications.",
+      "stars": 27146,
+      "forks": 2805,
+      "issues": 451,
+      "lang": "Shell",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "created_at": "2025-03-25",
+      "archived": false,
+      "topics": [
+        "a2a",
+        "a2a-mcp",
+        "a2a-protocol",
+        "a2a-server",
+        "agents",
+        "generative-ai",
+        "linux-foundation"
+      ],
+      "url": "https://github.com/a2aproject/A2A",
+      "contributors": [
+        {
+          "login": "holtskinner",
+          "commits": 179
+        },
+        {
+          "login": "kthota-g",
+          "commits": 28
+        },
+        {
+          "login": "amye",
+          "commits": 24
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.0.1",
+        "name": "v1.0.1",
+        "published_at": "2026-05-28",
+        "url": "https://github.com/a2aproject/A2A/releases/tag/v1.0.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "GoogleCloudPlatform/agent-starter-pack",
+      "org": "GoogleCloudPlatform",
+      "name": "agent-starter-pack",
+      "layer": "foundation",
+      "desc_tr": "GCP'ye üretime hazır CI/CD + Terraform ajan şablonları",
+      "desc_en": "Ship AI Agents to Google Cloud in minutes, not months. Production-ready templates with built-in CI/CD, evaluation, and observability.",
+      "stars": 6598,
+      "forks": 1504,
+      "issues": 50,
+      "lang": "Multi",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-11-15",
+      "created_at": "2025-01-31",
+      "archived": true,
+      "topics": [
+        "agents",
+        "gcp",
+        "gemini",
+        "genai-agents",
+        "generative-ai",
+        "llmops",
+        "mlops",
+        "observability"
+      ],
+      "url": "https://github.com/GoogleCloudPlatform/agent-starter-pack",
+      "contributors": [
+        {
+          "login": "eliasecchig",
+          "commits": 645
+        },
+        {
+          "login": "allen-stephen",
+          "commits": 35
+        },
+        {
+          "login": "dependabot[bot]",
+          "commits": 29
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.0.0",
+        "name": "v1.0.0",
+        "published_at": "2026-11-15",
+        "url": "https://github.com/GoogleCloudPlatform/agent-starter-pack/releases/tag/v1.0.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/gemini-managed-agents-templates",
+      "org": "google-gemini",
+      "name": "gemini-managed-agents-templates",
+      "layer": "foundation",
+      "desc_tr": "Gemini Managed Agents kurulum ve dağıtım şablonları",
+      "desc_en": "This repository contains a collection of templates for building and deploying Gemini Managed Agents using the Gemini API.",
+      "stars": 128,
+      "forks": 45,
+      "issues": 10,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-10-19",
+      "created_at": "2026-05-06",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-gemini/gemini-managed-agents-templates",
+      "contributors": [
+        {
+          "login": "alihcevik",
+          "commits": 50
+        },
+        {
+          "login": "philschmid",
+          "commits": 22
+        },
+        {
+          "login": "fofr",
+          "commits": 19
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "googleapis/python-genai",
+      "org": "googleapis",
+      "name": "python-genai",
+      "layer": "infra",
+      "desc_tr": "Resmi Google Gen AI Python SDK (Gemini & Vertex AI)",
+      "desc_en": "Google Gen AI Python SDK provides an interface for developers to integrate Google's generative models into their Python applications.",
+      "stars": 4179,
+      "forks": 1111,
+      "issues": 458,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-30",
+      "created_at": "2024-12-06",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/googleapis/python-genai",
+      "contributors": [
+        {
+          "login": "google-genai-bot",
+          "commits": 241
+        },
+        {
+          "login": "MarkDaoust",
+          "commits": 186
+        },
+        {
+          "login": "release-please[bot]",
+          "commits": 164
+        }
+      ],
+      "latest_release": {
+        "tag": "v3.12.0",
+        "name": "v3.12.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/python-genai/releases/tag/v3.12.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "googleapis/js-genai",
+      "org": "googleapis",
+      "name": "js-genai",
+      "layer": "infra",
+      "desc_tr": "Resmi Google Gen AI TypeScript / JavaScript SDK",
+      "desc_en": "TypeScript/JavaScript SDK for Gemini and Vertex AI.",
+      "stars": 1747,
+      "forks": 306,
+      "issues": 200,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-23",
+      "created_at": "2024-12-06",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/googleapis/js-genai",
+      "contributors": [
+        {
+          "login": "Annhiluc",
+          "commits": 205
+        },
+        {
+          "login": "google-genai-bot",
+          "commits": 204
+        },
+        {
+          "login": "wanlin31",
+          "commits": 153
+        }
+      ],
+      "latest_release": {
+        "tag": "v3.12.0",
+        "name": "v3.12.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/js-genai/releases/tag/v3.12.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "googleapis/go-genai",
+      "org": "googleapis",
+      "name": "go-genai",
+      "layer": "infra",
+      "desc_tr": "Resmi Google Gen AI Go SDK",
+      "desc_en": "Google Gen AI Go SDK provides an interface for developers to integrate Google's generative models into their Go applications.",
+      "stars": 1225,
+      "forks": 177,
+      "issues": 75,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "created_at": "2024-12-06",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/googleapis/go-genai",
+      "contributors": [
+        {
+          "login": "qiaodev",
+          "commits": 123
+        },
+        {
+          "login": "release-please[bot]",
+          "commits": 112
+        },
+        {
+          "login": "google-genai-bot",
+          "commits": 102
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.85.0",
+        "name": "v1.85.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/go-genai/releases/tag/v1.85.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "googleapis/java-genai",
+      "org": "googleapis",
+      "name": "java-genai",
+      "layer": "infra",
+      "desc_tr": "Resmi Google Gen AI Java SDK",
+      "desc_en": "Google Gen AI Java SDK provides an interface for developers to integrate Google's generative models into their Java applications.",
+      "stars": 402,
+      "forks": 127,
+      "issues": 47,
+      "lang": "Java",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-23",
+      "created_at": "2024-12-06",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/googleapis/java-genai",
+      "contributors": [
+        {
+          "login": "release-please[bot]",
+          "commits": 298
+        },
+        {
+          "login": "jaycee-li",
+          "commits": 202
+        },
+        {
+          "login": "MarkDaoust",
+          "commits": 112
+        }
+      ],
+      "latest_release": {
+        "tag": "v2.12.0",
+        "name": "v2.12.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/java-genai/releases/tag/v2.12.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "googleapis/mcp-toolbox",
+      "org": "googleapis",
+      "name": "mcp-toolbox",
+      "layer": "infra",
+      "desc_tr": "Postgres, Cloud SQL, BigQuery ve Firestore için resmi MCP Toolbox",
+      "desc_en": "MCP Toolbox for Databases is an open source MCP server for databases.",
+      "stars": 17408,
+      "forks": 1885,
+      "issues": 493,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2024-06-07",
+      "archived": false,
+      "topics": [
+        "agent",
+        "agents",
+        "ai",
+        "bigquery",
+        "clickhouse",
+        "cockroachdb",
+        "database",
+        "elasticsearch"
+      ],
+      "url": "https://github.com/googleapis/mcp-toolbox",
+      "contributors": [
+        {
+          "login": "Yuan325",
+          "commits": 389
+        },
+        {
+          "login": "renovate-bot",
+          "commits": 320
+        },
+        {
+          "login": "twishabansal",
+          "commits": 203
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.21.0",
+        "name": "v1.21.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.21.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/gemini-api-cli",
+      "org": "google-gemini",
+      "name": "gemini-api-cli",
+      "layer": "infra",
+      "desc_tr": "Gemini API medya, analiz ve derin araştırma CLI aracı",
+      "desc_en": "An (experimental) CLI for the Gemini API",
+      "stars": 6383,
+      "forks": 474,
+      "issues": 72,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-23",
+      "created_at": "2026-04-29",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-api"
+      ],
+      "url": "https://github.com/google-gemini/gemini-api-cli",
+      "contributors": [
+        {
+          "login": "philschmid",
+          "commits": 46
+        },
+        {
+          "login": "wanlin31",
+          "commits": 28
+        },
+        {
+          "login": "MarkDaoust",
+          "commits": 19
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.8.0",
+        "name": "v0.8.0",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/google-gemini/gemini-api-cli/releases/tag/v0.8.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/genai-processors",
+      "org": "google-gemini",
+      "name": "genai-processors",
+      "layer": "infra",
+      "desc_tr": "Paralel içerik ve akış işleme için hafif Python kütüphanesi",
+      "desc_en": "GenAI Processors is a lightweight Python library that enables efficient, parallel content processing.",
+      "stars": 2147,
+      "forks": 235,
+      "issues": 30,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-07",
+      "created_at": "2025-04-29",
+      "archived": false,
+      "topics": [
+        "agent",
+        "ai",
+        "asyncio",
+        "gemini",
+        "genai",
+        "generative-ai",
+        "language-model",
+        "multimodal"
+      ],
+      "url": "https://github.com/google-gemini/genai-processors",
+      "contributors": [
+        {
+          "login": "kibergus",
+          "commits": 187
+        },
+        {
+          "login": "aelissee",
+          "commits": 79
+        },
+        {
+          "login": "KPSawhney",
+          "commits": 16
+        }
+      ],
+      "latest_release": {
+        "tag": "v2.0.0",
+        "name": "GenAI Processors v2.0",
+        "published_at": "2026-03-10",
+        "url": "https://github.com/google-gemini/genai-processors/releases/tag/v2.0.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-python",
+      "org": "a2aproject",
+      "name": "a2a-python",
+      "layer": "infra",
+      "desc_tr": "Agent2Agent (A2A) protokolü resmi Python SDK",
+      "desc_en": "Official Python SDK for the Agent2Agent (A2A) Protocol",
+      "stars": 2309,
+      "forks": 626,
+      "issues": 212,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "created_at": "2025-05-09",
+      "archived": false,
+      "topics": [
+        "a2a",
+        "a2a-client",
+        "a2a-mcp",
+        "a2a-protocol",
+        "a2a-server",
+        "agent2agent",
+        "agents",
+        "generative-ai"
+      ],
+      "url": "https://github.com/a2aproject/a2a-python",
+      "contributors": [
+        {
+          "login": "ishymko",
+          "commits": 143
+        },
+        {
+          "login": "holtskinner",
+          "commits": 106
+        },
+        {
+          "login": "a2a-bot",
+          "commits": 83
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.4.1",
+        "name": "v1.4.1",
+        "published_at": "2026-12-08",
+        "url": "https://github.com/a2aproject/a2a-python/releases/tag/v1.4.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-github-actions/run-gemini-cli",
+      "org": "google-github-actions",
+      "name": "run-gemini-cli",
+      "layer": "security",
+      "desc_tr": "GitHub Actions içinde Gemini CLI çalıştıran resmi CI/CD aksiyonu",
+      "desc_en": "A GitHub Action invoking the Gemini CLI.",
+      "stars": 2178,
+      "forks": 297,
+      "issues": 89,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-18",
+      "created_at": "2025-07-11",
+      "archived": false,
+      "topics": [
+        "actions",
+        "ai",
+        "gcp",
+        "gemini",
+        "gemini-cli",
+        "github-actions",
+        "google-cloud",
+        "google-cloud-platform"
+      ],
+      "url": "https://github.com/google-github-actions/run-gemini-cli",
+      "contributors": [
+        {
+          "login": "jerop",
+          "commits": 72
+        },
+        {
+          "login": "sethvargo",
+          "commits": 24
+        },
+        {
+          "login": "google-github-actions-bot",
+          "commits": 22
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.1.22",
+        "name": "v0.1.22",
+        "published_at": "2026-04-24",
+        "url": "https://github.com/google-github-actions/run-gemini-cli/releases/tag/v0.1.22"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/mantis",
+      "org": "google",
+      "name": "mantis",
+      "layer": "security",
+      "desc_tr": "AI kodlama ajanları için otonom zafiyet bulma, çoğaltma ve yama aracı",
+      "desc_en": "A modular, stack-agnostic toolkit for AI coding agents to autonomously find, reproduce, and patch vulnerabilities.",
+      "stars": 3060,
+      "forks": 287,
+      "issues": 51,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2027-01-01",
+      "created_at": "2026-06-15",
+      "archived": false,
+      "topics": [
+        "adk",
+        "adk-python",
+        "ai-agents",
+        "antigravity",
+        "antigravity-cli",
+        "application-security",
+        "application-security-tools",
+        "code-review"
+      ],
+      "url": "https://github.com/google/mantis",
+      "contributors": [
+        {
+          "login": "nickg-ca",
+          "commits": 276
+        },
+        {
+          "login": "moezdil",
+          "commits": 123
+        },
+        {
+          "login": "Siddhant-K-code",
+          "commits": 11
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/osv-scanner",
+      "org": "google",
+      "name": "osv-scanner",
+      "layer": "security",
+      "desc_tr": "OSV veritabanı ile açık kaynak bağımlılık zafiyet tarayıcısı",
+      "desc_en": "Vulnerability scanner written in Go which uses the data provided by https://osv.dev",
+      "stars": 12386,
+      "forks": 968,
+      "issues": 123,
+      "lang": "Go",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2022-11-14",
+      "archived": false,
+      "topics": [
+        "osv",
+        "osv-scanner",
+        "osv-schema",
+        "scanner",
+        "security-audit",
+        "security-tools",
+        "vulnerability-scanner"
+      ],
+      "url": "https://github.com/google/osv-scanner",
+      "contributors": [
+        {
+          "login": "G-Rath",
+          "commits": 529
+        },
+        {
+          "login": "renovate-bot",
+          "commits": 428
+        },
+        {
+          "login": "another-rex",
+          "commits": 392
+        }
+      ],
+      "latest_release": {
+        "tag": "v2.8.1",
+        "name": "v2.8.1",
+        "published_at": "2026-12-22",
+        "url": "https://github.com/google/osv-scanner/releases/tag/v2.8.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/sec-gemini",
+      "org": "google",
+      "name": "sec-gemini",
+      "layer": "security",
+      "desc_tr": "Siber güvenlik savunması için Sec-Gemini araştırma ve araçları",
+      "desc_en": "Sec-Gemini is a cutting-edge AI model designed to enhance cybersecurity capabilities and empower defenders in the ongoing battle against cyber threats.",
+      "stars": 680,
+      "forks": 95,
+      "issues": 0,
+      "lang": "Jupyter Notebook",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-11-17",
+      "created_at": "2025-04-05",
+      "archived": false,
+      "topics": [
+        "ai",
+        "cybersecurity",
+        "security"
+      ],
+      "url": "https://github.com/google/sec-gemini",
+      "contributors": [
+        {
+          "login": "reyammer",
+          "commits": 183
+        },
+        {
+          "login": "ia0",
+          "commits": 59
+        },
+        {
+          "login": "invernizzi",
+          "commits": 36
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "gemini-cli-extensions/security",
+      "org": "gemini-cli-extensions",
+      "name": "security",
+      "layer": "security",
+      "desc_tr": "Kod değişiklikleri ve PR'lar için güvenlik zafiyeti inceleme eklentisi",
+      "desc_en": "Google's Security extension for the Gemini CLI that finds vulnerabilities in your code changes and pull requests.",
+      "stars": 804,
+      "forks": 66,
+      "issues": 73,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-07-25",
+      "created_at": "2025-09-03",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-cli",
+        "gemini-cli-extensions",
+        "google",
+        "security"
+      ],
+      "url": "https://github.com/gemini-cli-extensions/security",
+      "contributors": [
+        {
+          "login": "QuinnDACollins",
+          "commits": 61
+        },
+        {
+          "login": "quinn-g",
+          "commits": 34
+        },
+        {
+          "login": "shrishabh",
+          "commits": 24
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.5.0",
+        "name": "v0.5.0",
+        "published_at": "2026-04-01",
+        "url": "https://github.com/gemini-cli-extensions/security/releases/tag/v0.5.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "gemini-cli-extensions/code-review",
+      "org": "gemini-cli-extensions",
+      "name": "code-review",
+      "layer": "security",
+      "desc_tr": "Kod değişikliklerini inceleyen resmi Code Review eklentisi",
+      "desc_en": "Google's Code Review extension for the Gemini CLI that reviews your code changes",
+      "stars": 539,
+      "forks": 45,
+      "issues": 11,
+      "lang": "Multi",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-03-10",
+      "created_at": "2025-09-09",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-cli",
+        "gemini-cli-extensions"
+      ],
+      "url": "https://github.com/gemini-cli-extensions/code-review",
+      "contributors": [
+        {
+          "login": "mctavish",
+          "commits": 6
+        },
+        {
+          "login": "cynthialong0-0",
+          "commits": 2
+        },
+        {
+          "login": "andy31415",
+          "commits": 1
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/cookbook",
+      "org": "google-gemini",
+      "name": "cookbook",
+      "layer": "kits",
+      "desc_tr": "Gemini API ve ajan mimarisi için resmi rehber ve tarifler",
+      "desc_en": "Examples and guides for using the Gemini API",
+      "stars": 18363,
+      "forks": 2892,
+      "issues": 36,
+      "lang": "Jupyter Notebook",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-25",
+      "created_at": "2024-03-13",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-api"
+      ],
+      "url": "https://github.com/google-gemini/cookbook",
+      "contributors": [
+        {
+          "login": "Giom-V",
+          "commits": 250
+        },
+        {
+          "login": "sumit-2007-git",
+          "commits": 60
+        },
+        {
+          "login": "markmcd",
+          "commits": 59
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/demolab",
+      "org": "google-gemini",
+      "name": "demolab",
+      "layer": "kits",
+      "desc_tr": "Gemini model demoları için skill, prompt ve yeniden üretim betikleri",
+      "desc_en": "Skills, prompts, and scripts used to build and reproduce Gemini model demos",
+      "stars": 12365,
+      "forks": 761,
+      "issues": 15,
+      "lang": "JavaScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-24",
+      "created_at": "2026-10-20",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-gemini/demolab",
+      "contributors": [
+        {
+          "login": "genevieve-h",
+          "commits": 5
+        },
+        {
+          "login": "philschmid",
+          "commits": 5
+        },
+        {
+          "login": "ASCCJR",
+          "commits": 1
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google/adk-recipes",
+      "org": "google",
+      "name": "adk-recipes",
+      "layer": "kits",
+      "desc_tr": "ADK ajan reçeteleri, referans kalıpları ve dikey eklentiler",
+      "desc_en": "A collection of agent recipes, reference patterns, and vertical plugins built with Agent Development Kit (ADK)",
+      "stars": 10859,
+      "forks": 3020,
+      "issues": 46,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-30",
+      "created_at": "2025-04-01",
+      "archived": false,
+      "topics": [
+        "adk",
+        "agent-samples",
+        "agents"
+      ],
+      "url": "https://github.com/google/adk-recipes",
+      "contributors": [
+        {
+          "login": "happyhuman",
+          "commits": 225
+        },
+        {
+          "login": "dependabot[bot]",
+          "commits": 191
+        },
+        {
+          "login": "eliasecchig",
+          "commits": 94
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/gemini-fullstack-langgraph-quickstart",
+      "org": "google-gemini",
+      "name": "gemini-fullstack-langgraph-quickstart",
+      "layer": "kits",
+      "desc_tr": "Gemini + LangGraph ile tam yığın ajan hızlı başlangıç şablonu",
+      "desc_en": "Get started with building Fullstack Agents using Gemini 2.5 and LangGraph",
+      "stars": 18458,
+      "forks": 3059,
+      "issues": 80,
+      "lang": "Jupyter Notebook",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-06-14",
+      "created_at": "2025-05-22",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-api"
+      ],
+      "url": "https://github.com/google-gemini/gemini-fullstack-langgraph-quickstart",
+      "contributors": [
+        {
+          "login": "philschmid",
+          "commits": 26
+        },
+        {
+          "login": "LeaderOnePro",
+          "commits": 4
+        },
+        {
+          "login": "nisaharan",
+          "commits": 2
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/computer-use-preview",
+      "org": "google-gemini",
+      "name": "computer-use-preview",
+      "layer": "kits",
+      "desc_tr": "Gemini Computer Use ajan önizleme ve referans uygulaması",
+      "desc_en": "Gemini Computer Use agent preview and reference implementation",
+      "stars": 3371,
+      "forks": 416,
+      "issues": 38,
+      "lang": "Python",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-07-28",
+      "created_at": "2025-05-06",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-gemini/computer-use-preview",
+      "contributors": [
+        {
+          "login": "wt17",
+          "commits": 8
+        },
+        {
+          "login": "reachkritz",
+          "commits": 8
+        },
+        {
+          "login": "ryanguo-google",
+          "commits": 7
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/live-api-web-console",
+      "org": "google-gemini",
+      "name": "live-api-web-console",
+      "layer": "kits",
+      "desc_tr": "Gemini Live API gerçek zamanlı ses/video web konsolu",
+      "desc_en": "A react-based starter app for using the Live API over websockets with Gemini",
+      "stars": 2589,
+      "forks": 732,
+      "issues": 77,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-06-21",
+      "created_at": "2024-12-09",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-api"
+      ],
+      "url": "https://github.com/google-gemini/live-api-web-console",
+      "contributors": [
+        {
+          "login": "hapticdata",
+          "commits": 29
+        },
+        {
+          "login": "logankilpatrick",
+          "commits": 3
+        },
+        {
+          "login": "dependabot[bot]",
+          "commits": 2
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-gemini/gemini-live-api-examples",
+      "org": "google-gemini",
+      "name": "gemini-live-api-examples",
+      "layer": "kits",
+      "desc_tr": "Çok modlu gerçek zamanlı ses/görüntü ajan örnekleri",
+      "desc_en": "Gemini Live provides multimodal realtime agent capabilities. Build voice agents that can process vision and text in realtime.",
+      "stars": 639,
+      "forks": 228,
+      "issues": 29,
+      "lang": "JavaScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-25",
+      "created_at": "2026-02-14",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-gemini/gemini-live-api-examples",
+      "contributors": [
+        {
+          "login": "thorwebdev",
+          "commits": 63
+        },
+        {
+          "login": "ghchinoy",
+          "commits": 19
+        },
+        {
+          "login": "dependabot[bot]",
+          "commits": 9
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "google-labs-code/stitch-sdk",
+      "org": "google-labs-code",
+      "name": "stitch-sdk",
+      "layer": "kits",
+      "desc_tr": "Metin istemlerinden programatik UI ekranı ve HTML üretme SDK'sı",
+      "desc_en": "Generate UI screens from text prompts and extract their HTML and screenshots programmatically.",
+      "stars": 1896,
+      "forks": 147,
+      "issues": 19,
+      "lang": "TypeScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-16",
+      "created_at": "2025-12-03",
+      "archived": false,
+      "topics": [],
+      "url": "https://github.com/google-labs-code/stitch-sdk",
+      "contributors": [
+        {
+          "login": "davideast",
+          "commits": 60
+        },
+        {
+          "login": "icebear0828",
+          "commits": 6
+        },
+        {
+          "login": "samelhusseini",
+          "commits": 3
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.1.1",
+        "name": "v0.1.1",
+        "published_at": "2026-04-27",
+        "url": "https://github.com/google-labs-code/stitch-sdk/releases/tag/v0.1.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "a2aproject/a2a-samples",
+      "org": "a2aproject",
+      "name": "a2a-samples",
+      "layer": "kits",
+      "desc_tr": "Çoklu ajan Agent2Agent (A2A) örnek uygulamaları",
+      "desc_en": "Samples using the Agent2Agent (A2A) Protocol",
+      "stars": 1892,
+      "forks": 801,
+      "issues": 221,
+      "lang": "Jupyter Notebook",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-12-31",
+      "created_at": "2025-05-27",
+      "archived": false,
+      "topics": [
+        "a2a",
+        "a2a-client",
+        "a2a-mcp",
+        "a2a-protocol",
+        "a2a-server",
+        "agents",
+        "generative-ai"
+      ],
+      "url": "https://github.com/a2aproject/a2a-samples",
+      "contributors": [
+        {
+          "login": "dependabot[bot]",
+          "commits": 95
+        },
+        {
+          "login": "holtskinner",
+          "commits": 67
+        },
+        {
+          "login": "kthota-g",
+          "commits": 47
+        }
+      ],
+      "latest_release": null,
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "gemini-cli-extensions/jules",
+      "org": "gemini-cli-extensions",
+      "name": "jules",
+      "layer": "kits",
+      "desc_tr": "Jules asenkron kodlama ajanını orkestre eden CLI eklentisi",
+      "desc_en": "A Gemini CLI extension that allows you to use the Gemini CLI to orchestrate the Jules asynchronous agent to perform coding tasks like bug fixing, refactoring, and dependency updates.",
+      "stars": 422,
+      "forks": 53,
+      "issues": 12,
+      "lang": "JavaScript",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-06-17",
+      "created_at": "2025-10-21",
+      "archived": false,
+      "topics": [
+        "gemini",
+        "gemini-cli",
+        "gemini-cli-extensions",
+        "google",
+        "jules"
+      ],
+      "url": "https://github.com/gemini-cli-extensions/jules",
+      "contributors": [
+        {
+          "login": "sherzat3",
+          "commits": 11
+        },
+        {
+          "login": "ananci",
+          "commits": 1
+        },
+        {
+          "login": "Smetalo",
+          "commits": 1
+        }
+      ],
+      "latest_release": {
+        "tag": "v0.1.0",
+        "name": "v0.1.0",
+        "published_at": "2025-10-29",
+        "url": "https://github.com/gemini-cli-extensions/jules/releases/tag/v0.1.0"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    },
+    {
+      "full_name": "gemini-cli-extensions/ralph",
+      "org": "gemini-cli-extensions",
+      "name": "ralph",
+      "layer": "kits",
+      "desc_tr": "Uzun soluklu yinelemeli Ralph döngüsü ajan eklentisi",
+      "desc_en": "Gemini CLI extension for Ralph loops",
+      "stars": 339,
+      "forks": 27,
+      "issues": 7,
+      "lang": "Shell",
+      "license": "Apache-2.0",
+      "pushed_at": "2026-02-02",
+      "created_at": "2026-01-27",
+      "archived": false,
+      "topics": [
+        "cli",
+        "gemini",
+        "gemini-cli",
+        "ralph",
+        "ralph-loop",
+        "ralph-wiggum"
+      ],
+      "url": "https://github.com/gemini-cli-extensions/ralph",
+      "contributors": [
+        {
+          "login": "evanotero",
+          "commits": 43
+        },
+        {
+          "login": "jackwotherspoon",
+          "commits": 1
+        },
+        {
+          "login": "surajsahani",
+          "commits": 1
+        }
+      ],
+      "latest_release": {
+        "tag": "v1.0.1",
+        "name": "v1.0.1",
+        "published_at": "2026-02-02",
+        "url": "https://github.com/gemini-cli-extensions/ralph/releases/tag/v1.0.1"
+      },
+      "delta_stars_7d": null,
+      "delta_stars_30d": null
+    }
+  ],
+  "ensemble_links": [
+    [
+      "google-antigravity/antigravity-cli",
+      "google-antigravity/antigravity-sdk-python"
+    ],
+    [
+      "google-antigravity/antigravity-cli",
+      "google/skills"
+    ],
+    [
+      "google-antigravity/antigravity-cli",
+      "gemini-cli-extensions/conductor"
+    ],
+    [
+      "google-antigravity/antigravity-cli",
+      "google-labs-code/stitch-skills"
+    ],
+    [
+      "google-antigravity/antigravity-cli",
+      "firebase/agent-skills"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "google-gemini/gemini-skills"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "gemini-cli-extensions/workspace"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "gemini-cli-extensions/conductor"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "gemini-cli-extensions/security"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "gemini-cli-extensions/code-review"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "gemini-cli-extensions/jules"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "gemini-cli-extensions/ralph"
+    ],
+    [
+      "google-gemini/gemini-cli",
+      "google-github-actions/run-gemini-cli"
+    ],
+    [
+      "google/adk-python",
+      "a2aproject/A2A"
+    ],
+    [
+      "google/adk-python",
+      "a2aproject/a2a-python"
+    ],
+    [
+      "google/adk-python",
+      "GoogleCloudPlatform/agent-starter-pack"
+    ],
+    [
+      "google/adk-python",
+      "google/adk-recipes"
+    ],
+    [
+      "google/adk-python",
+      "googleapis/python-genai"
+    ],
+    [
+      "google/adk-python",
+      "googleapis/mcp-toolbox"
+    ],
+    [
+      "google/adk-js",
+      "googleapis/js-genai"
+    ],
+    [
+      "google/adk-go",
+      "googleapis/go-genai"
+    ],
+    [
+      "google/adk-java",
+      "googleapis/java-genai"
+    ],
+    [
+      "google-labs-code/design.md",
+      "google-labs-code/stitch-skills"
+    ],
+    [
+      "google-labs-code/stitch-skills",
+      "google-labs-code/stitch-sdk"
+    ],
+    [
+      "google/mantis",
+      "google/osv-scanner"
+    ],
+    [
+      "google/mantis",
+      "google/sec-gemini"
+    ],
+    [
+      "google/osv-scanner",
+      "google-github-actions/run-gemini-cli"
+    ],
+    [
+      "google-gemini/live-api-web-console",
+      "google-gemini/gemini-live-api-examples"
+    ],
+    [
+      "google-gemini/gemini-live-api-examples",
+      "googleapis/js-genai"
+    ],
+    [
+      "google-gemini/gemini-live-api-examples",
+      "google-gemini/genai-processors"
+    ],
+    [
+      "google-gemini/cookbook",
+      "google-gemini/gemini-skills"
+    ],
+    [
+      "google-gemini/cookbook",
+      "googleapis/python-genai"
+    ],
+    [
+      "google-gemini/demolab",
+      "google-gemini/gemini-api-cli"
+    ],
+    [
+      "google-gemini/gemini-managed-agents-templates",
+      "google-gemini/gemini-api-cli"
+    ],
+    [
+      "google-gemini/gemini-fullstack-langgraph-quickstart",
+      "googleapis/python-genai"
+    ],
+    [
+      "google-gemini/computer-use-preview",
+      "googleapis/python-genai"
+    ],
+    [
+      "genkit-ai/genkit",
+      "firebase/agent-skills"
+    ],
+    [
+      "genkit-ai/genkit",
+      "googleapis/mcp-toolbox"
+    ],
+    [
+      "a2aproject/A2A",
+      "a2aproject/a2a-python"
+    ],
+    [
+      "a2aproject/A2A",
+      "a2aproject/a2a-samples"
+    ],
+    [
+      "googleworkspace/cli",
+      "gemini-cli-extensions/workspace"
+    ],
+    [
+      "google/skills",
+      "google-gemini/gemini-skills"
+    ],
+    [
+      "google/skills",
+      "firebase/agent-skills"
+    ],
+    [
+      "google/adk-recipes",
+      "GoogleCloudPlatform/agent-starter-pack"
+    ]
+  ],
+  "newly_discovered": [
+    {
+      "full_name": "google/agent-workforce-toolkit",
+      "org": "google",
+      "name": "agent-workforce-toolkit",
+      "description": "A set of independent open-source tools for observing and governing AI agents on Google Cloud.",
+      "stars": 0,
+      "lang": "Python",
+      "pushed_at": "2026-12-31",
+      "created_at": "2026-12-18",
+      "url": "https://github.com/google/agent-workforce-toolkit"
+    },
+    {
+      "full_name": "GoogleCloudPlatform/data-analytics-migration-agent",
+      "org": "GoogleCloudPlatform",
+      "name": "data-analytics-migration-agent",
+      "description": "",
+      "stars": 1,
+      "lang": "Python",
+      "pushed_at": "2026-12-30",
+      "created_at": "2026-12-16",
+      "url": "https://github.com/GoogleCloudPlatform/data-analytics-migration-agent"
+    },
+    {
+      "full_name": "a2aproject/experimental-ext-elicitation",
+      "org": "a2aproject",
+      "name": "experimental-ext-elicitation",
+      "description": "Experimental A2A extension for task-scoped, stateful multi-item elicitations.",
+      "stars": 0,
+      "lang": "Multi",
+      "pushed_at": "2026-12-16",
+      "created_at": "2026-12-16",
+      "url": "https://github.com/a2aproject/experimental-ext-elicitation"
+    },
+    {
+      "full_name": "google/ambient-quality-agent",
+      "org": "google",
+      "name": "ambient-quality-agent",
+      "description": "",
+      "stars": 0,
+      "lang": "Multi",
+      "pushed_at": "2026-12-16",
+      "created_at": "2026-12-16",
+      "url": "https://github.com/google/ambient-quality-agent"
+    },
+    {
+      "full_name": "a2aproject/experimental-ext-collaborative-task",
+      "org": "a2aproject",
+      "name": "experimental-ext-collaborative-task",
+      "description": "The collaborative task extension for A2A. It defines how a relay entity can connect the tasks of multiple A2A agents so that each agent's output becomes input to its peers, enabling multi-agent collaboration without any agent needing to call another agent directly.",
+      "stars": 0,
+      "lang": "Multi",
+      "pushed_at": "2026-12-09",
+      "created_at": "2026-12-08",
+      "url": "https://github.com/a2aproject/experimental-ext-collaborative-task"
+    },
+    {
+      "full_name": "googleapis/swift-google-cloud-agentregistryendpoint-v1",
+      "org": "googleapis",
+      "name": "swift-google-cloud-agentregistryendpoint-v1",
+      "description": "Google Cloud Agent Registry Endpoint V1 Client Library for Swift",
+      "stars": 0,
+      "lang": "Swift",
+      "pushed_at": "2026-12-15",
+      "created_at": "2026-12-03",
+      "url": "https://github.com/googleapis/swift-google-cloud-agentregistryendpoint-v1"
+    },
+    {
+      "full_name": "googleapis/swift-google-cloud-agentregistry-v1",
+      "org": "googleapis",
+      "name": "swift-google-cloud-agentregistry-v1",
+      "description": "Google Cloud Agent Registry V1 Client Library for Swift",
+      "stars": 0,
+      "lang": "Swift",
+      "pushed_at": "2026-12-15",
+      "created_at": "2026-12-03",
+      "url": "https://github.com/googleapis/swift-google-cloud-agentregistry-v1"
+    },
+    {
+      "full_name": "googleapis/google-cloud-php-agentregistryendpoint",
+      "org": "googleapis",
+      "name": "google-cloud-php-agentregistryendpoint",
+      "description": "Google Cloud Agent Registry Endpoint Client for PHP",
+      "stars": 0,
+      "lang": "PHP",
+      "pushed_at": "2026-12-09",
+      "created_at": "2026-12-03",
+      "url": "https://github.com/googleapis/google-cloud-php-agentregistryendpoint"
+    },
+    {
+      "full_name": "a2aproject/polis",
+      "org": "a2aproject",
+      "name": "polis",
+      "description": "POLIS: POlicy Layer for the Internet of agentS. Governance for multi-agent systems",
+      "stars": 28,
+      "lang": "Rust",
+      "pushed_at": "2026-12-23",
+      "created_at": "2026-11-26",
+      "url": "https://github.com/a2aproject/polis"
+    },
+    {
+      "full_name": "a2aproject/agentbridge",
+      "org": "a2aproject",
+      "name": "agentbridge",
+      "description": "General-purpose agent interconnect over A2A",
+      "stars": 38,
+      "lang": "Rust",
+      "pushed_at": "2026-12-23",
+      "created_at": "2026-11-19",
+      "url": "https://github.com/a2aproject/agentbridge"
+    },
+    {
+      "full_name": "google-gemini/gemini-managed-agents-workshop",
+      "org": "google-gemini",
+      "name": "gemini-managed-agents-workshop",
+      "description": "AIE Code Summit 40-min Hands-On Workshop: Build a GitHub PR Reviewer with Gemini Managed Agents, Skills, Credentials API, and Remote MCP",
+      "stars": 17,
+      "lang": "HTML",
+      "pushed_at": "2026-11-11",
+      "created_at": "2026-11-09",
+      "url": "https://github.com/google-gemini/gemini-managed-agents-workshop"
+    },
+    {
+      "full_name": "a2aproject/agent-plugins",
+      "org": "a2aproject",
+      "name": "agent-plugins",
+      "description": "Agent Plugins related to the A2A Ecosystem",
+      "stars": 6,
+      "lang": "JavaScript",
+      "pushed_at": "2026-11-19",
+      "created_at": "2026-10-27",
+      "url": "https://github.com/a2aproject/agent-plugins"
+    }
+  ],
+  "pulse": {
+    "has_7d_history": false,
+    "has_30d_history": false,
+    "baseline_7d_date": null,
+    "baseline_30d_date": null,
+    "history_count": 1,
+    "rising_7d": [],
+    "rising_30d": [],
+    "latest_releases": [
+      {
+        "full_name": "google-antigravity/antigravity-cli",
+        "org": "google-antigravity",
+        "name": "1.6.7",
+        "layer": "foundation",
+        "tag": "1.6.7",
+        "published_at": "2026-12-31",
+        "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7"
+      },
+      {
+        "full_name": "google/osv-scanner",
+        "org": "google",
+        "name": "v2.8.1",
+        "layer": "security",
+        "tag": "v2.8.1",
+        "published_at": "2026-12-22",
+        "url": "https://github.com/google/osv-scanner/releases/tag/v2.8.1"
+      },
+      {
+        "full_name": "google/adk-go",
+        "org": "google",
+        "name": "v2.11.0",
+        "layer": "foundation",
+        "tag": "v2.11.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/google/adk-go/releases/tag/v2.11.0"
+      },
+      {
+        "full_name": "google/adk-java",
+        "org": "google",
+        "name": "v2.0.1",
+        "layer": "foundation",
+        "tag": "v2.0.1",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/google/adk-java/releases/tag/v2.0.1"
+      },
+      {
+        "full_name": "google/adk-js",
+        "org": "google",
+        "name": "integrations: v2.7.0",
+        "layer": "foundation",
+        "tag": "integrations-v2.7.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/google/adk-js/releases/tag/integrations-v2.7.0"
+      },
+      {
+        "full_name": "googleapis/go-genai",
+        "org": "googleapis",
+        "name": "v1.85.0",
+        "layer": "infra",
+        "tag": "v1.85.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/go-genai/releases/tag/v1.85.0"
+      },
+      {
+        "full_name": "googleapis/java-genai",
+        "org": "googleapis",
+        "name": "v2.12.0",
+        "layer": "infra",
+        "tag": "v2.12.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/java-genai/releases/tag/v2.12.0"
+      },
+      {
+        "full_name": "googleapis/js-genai",
+        "org": "googleapis",
+        "name": "v3.12.0",
+        "layer": "infra",
+        "tag": "v3.12.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/js-genai/releases/tag/v3.12.0"
+      },
+      {
+        "full_name": "googleapis/mcp-toolbox",
+        "org": "googleapis",
+        "name": "v1.21.0",
+        "layer": "infra",
+        "tag": "v1.21.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.21.0"
+      },
+      {
+        "full_name": "googleapis/python-genai",
+        "org": "googleapis",
+        "name": "v3.12.0",
+        "layer": "infra",
+        "tag": "v3.12.0",
+        "published_at": "2026-12-18",
+        "url": "https://github.com/googleapis/python-genai/releases/tag/v3.12.0"
+      },
+      {
+        "full_name": "google-gemini/gemini-api-cli",
+        "org": "google-gemini",
+        "name": "v0.8.0",
+        "layer": "infra",
+        "tag": "v0.8.0",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/google-gemini/gemini-api-cli/releases/tag/v0.8.0"
+      },
+      {
+        "full_name": "google-gemini/gemini-cli",
+        "org": "google-gemini",
+        "name": "Release v0.74.1",
+        "layer": "foundation",
+        "tag": "v0.74.1",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1"
+      },
+      {
+        "full_name": "google/adk-python",
+        "org": "google",
+        "name": "v2.17.1",
+        "layer": "foundation",
+        "tag": "v2.17.1",
+        "published_at": "2026-12-17",
+        "url": "https://github.com/google/adk-python/releases/tag/v2.17.1"
+      },
+      {
+        "full_name": "genkit-ai/genkit",
+        "org": "genkit-ai",
+        "name": "Genkit Go v1.15.0",
+        "layer": "foundation",
+        "tag": "go/v1.15.0",
+        "published_at": "2026-12-14",
+        "url": "https://github.com/genkit-ai/genkit/releases/tag/go/v1.15.0"
+      },
+      {
+        "full_name": "a2aproject/a2a-python",
+        "org": "a2aproject",
+        "name": "v1.4.1",
+        "layer": "infra",
+        "tag": "v1.4.1",
+        "published_at": "2026-12-08",
+        "url": "https://github.com/a2aproject/a2a-python/releases/tag/v1.4.1"
+      },
+      {
+        "full_name": "GoogleCloudPlatform/agent-starter-pack",
+        "org": "GoogleCloudPlatform",
+        "name": "v1.0.0",
+        "layer": "foundation",
+        "tag": "v1.0.0",
+        "published_at": "2026-11-15",
+        "url": "https://github.com/GoogleCloudPlatform/agent-starter-pack/releases/tag/v1.0.0"
+      }
+    ]
+  }
+}

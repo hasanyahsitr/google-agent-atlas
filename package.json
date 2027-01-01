@@ -1,0 +1,26 @@
+{
+  "name": "google-agent-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Independent live atlas, momentum radar, and architectural blueprint for Google's AI agent ecosystem.",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "validate:data": "node scripts/validate-data.mjs",
+    "sync:data": "node scripts/sync-data.mjs",
+    "sync:dry-run": "node scripts/sync-data.mjs --dry-run",
+    "copy:open-data": "node scripts/copy-open-data.mjs",
+    "build": "tsc --noEmit && node scripts/validate-data.mjs && vite build && node scripts/copy-open-data.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^22.0.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.0"
+  }
+}
