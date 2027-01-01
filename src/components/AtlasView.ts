@@ -356,7 +356,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       href: "https://github.com/sponsors/hasanyahsitr",
       target: "_blank",
       rel: "noopener noreferrer",
-      class: "text-[var(--accent)] hover:underline",
+      class: "inline-flex items-center min-h-[24px] text-[var(--accent)] hover:underline",
     },
     ["Sponsor"]
   );
@@ -366,16 +366,16 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
       href: "/data/latest.json",
       target: "_blank",
       rel: "noopener noreferrer",
-      class: "hover:text-[var(--ink)] transition-colors",
+      class: "inline-flex items-center min-h-[24px] hover:text-[var(--ink)] transition-colors",
     },
     ["Open JSON"]
   );
-  const creditDisclaimer = el("span", { class: "hidden sm:inline" });
+  const creditDisclaimer = el("span", { class: "hidden sm:inline-flex items-center min-h-[24px]" });
   const bottomLeft = el(
     "div",
     {
       class:
-        "absolute left-4 sm:left-6 bottom-4 sm:bottom-5 z-20 max-w-[340px] space-y-1.5 pointer-events-auto",
+        "absolute left-4 sm:left-6 bottom-3 sm:bottom-4 z-20 max-w-[380px] space-y-1 pointer-events-auto",
     },
     [
       el("div", {}, [taglineLine1, taglineLine2]),
@@ -392,7 +392,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
               href: "https://github.com/hasanyahsitr",
               target: "_blank",
               rel: "noopener noreferrer",
-              class: "text-[var(--mid)] hover:text-[var(--ink)] transition-colors font-medium",
+              class: "inline-flex items-center min-h-[24px] text-[var(--mid)] hover:text-[var(--ink)] transition-colors font-medium",
             },
             ["@hasanyahsitr"]
           ),
@@ -403,7 +403,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
               href: "https://github.com/hasanyahsitr/google-agent-atlas",
               target: "_blank",
               rel: "noopener noreferrer",
-              class: "hover:text-[var(--ink)] transition-colors",
+              class: "inline-flex items-center min-h-[24px] hover:text-[var(--ink)] transition-colors",
             },
             ["GitHub"]
           ),
@@ -414,7 +414,7 @@ export function createAtlasView(index: AtlasIndex, callbacks: AtlasViewCallbacks
               href: "https://hasanyahsi.com",
               target: "_blank",
               rel: "noopener noreferrer",
-              class: "hidden sm:inline hover:text-[var(--ink)] transition-colors",
+              class: "hidden sm:inline-flex items-center min-h-[24px] hover:text-[var(--ink)] transition-colors",
             },
             ["hasanyahsi.com"]
           ),
