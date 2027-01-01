@@ -26,6 +26,9 @@ const skills = String(manifest.stats.skills);
 const resources = Number(manifest.stats.resources).toLocaleString("en-US");
 const tools = String(manifest.stats.flagship_tools || latest.stats.repos + (manifest.featured_tools?.length || 0));
 
+const serifWoff = pathToFileURL(
+  path.join(rootDir, "node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2")
+).href;
 const geistWoff = pathToFileURL(
   path.join(rootDir, "node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
 ).href;
@@ -36,6 +39,7 @@ const geistMonoWoff = pathToFileURL(
   )
 ).href;
 const fontCss = `
+  @font-face { font-family: "Instrument Serif"; src: url("${serifWoff}") format("woff2"); font-weight: 400; font-display: block; }
   @font-face { font-family: "Geist Variable"; src: url("${geistWoff}") format("woff2"); font-weight: 100 900; font-display: block; }
   @font-face { font-family: "Geist Mono Variable"; src: url("${geistMonoWoff}") format("woff2"); font-weight: 100 900; font-display: block; }
 `;
@@ -69,7 +73,7 @@ const iconSvgUrl = pathToFileURL(path.join(publicDir, "favicon.svg")).href;
 const tmpIconHtml = path.join(rootDir, "scripts", ".icon.tmp.html");
 writeFileSync(
   tmpIconHtml,
-  `<!DOCTYPE html><html><body style="margin:0;padding:0;width:180px;height:180px;overflow:hidden;background:#050a0c"><img src="${iconSvgUrl}" width="180" height="180" style="display:block"/></body></html>`,
+  `<!DOCTYPE html><html><body style="margin:0;padding:0;width:180px;height:180px;overflow:hidden;background:#0c0f0e"><img src="${iconSvgUrl}" width="180" height="180" style="display:block"/></body></html>`,
   "utf8"
 );
 execFileSync(

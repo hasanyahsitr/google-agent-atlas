@@ -265,6 +265,21 @@ export interface Dictionary {
   buildersSearchPlaceholder: string;
   buildersCommitsUnit: string;
   buildersReposUnit: string;
+  trackLabels: [string, string, string, string];
+  modeTree: string;
+  modeAllMap: string;
+  modeLayers: string;
+  modeOrgs: string;
+  openInDrawer: string;
+  transferRoutes: string;
+  selectSkillHint: string;
+  searchResourcesShort: string;
+  matrixHoverHint: string;
+  matrixConnectedTo: string;
+  matrixHeading: string;
+  matrixSubtitle: string;
+  allMapHeading: string;
+  allMapSubtitle: string;
 }
 
 export const I18N: Record<Locale, Dictionary> = {
@@ -272,7 +287,7 @@ export const I18N: Record<Locale, Dictionary> = {
     skipToContent: "Skip to main content",
     docTitle: {
       atlas: "AI Skill Atlas — Free AI Courses, Skills & Agent Observatory",
-      stack: "Flagship Tools Ring & Blueprint — AI Skill Atlas",
+      stack: "Tools Architectural Matrix & Blueprint — AI Skill Atlas",
       builder: "Stack & Learning Path Builder — AI Skill Atlas",
       pulse: "Live Radar, Community & Builders — AI Skill Atlas",
     },
@@ -490,7 +505,7 @@ export const I18N: Record<Locale, Dictionary> = {
     connectedSectors: "Connected Layers",
     connectedOrgs: "Connected Orgs",
     connectedDisciplines: "Connected Disciplines",
-    stackRingMode: "Ring",
+    stackRingMode: "Matrix",
     stackGridMode: "Blueprint",
     stackLabelsOn: "Labels on",
     stackLabelsOff: "Labels",
@@ -556,12 +571,34 @@ export const I18N: Record<Locale, Dictionary> = {
     buildersSearchPlaceholder: "Search contributor login or repo...",
     buildersCommitsUnit: "commits",
     buildersReposUnit: "repos",
+    trackLabels: [
+      "I · Agentic Systems",
+      "II · Model Foundations",
+      "III · Production & Safety",
+      "IV · Applied & Physical AI",
+    ],
+    modeTree: "Skill Tree",
+    modeAllMap: "All 16 Map",
+    modeLayers: "Google Layers",
+    modeOrgs: "Google Orgs",
+    openInDrawer: "Pin in drawer",
+    transferRoutes: "Connected disciplines",
+    selectSkillHint: "Select any branch node to inspect verified free resources",
+    searchResourcesShort: "Filter this skill...",
+    matrixHoverHint: "Hover any tool to trace cross-layer connections",
+    matrixConnectedTo: "Connected to",
+    matrixHeading: "Tools Architectural Matrix",
+    matrixSubtitle:
+      "96 curated tools across Google, Claude, OpenAI, and open source — arranged across 5 architectural layers with live cross-layer dependency tracing.",
+    allMapHeading: "Full 16-Discipline Atlas",
+    allMapSubtitle:
+      "Bird's-eye view of all 4 tracks, 16 disciplines, and 72 clickable skills. Filter by ecosystem or click any branch to inspect resources.",
   },
   tr: {
     skipToContent: "Ana içeriğe geç",
     docTitle: {
       atlas: "AI Skill Atlas — Ücretsiz AI Kursları, Skill'ler ve Ajan Gözlemevi",
-      stack: "Öne Çıkan Araç Halkası — AI Skill Atlas",
+      stack: "Araçlar Mimari Matrisi — AI Skill Atlas",
       builder: "Stack & Öğrenme Yolu Oluşturucu — AI Skill Atlas",
       pulse: "Canlı Radar, Topluluk ve Katkıcılar — AI Skill Atlas",
     },
@@ -778,8 +815,8 @@ export const I18N: Record<Locale, Dictionary> = {
     connectedSectors: "Bağlı Katmanlar",
     connectedOrgs: "Bağlı Organizasyonlar",
     connectedDisciplines: "Bağlı Disiplinler",
-    stackRingMode: "Halka",
-    stackGridMode: "Liste",
+    stackRingMode: "Matris",
+    stackGridMode: "Şema",
     stackLabelsOn: "Etiket açık",
     stackLabelsOff: "Etiket",
     stackCenterTitle: "AI ARAÇ YIĞINI",
@@ -844,6 +881,28 @@ export const I18N: Record<Locale, Dictionary> = {
     buildersSearchPlaceholder: "Katkıcı veya repo ara...",
     buildersCommitsUnit: "commit",
     buildersReposUnit: "repo",
+    trackLabels: [
+      "I · Ajansal Sistemler",
+      "II · Model Temelleri",
+      "III · Üretim ve Güvenlik",
+      "IV · Uygulamalı ve Fiziksel AI",
+    ],
+    modeTree: "Beceri Ağacı",
+    modeAllMap: "16 Disiplin Haritası",
+    modeLayers: "Google Katmanları",
+    modeOrgs: "Google Kurumları",
+    openInDrawer: "Çekmecede sabitle",
+    transferRoutes: "Bağlı disiplinler",
+    selectSkillHint: "Doğrulanmış ücretsiz kaynakları görmek için bir beceri dalı seçin",
+    searchResourcesShort: "Bu beceride ara...",
+    matrixHoverHint: "Katmanlar arası bağlantıları görmek için bir aracın üzerine gelin",
+    matrixConnectedTo: "Bağlantılı:",
+    matrixHeading: "Araçlar Mimari Matrisi",
+    matrixSubtitle:
+      "Google, Claude, OpenAI ve açık kaynak genelinde 96 seçkin araç — canlı katmanlar arası bağımlılık izlemeli 5 mimari katman.",
+    allMapHeading: "16 Disiplinlik Tam Atlas",
+    allMapSubtitle:
+      "4 hat, 16 disiplin ve 72 tıklanabilir becerinin kuş bakışı haritası. Ekosisteme göre vurgulayın veya herhangi bir dala tıklayın.",
   },
 };
 

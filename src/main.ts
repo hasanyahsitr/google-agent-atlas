@@ -1,13 +1,17 @@
+import "@fontsource/instrument-serif/latin-400.css";
+import "@fontsource/instrument-serif/latin-ext-400.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/instrument-serif/latin-ext-400-italic.css";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "./styles/main.css";
 import manifestData from "../data/catalog/manifest.json";
 import latestData from "../data/latest.json";
 import { I18N } from "./data/i18n";
+import { LAYERS } from "./data/layers";
 import { createAtlasView, type ArchScope } from "./components/AtlasView";
 import { createBuilderView } from "./components/BuilderView";
 import { createCompareModal } from "./components/CompareModal";
-import { createCosmicBackdrop } from "./components/CosmicBackdrop";
 import { createFooter } from "./components/Footer";
 import { createHeader } from "./components/Header";
 import { createLayerStrip } from "./components/LayerStrip";
@@ -15,6 +19,7 @@ import { createPulseView } from "./components/PulseView";
 import { createRepoSidebar } from "./components/RepoSidebar";
 import { createSearchModal } from "./components/SearchModal";
 import { createStackView } from "./components/StackView";
+import { buildLayerStations } from "./lib/arch-math";
 import { buildAtlasIndex, computeKpis, filterRepos } from "./lib/atlas-index";
 import { el } from "./lib/dom";
 import {
@@ -129,8 +134,6 @@ function announce(message: string): void {
   }, 40);
 }
 
-const cosmicBackdrop = createCosmicBackdrop();
-
 const skipLink = el(
   "a",
   { id: "skip-link", href: "#main-content" },
@@ -242,9 +245,6 @@ function openSkill(
 
 const searchModal = createSearchModal(index, manifest, {
   onSelectRepo(fullName) {
-    if (state.view === "atlas" && state.scope !== "disciplines") {
-      atlasView.selectRepo(fullName, false);
-    }
     openRepo(fullName, "push");
   },
   onSelectOrg(org) {
@@ -271,9 +271,6 @@ const searchModal = createSearchModal(index, manifest, {
   onSelectBuilder(login) {
     const b = index.builderMap.get(login);
     if (b && b.repos[0]) {
-      if (state.view === "atlas" && state.scope !== "disciplines") {
-        atlasView.selectRepo(b.repos[0], false);
-      }
       openRepo(b.repos[0], "push");
     }
   },
@@ -286,7 +283,6 @@ const searchModal = createSearchModal(index, manifest, {
       renderChromeAndView();
     }
     atlasView.selectDiscipline(disciplineId);
-    repoSidebar.openDiscipline(disciplineId, state.locale, state.explored);
   },
   onSelectSkill(disciplineId, skillId) {
     openSkill(disciplineId, skillId, true);
@@ -310,7 +306,6 @@ const header = createHeader({
   onToggleTheme() {
     toggleColorScheme();
     requestAnimationFrame(() => {
-      cosmicBackdrop.redraw();
       atlasView.redraw();
       pulseView.redraw();
     });
@@ -342,14 +337,13 @@ const layerStrip = createLayerStrip(
 const atlasView = createAtlasView(index, manifest, {
   onOpenRepo: (name) => openRepo(name, "push"),
   onOpenStation(station, scope) {
-    if (scope === "disciplines" && station.discipline) {
-      repoSidebar.openDiscipline(station.discipline.id, state.locale, state.explored);
-    } else {
-      repoSidebar.openStation(station, scope, state.locale, state.explored);
-    }
+    repoSidebar.openStation(station, scope, state.locale, state.explored);
   },
   onOpenSkill(disciplineId, skillId) {
     openSkill(disciplineId, skillId, true);
+  },
+  onSelectSkillUrl(disciplineId, skillId) {
+    syncSkillUrlState(state.view, disciplineId, skillId, "replace");
   },
   onToggleExplored(key) {
     state.explored = toggleExplored(key);
@@ -413,7 +407,9 @@ const stackView = createStackView(index, {
   },
   onOpenRepo: (name) => openRepo(name, "push"),
   onOpenStation(station) {
-    repoSidebar.openStation(station, "layers", state.locale, state.explored);
+    const stations = buildLayerStations(index.dataset.repos, LAYERS, state.locale);
+    const full = stations.find((s) => s.id === station.id);
+    if (full) repoSidebar.openStation(full, "layers", state.locale, state.explored);
   },
   onOpenCompare() {
     if (repoSidebar.isOpen() && window.innerWidth < 1024) repoSidebar.close();
@@ -495,9 +491,9 @@ const contentShell = el(
   "div",
   {
     id: "content-shell",
-    class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[70px] pb-2 space-y-3 relative z-10 flex-1",
+    class: "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-5 pb-4 space-y-4 relative z-10 flex-1",
   },
-  [layerStrip.root, stackView.panel, builderView.panel, pulseView.panel]
+  [layerStrip.root, atlasView.panel, stackView.panel, builderView.panel, pulseView.panel]
 );
 
 const footerShell = el(
@@ -510,14 +506,13 @@ const footerShell = el(
 );
 
 const mainEl = el("main", { id: "main-content", class: "relative z-10 min-w-0 flex-1 flex flex-col" }, [
-  atlasView.panel,
   contentShell,
   footerShell,
 ]);
 
 const appRoot = document.getElementById("app");
 if (appRoot) {
-  appRoot.replaceChildren(skipLink, cosmicBackdrop.canvas, header.root, mainEl, liveRegion);
+  appRoot.replaceChildren(skipLink, header.root, mainEl, liveRegion);
 }
 document.body.append(tooltip, searchModal.dialog, compareModal.dialog, repoSidebar.scrim, repoSidebar.drawer);
 
@@ -549,33 +544,21 @@ function renderChromeAndView(): void {
 
   const isAtlas = state.view === "atlas";
   const isBuilder = state.view === "builder";
-  const isStackRing =
-    state.view === "stack" &&
-    stackView.getMode() === "ring" &&
-    (typeof window === "undefined" || window.innerWidth >= 768);
-  const fullBleedStage = isAtlas || isStackRing;
+  const isPulse = state.view === "pulse";
+  const isStackGrid = state.view === "stack" && stackView.getMode() === "grid";
 
   const orgFiltered =
     state.org === "all" ? dataset.repos : dataset.repos.filter((r) => r.org === state.org);
   const filtered = filterRepos(dataset.repos, state.layer, state.org);
 
-  if (isAtlas) {
-    contentShell.className = "max-w-[1440px] w-full mx-auto px-3 sm:px-6 h-0 overflow-hidden relative z-10";
-  } else if (isStackRing) {
-    contentShell.className = "w-full min-h-[100dvh] relative z-10 flex-1";
-  } else {
-    contentShell.className =
-      "max-w-[1440px] w-full mx-auto px-3 sm:px-6 pt-[68px] sm:pt-[76px] pb-2 space-y-3 relative z-10 flex-1";
-  }
-
-  layerStrip.root.hidden = fullBleedStage || isBuilder;
-  footerShell.hidden = fullBleedStage;
+  layerStrip.root.hidden = !(isPulse || isStackGrid);
+  footerShell.hidden = false;
 
   header.update({
     locale: state.locale,
     view: state.view,
     scope: state.scope,
-    transparent: fullBleedStage,
+    transparent: false,
   });
 
   layerStrip.update({
@@ -606,7 +589,7 @@ function renderChromeAndView(): void {
     view: state.view,
     snapshotDate: dataset.snapshot_date,
     exploredCount: getValidExploredCount(),
-    kpis: computeKpis(fullBleedStage || isBuilder ? dataset.repos : filtered, dataset.snapshot_date),
+    kpis: computeKpis(isAtlas || isBuilder ? dataset.repos : filtered, dataset.snapshot_date),
   });
 }
 
@@ -633,7 +616,7 @@ window.addEventListener("popstate", () => {
   }
 });
 
-// Keyboard shortcuts: Cmd/Ctrl+K, F, /, plus Arrow/Home/End wheel rotation on Atlas
+// Keyboard shortcuts: Cmd/Ctrl+K, F, /, plus Arrow/Home/End discipline stepping on Atlas
 document.addEventListener("keydown", (e) => {
   const active = document.activeElement;
   const typing = ["INPUT", "TEXTAREA", "SELECT"].includes(active?.tagName ?? "");
@@ -659,7 +642,6 @@ document.addEventListener("keydown", (e) => {
     return;
   }
 
-  // Allow wheel keyboard stepping on Atlas even when docked drawer is open on desktop
   const modalDrawer = repoSidebar.isOpen() && window.innerWidth < 1024;
   if (state.view === "atlas" && !inTablist && !modalDrawer && !e.metaKey && !e.ctrlKey && !e.altKey) {
     if (e.key === "ArrowLeft") {
@@ -681,7 +663,6 @@ document.addEventListener("keydown", (e) => {
 // Cross-tab sync for theme, explored progress, and locale
 subscribeThemeChanges(() => {
   requestAnimationFrame(() => {
-    cosmicBackdrop.redraw();
     atlasView.redraw();
     pulseView.redraw();
   });
@@ -700,15 +681,6 @@ window.addEventListener("storage", (e) => {
     repoSidebar.refresh(state.locale, state.explored);
   }
 });
-
-// Keep header/footer chrome aligned across desktop/mobile breakpoint transitions in Stack view
-window.addEventListener(
-  "resize",
-  () => {
-    if (state.view === "stack") renderChromeAndView();
-  },
-  { passive: true }
-);
 
 renderChromeAndView();
 

@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -10,51 +11,73 @@
 
   --in-oklab: ;
 
-  /* Zümrüt Aurora — deep nocturnal emerald-teal dark palette (default dark) */
-  --space-dark: #050a0c;
-  --panel-dark: rgba(10, 19, 22, 0.88);
-  --panel-solid-dark: #0a1316;
-  --card-dark: rgba(12, 23, 27, 0.78);
-  --card-hover-dark: rgba(18, 33, 38, 0.92);
-  --subtle-dark: rgba(235, 255, 248, 0.045);
-  --ink-dark: #f3faf7;
-  --mid-dark: #b8ccc6;
-  --muted-dark: #839a94;
-  --line-dark: rgba(220, 255, 244, 0.13);
-  --line-soft-dark: rgba(220, 255, 244, 0.075);
-  --line-highlight-dark: rgba(235, 255, 248, 0.11);
-  --accent-dark: #34d399;
-  --accent-hover-dark: #5eead4;
-  --accent-soft-dark: rgba(52, 211, 153, 0.13);
-  --accent-border-dark: rgba(52, 211, 153, 0.44);
-  --accent-ink-dark: #041510;
-  --scrim-dark: rgba(2, 7, 9, 0.64);
-  --backdrop-dark: rgba(2, 7, 9, 0.78);
-  --drawer-shadow-dark: -24px 0 64px rgba(0, 0, 0, 0.58);
-  --hud-shadow-dark: 0 8px 28px rgba(0, 0, 0, 0.34);
+  /* Architectural Editorial Atlas — Matte Charcoal-Pine Dark (default) */
+  --space-dark: #0c0f0e;
+  --panel-dark: rgba(18, 23, 22, 0.94);
+  --panel-solid-dark: #121716;
+  --card-dark: #141a18;
+  --card-hover-dark: #19211e;
+  --subtle-dark: rgba(243, 240, 232, 0.05);
+  --ink-dark: #f3f0e8;
+  --mid-dark: #c2c0b6;
+  --muted-dark: #949488;
+  --line-dark: rgba(243, 240, 232, 0.16);
+  --line-soft-dark: rgba(243, 240, 232, 0.095);
+  --line-highlight-dark: rgba(243, 240, 232, 0.06);
+  --accent-dark: #2ecc94;
+  --accent-hover-dark: #53d9aa;
+  --accent-soft-dark: rgba(46, 204, 148, 0.13);
+  --accent-border-dark: rgba(46, 204, 148, 0.48);
+  --accent-ink-dark: #051610;
+  --brass-dark: #d4a259;
+  --brass-soft-dark: rgba(212, 162, 89, 0.14);
+  --brass-border-dark: rgba(212, 162, 89, 0.48);
+  --scrim-dark: rgba(5, 8, 7, 0.68);
+  --backdrop-dark: rgba(5, 8, 7, 0.78);
+  --drawer-shadow-dark: -18px 0 48px rgba(0, 0, 0, 0.46);
+  --hud-shadow-dark: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --dot-dark: rgba(243, 240, 232, 0.065);
 
-  /* Archival Forest-Emerald optional light theme */
-  --space-light: #f5f7f4;
-  --panel-light: rgba(245, 247, 244, 0.94);
-  --panel-solid-light: #fcfdfb;
-  --card-light: #fcfdfb;
+  /* Resource-kind architectural coding (dark) */
+  --kind-course-dark: #d4a259;
+  --kind-skill-dark: #2ecc94;
+  --kind-docs-dark: #58a6c4;
+  --kind-repo-dark: #b6b4a8;
+  --kind-paper-dark: #8e9e97;
+
+  /* Warm Archival Museum Paper Light */
+  --space-light: #f4f1ea;
+  --panel-light: rgba(251, 249, 244, 0.96);
+  --panel-solid-light: #fbf9f4;
+  --card-light: #fbf9f4;
   --card-hover-light: #ffffff;
-  --subtle-light: rgba(12, 18, 16, 0.045);
-  --ink-light: #0c1210;
-  --mid-light: #293632;
-  --muted-light: #52615c;
-  --line-light: rgba(12, 18, 16, 0.22);
-  --line-soft-light: rgba(12, 18, 16, 0.13);
-  --line-highlight-light: rgba(255, 255, 255, 0.92);
+  --subtle-light: rgba(17, 24, 21, 0.045);
+  --ink-light: #111815;
+  --mid-light: #35403b;
+  --muted-light: #55615c;
+  --line-light: rgba(17, 24, 21, 0.2);
+  --line-soft-light: rgba(17, 24, 21, 0.11);
+  --line-highlight-light: rgba(255, 255, 255, 0.85);
   --accent-light: #0d6e52;
   --accent-hover-light: #09523d;
-  --accent-soft-light: rgba(13, 110, 82, 0.09);
-  --accent-border-light: rgba(13, 110, 82, 0.42);
+  --accent-soft-light: rgba(13, 110, 82, 0.1);
+  --accent-border-light: rgba(13, 110, 82, 0.45);
   --accent-ink-light: #ffffff;
-  --scrim-light: rgba(12, 18, 16, 0.28);
-  --backdrop-light: rgba(12, 18, 16, 0.34);
-  --drawer-shadow-light: -16px 0 48px rgba(12, 18, 16, 0.14);
-  --hud-shadow-light: 0 6px 20px rgba(12, 18, 16, 0.06);
+  --brass-light: #8f5f1d;
+  --brass-soft-light: rgba(143, 95, 29, 0.1);
+  --brass-border-light: rgba(143, 95, 29, 0.44);
+  --scrim-light: rgba(17, 24, 21, 0.28);
+  --backdrop-light: rgba(17, 24, 21, 0.34);
+  --drawer-shadow-light: -12px 0 38px rgba(17, 24, 21, 0.14);
+  --hud-shadow-light: 0 4px 16px rgba(17, 24, 21, 0.06);
+  --dot-light: rgba(17, 24, 21, 0.08);
+
+  /* Resource-kind architectural coding (light) */
+  --kind-course-light: #8f5f1d;
+  --kind-skill-light: #0d6e52;
+  --kind-docs-light: #1e627d;
+  --kind-repo-light: #44524b;
+  --kind-paper-light: #636c67;
 
   /* Active bindings (default dark) */
   --bg: var(--space-dark);
@@ -74,13 +97,22 @@
   --accent-soft: var(--accent-soft-dark);
   --accent-border: var(--accent-border-dark);
   --accent-ink: var(--accent-ink-dark);
+  --brass: var(--brass-dark);
+  --brass-soft: var(--brass-soft-dark);
+  --brass-border: var(--brass-border-dark);
   --scrim: var(--scrim-dark);
   --backdrop: var(--backdrop-dark);
   --drawer-shadow: var(--drawer-shadow-dark);
   --hud-shadow: var(--hud-shadow-dark);
+  --dot-ink: var(--dot-dark);
+  --kind-course: var(--kind-course-dark);
+  --kind-skill: var(--kind-skill-dark);
+  --kind-docs: var(--kind-docs-dark);
+  --kind-repo: var(--kind-repo-dark);
+  --kind-paper: var(--kind-paper-dark);
 
-  --scrollbar-track: #050a0c;
-  --scrollbar-thumb: #1d3834;
+  --scrollbar-track: #0c0f0e;
+  --scrollbar-thumb: #2b3532;
 
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
@@ -101,13 +133,22 @@
     --accent-soft: var(--accent-soft-light);
     --accent-border: var(--accent-border-light);
     --accent-ink: var(--accent-ink-light);
+    --brass: var(--brass-light);
+    --brass-soft: var(--brass-soft-light);
+    --brass-border: var(--brass-border-light);
     --scrim: var(--scrim-light);
     --backdrop: var(--backdrop-light);
     --drawer-shadow: var(--drawer-shadow-light);
     --hud-shadow: var(--hud-shadow-light);
+    --dot-ink: var(--dot-light);
+    --kind-course: var(--kind-course-light);
+    --kind-skill: var(--kind-skill-light);
+    --kind-docs: var(--kind-docs-light);
+    --kind-repo: var(--kind-repo-light);
+    --kind-paper: var(--kind-paper-light);
 
-    --scrollbar-track: #e6ece7;
-    --scrollbar-thumb: #80948c;
+    --scrollbar-track: #e8e3d8;
+    --scrollbar-thumb: #959a92;
   }
 
   accent-color: var(--accent);
@@ -144,7 +185,19 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+/* Subtle paper/drafting background grain — zero starfield */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
 }
 
 h1,
@@ -157,21 +210,6 @@ p {
   text-wrap: pretty;
 }
 
-/* Fine photographic grain for cosmic depth */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 220px 220px;
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) body::after {
-  opacity: 0.014;
-}
-
 /* Skip to main content link */
 #skip-link {
   position: fixed;
@@ -179,7 +217,7 @@ body::after {
   left: 12px;
   z-index: 60;
   padding: 8px 14px;
-  border-radius: 9999px;
+  border-radius: 6px;
   background-color: var(--accent);
   color: var(--accent-ink);
   font-size: 0.75rem;
@@ -192,71 +230,206 @@ body::after {
   transform: translateY(0);
 }
 
+/* Editorial Serif display headline scale (Instrument Serif) */
+.font-editorial {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
 /* Tight-tracked neo-grotesk display scale */
 .font-display {
   font-family: var(--font-sans);
-  letter-spacing: -0.04em;
-  line-height: 1.04;
+  letter-spacing: -0.035em;
+  line-height: 1.06;
   font-weight: 600;
   text-wrap: balance;
 }
 
-/* Glass HUD surfaces */
+/* Matte architectural surfaces */
 .hud-bar {
   background-color: var(--panel);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: inset 0 1px 0 var(--line-highlight), var(--hud-shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-.header-floating {
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
-.header-docked {
-  background-color: var(--bg);
-  border-bottom: 1px solid var(--border-subtle);
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  border-radius: 8px;
+  box-shadow: var(--hud-shadow);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
 .glass-pill {
-  background-color: rgba(10, 19, 22, 0.64);
+  background-color: var(--card);
   border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .glass-pill {
-  background-color: rgba(252, 253, 251, 0.88);
 }
 
 .matte-card {
   background-color: var(--card);
   border: 1px solid var(--border-subtle);
-  border-radius: 14px;
+  border-radius: 10px;
   box-shadow: inset 0 1px 0 var(--line-highlight);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
 }
 
 .spec-card {
   background-color: var(--card);
   border: 1px solid var(--border-subtle);
-  border-radius: 12px;
-  box-shadow: inset 0 1px 0 var(--line-highlight);
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
+  border-radius: 10px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 .spec-card:hover {
   background-color: var(--card-hover);
   border-color: var(--accent-border);
 }
-@media (prefers-reduced-motion: no-preference) {
-  .spec-card:hover {
-    transform: translateY(-1px);
+
+/* Tactile architectural drafting surface for the interactive Branching Skill Tree */
+.drafting-surface {
+  background-color: var(--panel-solid);
+  background-image: radial-gradient(var(--dot-ink) 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Container-query stages (Modern Web Guidance: size-aware-styling) */
+.atlas-stage {
+  container-type: inline-size;
+  container-name: atlas-stage;
+}
+
+.tree-diagram-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.tree-svg-layer {
+  display: none;
+}
+
+@media (min-width: 960px) {
+  .tree-diagram-layout {
+    display: grid;
+    grid-template-columns: 214px minmax(0, 1fr);
+    gap: 2.75rem;
+    align-items: center;
   }
+  .tree-svg-layer {
+    display: block;
+  }
+}
+
+@supports (container-type: inline-size) {
+  @media (min-width: 960px) {
+    .tree-diagram-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .tree-svg-layer {
+      display: none;
+    }
+  }
+
+  @container atlas-stage (min-width: 680px) {
+    .tree-diagram-layout {
+      display: grid;
+      grid-template-columns: 214px minmax(0, 1fr);
+      gap: 2.75rem;
+      align-items: center;
+    }
+    .tree-svg-layer {
+      display: block;
+    }
+  }
+}
+
+.tool-matrix-stage {
+  container-type: inline-size;
+  container-name: tool-matrix;
+}
+
+.tool-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 0.5rem;
+}
+
+@supports (container-type: inline-size) {
+  @container tool-matrix (min-width: 640px) {
+    .tool-matrix-grid {
+      grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+      gap: 0.625rem;
+    }
+  }
+}
+
+/* Tactile square-monogram tool tiles inside 5-layer Architectural Matrix */
+.matrix-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.72rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--panel-solid);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease, opacity 0.16s ease;
+}
+.matrix-tile:hover,
+.matrix-tile:focus-visible {
+  background-color: var(--card-hover);
+  border-color: var(--accent-border);
+}
+.matrix-tile.is-origin {
+  background-color: var(--card-hover);
+  border-color: var(--brass);
+  box-shadow: 0 0 0 1px var(--brass-border);
+}
+.matrix-tile.is-linked {
+  background-color: var(--card-hover);
+  border-color: var(--accent);
+}
+.matrix-tile.is-dimmed {
+  opacity: 0.34;
+}
+
+/* Opt-in branch flow animation for the selected skill connector */
+@media (prefers-reduced-motion: no-preference) {
+  .branch-edge-active {
+    stroke-dasharray: 6 5;
+    animation: branch-flow 1.4s linear infinite;
+  }
+}
+@keyframes branch-flow {
+  from {
+    stroke-dashoffset: 22;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Skill node plates inside the Branching Skill Tree */
+.skill-branch-node {
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--card);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.skill-branch-node:hover {
+  border-color: var(--border);
+  background-color: var(--card-hover);
+}
+.skill-branch-node.is-selected {
+  border-color: var(--brass);
+  background-color: var(--card-hover);
+  box-shadow: inset 3px 0 0 var(--brass);
+}
+.skill-branch-node.is-mastered:not(.is-selected) {
+  border-color: var(--accent-border);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 /* Focus indicators — WCAG 2.1 AA */
@@ -265,183 +438,55 @@ body::after {
   outline-offset: 2px;
 }
 
-/* Pill-style view switcher with solid emerald active pill */
+/* Flat underlined masthead tablist (zero pill-capsule look) */
 #view-tablist {
   display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background-color: rgba(10, 19, 22, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) #view-tablist {
-  background-color: rgba(252, 253, 251, 0.88);
+  align-items: stretch;
+  gap: 0.125rem;
 }
 
 #view-tablist [role="tab"] {
-  border-radius: 7px;
-  transition: background-color 0.16s ease, color 0.16s ease;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  transition: color 0.14s ease, border-color 0.14s ease;
 }
-
+#view-tablist [role="tab"]:hover {
+  color: var(--ink);
+}
 #view-tablist [role="tab"][aria-selected="true"] {
-  background-color: var(--accent);
-  color: var(--accent-ink);
+  color: var(--ink);
   font-weight: 600;
+  border-bottom-color: var(--accent);
 }
 
 @media (forced-colors: active) {
   #view-tablist [role="tab"][aria-selected="true"] {
-    background-color: Highlight;
-    color: HighlightText;
+    border-bottom-color: Highlight;
+    color: Highlight;
   }
-}
-
-/* Giant flanking snapshot year numerals */
-.year-flank {
-  pointer-events: none;
-  user-select: none;
-  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1), transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  opacity: 0.96;
-}
-.year-flank.is-hidden {
-  opacity: 0;
-  transform: scale(0.94);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .year-flank {
-  opacity: 0.24;
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .year-flank.is-hidden {
-  opacity: 0;
-}
-
-/* Upper hero repo pills with emerald star counts */
-.repo-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.42rem 0.78rem;
-  min-height: 2rem;
-  border-radius: 8px;
-  border: 1px solid rgba(220, 255, 244, 0.13);
-  background-color: rgba(10, 19, 22, 0.68);
-  color: var(--ink);
-  font-size: 0.78rem;
-  line-height: 1;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.16s ease;
-}
-.repo-pill:hover {
-  border-color: var(--accent-border);
-  background-color: rgba(18, 33, 38, 0.9);
-}
-.repo-pill.is-active {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-  box-shadow: 0 0 0 1px rgba(52, 211, 153, 0.24), 0 0 22px rgba(52, 211, 153, 0.18);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .repo-pill {
-  border-color: var(--border);
-  background-color: rgba(252, 253, 251, 0.9);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .repo-pill:hover {
-  border-color: var(--accent-border);
-  background-color: #ffffff;
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .repo-pill.is-active {
-  border-color: var(--accent);
-  background-color: var(--accent-soft);
-  box-shadow: 0 0 0 1px rgba(13, 110, 82, 0.18);
+  .skill-branch-node.is-selected,
+  .matrix-tile.is-origin {
+    outline: 2px solid Highlight;
+  }
 }
 
 /* Smooth horizontal split-view shift when docked right drawer opens on desktop */
 .stage-split-shift {
-  transition: padding-right 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: padding-right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 @media (min-width: 1024px) {
   .stage-split-shift.has-drawer {
     padding-right: 420px;
   }
-  header.stage-split-shift.has-drawer {
-    padding-right: calc(420px + 1.5rem);
-  }
-  header.stage-split-shift.has-drawer .header-center-brand {
-    display: none;
-  }
-}
-@media (min-width: 1280px) {
-  header.stage-split-shift.has-drawer .header-center-brand {
-    display: flex;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage-split-shift,
-  .year-flank {
+  .stage-split-shift {
     transition: none;
-  }
-}
-
-/* Horizon wheel canvas interaction cursors */
-#horizon-wheel-canvas {
-  cursor: grab;
-  touch-action: pan-y;
-}
-#horizon-wheel-canvas.is-dragging {
-  cursor: grabbing;
-}
-#horizon-wheel-canvas.is-hovering {
-  cursor: pointer;
-}
-
-/* Concentric 3-ring Stack view circular badges */
-.ring-badge {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  border: 1px solid rgba(220, 255, 244, 0.16);
-  background: radial-gradient(circle at 32% 28%, rgba(20, 42, 46, 0.95), rgba(10, 19, 22, 0.92));
-  color: var(--ink);
-  cursor: pointer;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(235, 255, 248, 0.12);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-}
-.ring-badge:hover,
-.ring-badge.is-active {
-  border-color: var(--accent);
-  color: var(--accent);
-  transform: translate(-50%, -50%) scale(1.16);
-  z-index: 12;
-  box-shadow: 0 0 0 1px var(--accent-border), 0 0 26px rgba(52, 211, 153, 0.28), 0 10px 26px rgba(0, 0, 0, 0.48);
-}
-.ring-badge.is-dimmed {
-  opacity: 0.18;
-  transform: translate(-50%, -50%) scale(0.92);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .ring-badge {
-  border-color: rgba(12, 18, 16, 0.18);
-  background: radial-gradient(circle at 32% 28%, #ffffff, #edf2ee);
-  box-shadow: 0 6px 18px rgba(12, 18, 16, 0.08);
-}
-:root:has(> head > meta[name="color-scheme"][content="light"]) .ring-badge:hover,
-:root:has(> head > meta[name="color-scheme"][content="light"]) .ring-badge.is-active {
-  box-shadow: 0 0 0 1px var(--accent-border), 0 8px 22px rgba(13, 110, 82, 0.14);
-}
-@media (prefers-reduced-motion: reduce) {
-  .ring-badge {
-    transition: opacity 0.12s ease, border-color 0.12s ease;
-  }
-  .ring-badge:hover,
-  .ring-badge.is-active {
-    transform: translate(-50%, -50%);
   }
 }
 
@@ -467,7 +512,7 @@ body::after {
 
 @media (max-width: 767px) {
   .scroll-fade-x {
-    padding-right: 20px;
+    padding-right: 18px;
     -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
     mask-image: linear-gradient(to right, #000 88%, transparent 100%);
   }
@@ -486,8 +531,8 @@ body::after {
   inset: 0;
   z-index: 44;
   background-color: var(--scrim);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.2s ease;
@@ -518,7 +563,7 @@ body::after {
   flex-direction: column;
   transform: translateX(100%);
   visibility: hidden;
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.28s;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s;
   overscroll-behavior: contain;
 }
 .sidebar-drawer.is-open {
@@ -539,7 +584,7 @@ body::after {
   }
 }
 
-/* Native Modal Dialog (used for ⌘K / F global search) */
+/* Native Modal Dialog */
 dialog:modal {
   overscroll-behavior: contain;
 }
@@ -547,10 +592,10 @@ dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
   background-color: rgba(0, 0, 0, 0);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   transition-property: background-color, display, overlay;
-  transition-duration: 0.2s;
+  transition-duration: 0.18s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 }
@@ -561,15 +606,15 @@ dialog {
   color: var(--ink);
   background-color: var(--panel-solid);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: inset 0 1px 0 var(--line-highlight), 0 24px 72px rgba(0, 0, 0, 0.48);
+  border-radius: 10px;
+  box-shadow: 0 22px 64px rgba(0, 0, 0, 0.44);
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 0.2s;
+  transition-duration: 0.18s;
   transition-timing-function: ease-out;
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: scale(0.98) translateY(6px);
+    transform: scale(0.985) translateY(5px);
   }
   @media (prefers-reduced-motion: reduce) {
     transition-duration: 0.1s;
@@ -592,7 +637,7 @@ dialog[open]:where(:not([data-closing])) {
     transform: scale(1) translateY(0);
 
     @starting-style {
-      transform: scale(0.98) translateY(6px);
+      transform: scale(0.985) translateY(5px);
     }
   }
 }
@@ -623,7 +668,7 @@ dialog[open]:where(:not([data-closing]))::backdrop {
   }
 }
 
-/* Defer layout/paint for off-screen resource cards inside paginated Skill Library drawers (applied ONLY at index >= 8) */
+/* Defer layout/paint for off-screen resource cards inside paginated Skill Library lists (applied ONLY at index >= 8) */
 .deferred-resource-card {
   content-visibility: auto;
   contain-intrinsic-size: auto none auto 92px;
@@ -634,4 +679,3 @@ dialog[open]:where(:not([data-closing]))::backdrop {
     contain: layout style paint;
   }
 }
-

@@ -1,21 +1,27 @@
-import { getCuratorNote } from "../data/field-notes";
-import { I18N, daysSince, formatCompact, formatNumber } from "../data/i18n";
+import { I18N, formatCompact, formatNumber } from "../data/i18n";
 import { LAYERS } from "../data/layers";
 import {
-  ZENITH_ANGLE,
-  buildDisciplineStations,
   buildLayerStations,
   buildOrgStations,
   modIndex,
-  wrappedDelta,
   type ArchStation,
 } from "../lib/arch-math";
-import { type AtlasIndex } from "../lib/atlas-index";
+import { foldSearch, safeExternalUrl, type AtlasIndex } from "../lib/atlas-index";
+import { loadDisciplineShard } from "../lib/catalog-loader";
 import { clearChildren, el, svgIcon } from "../lib/dom";
-import { getCanvasPalette } from "../lib/theme";
-import type { CatalogManifest, LayerId, Locale, RepoRecord, SkillManifest } from "../types/atlas";
+import type {
+  CatalogManifest,
+  CatalogResource,
+  DisciplineManifest,
+  EcosystemId,
+  LayerId,
+  Locale,
+  ResourceKind,
+  SkillLevel,
+  SkillManifest,
+} from "../types/atlas";
 
-export type ArchScope = "disciplines" | "layers" | "orgs";
+export type ArchScope = "disciplines" | "allmap" | "layers" | "orgs";
 
 export interface AtlasViewState {
   locale: Locale;
@@ -25,9 +31,10 @@ export interface AtlasViewState {
 
 export interface AtlasViewCallbacks {
   onOpenRepo: (fullName: string) => void;
-  onOpenStation: (station: ArchStation, scope: ArchScope) => void;
+  onOpenStation: (station: ArchStation, scope: "layers" | "orgs") => void;
   onOpenSkill: (disciplineId: string, skillId: string) => void;
-  onToggleExplored: (fullName: string) => Set<string>;
+  onSelectSkillUrl?: (disciplineId: string, skillId: string) => void;
+  onToggleExplored: (key: string) => Set<string>;
   onOpenSearch: () => void;
   onOpenStackLayer: (layer: LayerId) => void;
   onClearExplored: () => void;
@@ -50,201 +57,99 @@ export interface AtlasViewRefs {
   goEdge: (edge: "first" | "last") => void;
 }
 
-interface BarHit {
-  repo?: RepoRecord;
-  skill?: SkillManifest;
-  disciplineId?: string;
-  stationIdx: number;
-  x: number;
-  y: number;
-  angle: number;
-  radius: number;
-  barCount: number;
+const TRACK_GROUPS: string[][] = [
+  ["agent-engineering", "ai-coding-agents", "agent-skills-protocols", "prompt-context"],
+  ["rag-knowledge", "llm-foundations", "fine-tuning-rl", "local-edge-ai"],
+  ["voice-multimodal", "evals-safety", "cloud-mlops", "ui-design-frontend"],
+  ["data-automation", "robotics-physical", "finance-quant", "professions-career"],
+];
+
+const KIND_ORDER: ResourceKind[] = ["course", "skill", "docs", "repo", "paper"];
+const KIND_VAR: Record<ResourceKind, string> = {
+  course: "var(--kind-course)",
+  skill: "var(--kind-skill)",
+  docs: "var(--kind-docs)",
+  repo: "var(--kind-repo)",
+  paper: "var(--kind-paper)",
+};
+
+const PAGE_SIZE = 40;
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function getTrackIndex(disciplineId: string): number {
+  for (let i = 0; i < TRACK_GROUPS.length; i++) {
+    if (TRACK_GROUPS[i].includes(disciplineId)) return i;
+  }
+  return 0;
 }
 
-interface StationHit {
-  idx: number;
-  station: ArchStation;
-  orbX: number;
-  orbY: number;
-  labelX: number;
-  labelY: number;
-  angle: number;
-  isActive: boolean;
+function pad2(n: number): string {
+  return String(n).padStart(2, "0");
 }
 
-interface DustPoint {
-  a: number;
-  rNorm: number;
-  s: number;
-  al: number;
+function makeKindLabel(kind: ResourceKind, locale: Locale): string {
+  const t = I18N[locale];
+  return kind === "course"
+    ? t.kindCourse
+    : kind === "skill"
+      ? t.kindSkill
+      : kind === "docs"
+        ? t.kindDocs
+        : kind === "repo"
+          ? t.kindRepo
+          : t.kindPaper;
 }
 
-function createDomeDust(count: number): DustPoint[] {
-  let seed = 42071;
-  const rand = () => {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    return seed / 4294967296;
+function makeEcoLabel(eco: EcosystemId, locale: Locale): string {
+  const t = I18N[locale];
+  return eco === "google"
+    ? t.ecoGoogle
+    : eco === "claude"
+      ? t.ecoClaude
+      : eco === "openai"
+        ? t.ecoOpenai
+        : t.ecoOpen;
+}
+
+function makeLevelLabel(level: SkillLevel, locale: Locale): string {
+  const t = I18N[locale];
+  return level === "beginner"
+    ? t.levelBeginner
+    : level === "intermediate"
+      ? t.levelIntermediate
+      : t.levelAdvanced;
+}
+
+function buildKindBreakdownBar(skill: SkillManifest, locale: Locale): { bar: HTMLElement; caption: string } {
+  const total = Math.max(1, skill.resource_count);
+  const segs: HTMLElement[] = [];
+  const parts: string[] = [];
+
+  for (const kind of KIND_ORDER) {
+    const count = skill.kinds[kind] ?? 0;
+    if (count <= 0) continue;
+    const pct = (count / total) * 100;
+    segs.push(
+      el("div", {
+        style: `width:${pct.toFixed(2)}%;background:${KIND_VAR[kind]};`,
+        class: "h-full first:rounded-l-sm last:rounded-r-sm",
+        title: `${makeKindLabel(kind, locale)}: ${count}`,
+      })
+    );
+    if (parts.length < 3) parts.push(`${count} ${makeKindLabel(kind, locale).toLowerCase()}`);
+  }
+
+  return {
+    bar: el(
+      "div",
+      {
+        class: "flex h-1.5 w-full overflow-hidden rounded-sm bg-[var(--subtle)]",
+        "aria-hidden": "true",
+      },
+      segs
+    ),
+    caption: parts.join(" · "),
   };
-  return Array.from({ length: count }, () => ({
-    a: -Math.PI * 0.98 + rand() * Math.PI * 0.96,
-    rNorm: 0.56 + rand() * 0.43,
-    s: 0.5 + rand() * 1.15,
-    al: 0.06 + rand() * 0.22,
-  }));
-}
-
-function buildYearSvg(digits: string, variant: "left" | "right"): SVGSVGElement {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("viewBox", "0 0 218 152");
-  svg.setAttribute("aria-hidden", "true");
-  svg.setAttribute("class", "w-[clamp(130px,15.5vw,238px)] h-auto overflow-visible");
-
-  const gradId = `year-grad-${variant}`;
-  const clipId = `year-clip-${variant}`;
-
-  const defs = document.createElementNS(ns, "defs");
-  const grad = document.createElementNS(ns, "linearGradient");
-  grad.setAttribute("id", gradId);
-  grad.setAttribute("x1", "0%");
-  grad.setAttribute("y1", "0%");
-  grad.setAttribute("x2", "0%");
-  grad.setAttribute("y2", "100%");
-  const stops: [string, string][] = [
-    ["0%", "#ffffff"],
-    ["26%", "#d8fff0"],
-    ["58%", "#34d399"],
-    ["84%", "#10b981"],
-    ["100%", "#065f46"],
-  ];
-  for (const [offset, color] of stops) {
-    const st = document.createElementNS(ns, "stop");
-    st.setAttribute("offset", offset);
-    st.setAttribute("stop-color", color);
-    grad.appendChild(st);
-  }
-  defs.appendChild(grad);
-
-  const glow = document.createElementNS(ns, "linearGradient");
-  glow.setAttribute("id", `year-rim-${variant}`);
-  glow.setAttribute("x1", "0%");
-  glow.setAttribute("y1", "0%");
-  glow.setAttribute("x2", "100%");
-  glow.setAttribute("y2", "0%");
-  for (const [o, c, a] of [
-    ["0%", "#34d399", "0"],
-    ["50%", "#ecfdf5", "0.95"],
-    ["100%", "#34d399", "0"],
-  ] as [string, string, string][]) {
-    const st = document.createElementNS(ns, "stop");
-    st.setAttribute("offset", o);
-    st.setAttribute("stop-color", c);
-    st.setAttribute("stop-opacity", a);
-    glow.appendChild(st);
-  }
-  defs.appendChild(glow);
-
-  // Subtle geometric silhouette clipping the lower 13% edge like a horizon ridge
-  const clip = document.createElementNS(ns, "clipPath");
-  clip.setAttribute("id", clipId);
-  const clipText = document.createElementNS(ns, "text");
-  clipText.setAttribute("x", "109");
-  clipText.setAttribute("y", "124");
-  clipText.setAttribute("text-anchor", "middle");
-  clipText.setAttribute("font-family", '"Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif');
-  clipText.setAttribute("font-size", "156");
-  clipText.setAttribute("font-weight", "700");
-  clipText.setAttribute("letter-spacing", "-9");
-  clipText.textContent = digits;
-  clip.appendChild(clipText);
-  defs.appendChild(clip);
-
-  svg.appendChild(defs);
-
-  // Base gradient numeral
-  const text = document.createElementNS(ns, "text");
-  text.setAttribute("x", "109");
-  text.setAttribute("y", "124");
-  text.setAttribute("text-anchor", "middle");
-  text.setAttribute("font-family", '"Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif');
-  text.setAttribute("font-size", "156");
-  text.setAttribute("font-weight", "700");
-  text.setAttribute("letter-spacing", "-9");
-  text.setAttribute("fill", `url(#${gradId})`);
-  text.setAttribute("stroke", "rgba(236,253,245,0.22)");
-  text.setAttribute("stroke-width", "1");
-  text.textContent = digits;
-  svg.appendChild(text);
-
-  // Crisp glowing aurora ridge near the foot of the numerals
-  const ridgeGroup = document.createElementNS(ns, "g");
-  ridgeGroup.setAttribute("clip-path", `url(#${clipId})`);
-  const horizonBand = document.createElementNS(ns, "path");
-  horizonBand.setAttribute(
-    "d",
-    variant === "left"
-      ? "M0 116 L24 114 L46 117 L70 112 L94 116 L120 110 L144 115 L172 111 L198 115 L218 113 L218 148 L0 148 Z"
-      : "M0 114 L28 111 L54 116 L84 110 L114 115 L140 112 L166 116 L194 111 L218 115 L218 148 L0 148 Z"
-  );
-  horizonBand.setAttribute("fill", "#064e3b");
-  horizonBand.setAttribute("fill-opacity", "0.8");
-  ridgeGroup.appendChild(horizonBand);
-
-  const rimLine = document.createElementNS(ns, "path");
-  rimLine.setAttribute(
-    "d",
-    variant === "left"
-      ? "M0 116 L24 114 L46 117 L70 112 L94 116 L120 110 L144 115 L172 111 L198 115 L218 113"
-      : "M0 114 L28 111 L54 116 L84 110 L114 115 L140 112 L166 116 L194 111 L218 115"
-  );
-  rimLine.setAttribute("fill", "none");
-  rimLine.setAttribute("stroke", `url(#year-rim-${variant})`);
-  rimLine.setAttribute("stroke-width", "1.4");
-  ridgeGroup.appendChild(rimLine);
-
-  svg.appendChild(ridgeGroup);
-  return svg;
-}
-
-function repoBarCount(stars: number): number {
-  const scaled = 2 + (Math.log10(Math.max(stars, 80)) - 1.9) * 2.8;
-  return Math.max(2, Math.min(11, Math.round(scaled)));
-}
-
-function skillBarCount(resources: number): number {
-  const scaled = 2 + Math.log10(Math.max(resources, 1) + 1) * 3.1;
-  return Math.max(2, Math.min(11, Math.round(scaled)));
-}
-
-function drawCurvedText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  cx: number,
-  cy: number,
-  radius: number,
-  centerAngle: number,
-  trackingPx: number
-): void {
-  if (!text) return;
-  const chars = Array.from(text);
-  const widths = chars.map((ch) => ctx.measureText(ch).width);
-  const totalWidth =
-    widths.reduce((sum, w) => sum + w, 0) + Math.max(0, chars.length - 1) * trackingPx;
-  const totalAngle = totalWidth / Math.max(radius, 1);
-  let cursor = centerAngle - totalAngle / 2;
-
-  for (let i = 0; i < chars.length; i++) {
-    const w = widths[i];
-    const halfA = (w * 0.5) / Math.max(radius, 1);
-    const charA = cursor + halfA;
-    ctx.save();
-    ctx.translate(cx + Math.cos(charA) * radius, cy + Math.sin(charA) * radius);
-    ctx.rotate(charA + Math.PI / 2);
-    ctx.fillText(chars[i], 0, 0);
-    ctx.restore();
-    cursor += (w + trackingPx) / Math.max(radius, 1);
-  }
 }
 
 export function createAtlasView(
@@ -252,245 +157,38 @@ export function createAtlasView(
   manifest: CatalogManifest,
   callbacks: AtlasViewCallbacks
 ): AtlasViewRefs {
-  const canvas = el("canvas", {
-    id: "horizon-wheel-canvas",
-    role: "img",
-    "aria-label": I18N.en.atlasCanvasAria,
-    class: "absolute inset-0 w-full h-full block",
-  }) as HTMLCanvasElement;
+  const disciplines = manifest.disciplines;
+  const discMap = new Map<string, DisciplineManifest>(disciplines.map((d) => [d.id, d]));
+  const discOrderIndex = new Map<string, number>(disciplines.map((d, i) => [d.id, i]));
+  const totalSkillsCount = disciplines.reduce((sum, d) => sum + d.skills.length, 0);
 
-  const snapYear = String(manifest.snapshot_date || index.dataset.snapshot_date || "").slice(0, 4);
-  const yearLeftDigits = /^\d{4}$/.test(snapYear) ? snapYear.slice(0, 2) : "20";
-  const yearRightDigits = /^\d{4}$/.test(snapYear) ? snapYear.slice(2, 4) : "27";
+  let currentLocale: Locale = "en";
+  let currentScope: ArchScope = "disciplines";
+  let currentExplored = new Set<string>();
+  let activeDisciplineId = disciplines[0]?.id ?? "";
+  let activeSkillId = disciplines[0]?.skills[0]?.id ?? "";
+  let ecoFilter: EcosystemId | "all" = "all";
+  let kindFilter: ResourceKind | "all" = "all";
+  let levelFilter: SkillLevel | "all" = "all";
+  let skillQuery = "";
+  let shownCount = PAGE_SIZE;
+  let allMapEco: EcosystemId | "all" = "all";
+  let allMapHoverId: string | null = null;
+  let shardToken = 0;
 
-  const yearLeft = el(
-    "div",
-    {
-      class: "year-flank hidden lg:block absolute left-[3.8%] top-[12%] z-10",
-      "aria-hidden": "true",
-    },
-    [buildYearSvg(yearLeftDigits, "left")]
-  );
-  const yearRight = el(
-    "div",
-    {
-      class: "year-flank hidden lg:block absolute right-[3.8%] top-[12%] z-10",
-      "aria-hidden": "true",
-    },
-    [buildYearSvg(yearRightDigits, "right")]
-  );
+  // Refs updated on branch redraw
+  let currentDiagramWrap: HTMLElement | null = null;
+  let currentSvg: SVGSVGElement | null = null;
+  let currentTrunkEl: HTMLElement | null = null;
+  let currentSkillEls: Array<{ id: string; el: HTMLElement; mastered: boolean; selected: boolean }> = [];
+  let svgRaf = 0;
+  let ro: ResizeObserver | null = null;
 
-  // Upper centered hero station heading, description & dark bordered repo pills
-  const heroTitleBtn = el(
-    "button",
-    {
-      type: "button",
-      id: "horizon-station-trigger",
-      class:
-        "bg-transparent border-0 p-0 cursor-pointer text-center group focus-visible:outline-2",
-    },
-    [
-      el(
-        "h1",
-        {
-          id: "horizon-station-title",
-          class:
-            "font-display text-[clamp(1.95rem,4vw,3.45rem)] text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors m-0 leading-[1.06] tracking-[-0.038em]",
-        },
-        [""]
-      ),
-    ]
-  );
-  const heroTitle = heroTitleBtn.querySelector("h1") as HTMLHeadingElement;
-
-  const heroSubtitle = el("p", {
-    id: "horizon-station-subtitle",
-    class:
-      "text-xs sm:text-[15px] leading-[1.45] text-[var(--mid)] max-w-[540px] mx-auto m-0 line-clamp-2",
+  // Root slots
+  const topBar = el("div", {
+    class: "flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--border-subtle)]",
   });
-
-  const pillsWrap = el("div", {
-    id: "horizon-repo-pills",
-    class: "flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 max-w-[740px] mx-auto pt-1.5",
-  });
-
-  const heroWrap = el(
-    "div",
-    {
-      class:
-        "relative z-20 pt-[66px] sm:pt-[80px] px-4 sm:px-8 max-w-[820px] mx-auto text-center flex flex-col items-center gap-2 sm:gap-2.5 pointer-events-none",
-    },
-    [
-      el("div", { class: "pointer-events-auto flex flex-col items-center gap-1.5 sm:gap-2" }, [
-        heroTitleBtn,
-        heroSubtitle,
-      ]),
-      el("div", { class: "pointer-events-auto w-full" }, [pillsWrap]),
-    ]
-  );
-
-  // Subtle flanking wheel stepper buttons (touch & keyboard accessible)
-  const prevBtn = el(
-    "button",
-    {
-      type: "button",
-      id: "horizon-prev",
-      "aria-label": I18N.en.prevStation,
-      class:
-        "absolute left-3 sm:left-5 top-[44%] sm:top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
-    },
-    [
-      svgIcon(
-        "0 0 24 24",
-        [{ d: "m15 18-6-6 6-6", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }],
-        "w-4 h-4"
-      ),
-    ]
-  );
-  const nextBtn = el(
-    "button",
-    {
-      type: "button",
-      id: "horizon-next",
-      "aria-label": I18N.en.nextStation,
-      class:
-        "absolute right-3 sm:right-5 top-[44%] sm:top-[58%] z-20 inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
-    },
-    [
-      svgIcon(
-        "0 0 24 24",
-        [{ d: "m9 18 6-6-6-6", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }],
-        "w-4 h-4"
-      ),
-    ]
-  );
-
-  // Bare bottom-left tagline + personal credits (no heavy card frame)
-  const taglineLine1 = el("div", { class: "text-[13px] sm:text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-snug" });
-  const taglineLine2 = el("div", { class: "text-[13px] sm:text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] leading-snug" });
-  const creditSponsor = el(
-    "a",
-    {
-      href: "https://github.com/sponsors/hasanyahsitr",
-      target: "_blank",
-      rel: "noopener noreferrer",
-      class: "inline-flex items-center min-h-[24px] text-[var(--accent)] hover:underline",
-    },
-    ["Sponsor"]
-  );
-  const creditData = el(
-    "a",
-    {
-      href: "/data/latest.json",
-      target: "_blank",
-      rel: "noopener noreferrer",
-      class: "inline-flex items-center min-h-[24px] hover:text-[var(--ink)] transition-colors",
-    },
-    ["Open JSON"]
-  );
-  const creditDisclaimer = el("span", { class: "hidden sm:inline-flex items-center min-h-[24px]" });
-  const bottomLeft = el(
-    "div",
-    {
-      class:
-        "absolute left-4 sm:left-6 bottom-3 sm:bottom-4 z-20 max-w-[380px] space-y-1 pointer-events-auto",
-    },
-    [
-      el("div", {}, [taglineLine1, taglineLine2]),
-      el(
-        "div",
-        {
-          class:
-            "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] sm:text-[11px] text-[var(--muted)]",
-        },
-        [
-          el(
-            "a",
-            {
-              href: "https://github.com/hasanyahsitr",
-              target: "_blank",
-              rel: "noopener noreferrer",
-              class: "inline-flex items-center min-h-[24px] text-[var(--mid)] hover:text-[var(--ink)] transition-colors font-medium",
-            },
-            ["@hasanyahsitr"]
-          ),
-          el("span", { "aria-hidden": "true" }, ["·"]),
-          el(
-            "a",
-            {
-              href: "https://github.com/hasanyahsitr/google-agent-atlas",
-              target: "_blank",
-              rel: "noopener noreferrer",
-              class: "inline-flex items-center min-h-[24px] hover:text-[var(--ink)] transition-colors",
-            },
-            ["GitHub"]
-          ),
-          el("span", { "aria-hidden": "true" }, ["·"]),
-          el(
-            "a",
-            {
-              href: "https://hasanyahsi.com",
-              target: "_blank",
-              rel: "noopener noreferrer",
-              class: "hidden sm:inline-flex items-center min-h-[24px] hover:text-[var(--ink)] transition-colors",
-            },
-            ["hasanyahsi.com"]
-          ),
-          el("span", { class: "hidden sm:inline", "aria-hidden": "true" }, ["·"]),
-          creditSponsor,
-          el("span", { "aria-hidden": "true" }, ["·"]),
-          creditData,
-          el("span", { class: "hidden sm:inline", "aria-hidden": "true" }, ["·"]),
-          creditDisclaimer,
-        ]
-      ),
-    ]
-  );
-
-  // Bare bottom-right KPI strip matching aiskilltree.xyz
-  function bareKpi(lblText: string, valText: string) {
-    const lbl = el("div", { class: "text-[10.5px] text-[var(--muted)] lowercase tracking-[0.01em]" }, [lblText]);
-    const val = el("div", { class: "text-[18px] lg:text-[22px] font-medium tabular-nums tracking-[-0.03em] text-[var(--ink)] leading-none" }, [valText]);
-    return { node: el("div", { class: "text-right space-y-1" }, [lbl, val]), lbl, val };
-  }
-  const k1 = bareKpi("disciplines", String(manifest.stats.disciplines));
-  const k2 = bareKpi("skills", String(manifest.stats.skills));
-  const k3 = bareKpi("resources", formatNumber(manifest.stats.resources, "en"));
-  const k4 = bareKpi("mastered", `0/${manifest.stats.skills}`);
-
-  const progressFill = el("div", {
-    class: "h-full bg-[var(--accent)] transition-all duration-300",
-    style: "width: 0%",
-  });
-  const progressBar = el(
-    "div",
-    {
-      class: "w-full h-[2px] rounded-full bg-[var(--border)] overflow-hidden mt-1.5",
-      "aria-hidden": "true",
-    },
-    [progressFill]
-  );
-
-  const bottomRight = el(
-    "div",
-    {
-      class:
-        "hidden sm:flex flex-col items-end absolute right-5 sm:right-6 bottom-4 sm:bottom-5 z-20 pointer-events-none",
-    },
-    [
-      el("div", { class: "flex items-end gap-5 lg:gap-7" }, [k1.node, k2.node, k3.node, k4.node]),
-      progressBar,
-    ]
-  );
-
-  const stageInner = el(
-    "div",
-    {
-      id: "horizon-stage-inner",
-      class: "relative w-full h-full overflow-hidden",
-    },
-    [canvas, yearLeft, yearRight, heroWrap, prevBtn, nextBtn, bottomLeft, bottomRight]
-  );
+  const bodySlot = el("div", { class: "pt-4" });
 
   const panel = el(
     "section",
@@ -498,1166 +196,1325 @@ export function createAtlasView(
       id: "panel-atlas",
       role: "tabpanel",
       "aria-labelledby": "tab-atlas",
-      class: "relative w-full h-[100dvh] min-h-[650px] overflow-hidden stage-split-shift",
+      class: "stage-split-shift",
     },
-    [stageInner]
+    [topBar, bodySlot]
   );
 
-  const domeDust = createDomeDust(220);
-  const motionQuery =
-    typeof window !== "undefined"
-      ? window.matchMedia("(prefers-reduced-motion: reduce)")
-      : null;
+  // Persistent inline Resource Deck refs so filter changes stay snappy
+  const deckHeaderWrap = el("div", { class: "space-y-3" });
+  const deckListWrap = el("div", { class: "space-y-2" });
+  const inlineSearchInput = el("input", {
+    type: "search",
+    id: "inline-skill-search",
+    autocomplete: "off",
+    class:
+      "w-full sm:w-64 h-8 px-2.5 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-xs text-[var(--ink)] placeholder:text-[var(--muted)]",
+  }) as HTMLInputElement;
 
-  let reducedMotion = motionQuery?.matches ?? false;
-  let currentLocale: Locale = "en";
-  let currentScope: ArchScope = "disciplines";
-  let currentExplored = new Set<string>();
-  let stations: ArchStation[] = buildDisciplineStations(manifest, "en");
-  let stationLinks: Array<{ a: number; b: number; weight: number }> = [];
+  inlineSearchInput.addEventListener("input", () => {
+    skillQuery = inlineSearchInput.value;
+    shownCount = PAGE_SIZE;
+    void loadAndRenderResourceDeck(false);
+  });
 
-  // Continuous wheel index (e.g. 0..N-1 wrapping)
-  let wheelPos = 0;
-  let targetPos = 0;
-  let velocity = 0;
-  let activeIdx = 0;
-  let drawerOpen = false;
-  let activeRepoName: string | null = null;
-  let hoveredRepoName: string | null = null;
-  let hoveredStationIdx: number | null = null;
-
-  let isDragging = false;
-  let dragMoved = false;
-  let dragStartX = 0;
-  let dragLastX = 0;
-  let dragLastTs = 0;
-  let lastWheelSnapAt = 0;
-
-  let rafId = 0;
-  let lastTs = 0;
-  let phase = 0;
-  let stageW = 0;
-  let stageH = 0;
-  let dpr = 1;
-  let barHits: BarHit[] = [];
-  let stationHits: StationHit[] = [];
-
-  function countMasteredSkills(): number {
-    let n = 0;
-    for (const d of manifest.disciplines) {
+  function countMasteredAll(): number {
+    let done = 0;
+    for (const d of disciplines) {
       for (const s of d.skills) {
-        if (currentExplored.has(`skill:${s.id}`)) n++;
+        if (currentExplored.has(`skill:${s.id}`)) done++;
       }
     }
-    return n;
+    return done;
   }
 
-  function countExploredRepos(): number {
-    let n = 0;
-    for (const r of index.dataset.repos) {
-      if (currentExplored.has(r.full_name)) n++;
-    }
-    return n;
+  function countMasteredInDiscipline(disc: DisciplineManifest): number {
+    return disc.skills.filter((s) => currentExplored.has(`skill:${s.id}`)).length;
   }
 
-  function rebuildStationLinks(): void {
-    const pairWeight = new Map<string, number>();
-
-    if (currentScope === "disciplines") {
-      const idToIdx = new Map(stations.map((st, idx) => [st.id, idx]));
-      for (let i = 0; i < stations.length; i++) {
-        for (const targetId of stations[i].links || []) {
-          const j = idToIdx.get(targetId);
-          if (j === undefined || j === i) continue;
-          const lo = Math.min(i, j);
-          const hi = Math.max(i, j);
-          const key = `${lo}:${hi}`;
-          pairWeight.set(key, (pairWeight.get(key) ?? 0) + 1);
-        }
-      }
-    } else {
-      const repoToStations = new Map<string, number[]>();
-      stations.forEach((st, idx) => {
-        for (const r of st.repos) {
-          const list = repoToStations.get(r.full_name) ?? [];
-          list.push(idx);
-          repoToStations.set(r.full_name, list);
-        }
-      });
-      for (const [aName, bName] of index.dataset.ensemble_links) {
-        const aList = repoToStations.get(aName) ?? [];
-        const bList = repoToStations.get(bName) ?? [];
-        for (const ai of aList) {
-          for (const bi of bList) {
-            if (ai === bi) continue;
-            const lo = Math.min(ai, bi);
-            const hi = Math.max(ai, bi);
-            const key = `${lo}:${hi}`;
-            pairWeight.set(key, (pairWeight.get(key) ?? 0) + 1);
-          }
-        }
-      }
+  function setActiveDiscipline(discId: string, skillId?: string): void {
+    const disc = discMap.get(discId);
+    if (!disc) return;
+    const changedDisc = activeDisciplineId !== disc.id;
+    activeDisciplineId = disc.id;
+    if (skillId && disc.skills.some((s) => s.id === skillId)) {
+      activeSkillId = skillId;
+    } else if (changedDisc || !disc.skills.some((s) => s.id === activeSkillId)) {
+      activeSkillId = disc.skills[0]?.id ?? "";
     }
+    kindFilter = "all";
+    levelFilter = "all";
+    skillQuery = "";
+    inlineSearchInput.value = "";
+    shownCount = PAGE_SIZE;
+    currentScope = "disciplines";
+    renderAll();
+    if (activeSkillId) {
+      callbacks.onSelectSkillUrl?.(activeDisciplineId, activeSkillId);
+    }
+    callbacks.onStationAnnounce(currentLocale === "tr" ? disc.title_tr : disc.title_en);
+  }
 
-    stationLinks = Array.from(pairWeight.entries()).map(([k, weight]) => {
-      const [a, b] = k.split(":").map(Number);
-      return { a, b, weight };
+  function setActiveSkill(skillId: string): void {
+    const disc = discMap.get(activeDisciplineId);
+    if (!disc || !disc.skills.some((s) => s.id === skillId)) return;
+    activeSkillId = skillId;
+    kindFilter = "all";
+    levelFilter = "all";
+    skillQuery = "";
+    inlineSearchInput.value = "";
+    shownCount = PAGE_SIZE;
+    callbacks.onSelectSkillUrl?.(activeDisciplineId, activeSkillId);
+    renderSkillTreeSection(disc);
+    void loadAndRenderResourceDeck(true);
+  }
+
+  function scheduleSvgDraw(): void {
+    if (svgRaf) cancelAnimationFrame(svgRaf);
+    svgRaf = requestAnimationFrame(() => {
+      svgRaf = 0;
+      drawBranchSvg();
     });
   }
 
-  function renderHeroAndPills(): void {
-    const station = stations[activeIdx];
-    if (!station) return;
-    const t = I18N[currentLocale];
+  function drawBranchSvg(): void {
+    if (!currentDiagramWrap || !currentSvg || !currentTrunkEl) return;
+    const svg = currentSvg;
+    const wrapRect = currentDiagramWrap.getBoundingClientRect();
+    if (wrapRect.width < 10 || wrapRect.height < 10) return;
+    const computedDisplay = getComputedStyle(svg).display;
+    if (computedDisplay === "none") return;
 
-    heroTitle.textContent = station.title;
-    heroTitleBtn.setAttribute("aria-label", `${station.title} — ${t.directoryOpenHint}`);
-    heroSubtitle.textContent = station.subtitle;
-    clearChildren(pillsWrap);
+    const w = Math.max(1, Math.round(wrapRect.width));
+    const h = Math.max(1, Math.round(wrapRect.height));
+    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    svg.setAttribute("width", String(w));
+    svg.setAttribute("height", String(h));
 
-    if (currentScope === "disciplines" && station.skills) {
-      const maxSkills = stageW > 0 && stageW < 640 ? 4 : 7;
-      const shown = station.skills.slice(0, maxSkills);
-      const overflow = Math.max(0, station.skills.length - shown.length);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
 
-      for (const sk of shown) {
-        const key = `skill:${sk.id}`;
-        const isDone = currentExplored.has(key);
-        const isSelected = activeRepoName === key;
-        const pill = el(
-          "button",
-          {
-            type: "button",
-            "data-skill": sk.id,
-            class: `repo-pill${isSelected ? " is-active" : ""}`,
-          },
-          [
-            isDone
-              ? el("span", { class: "text-[var(--accent)] text-[10px]", "aria-hidden": "true" }, ["✓"])
-              : null,
-            el("span", { class: "truncate max-w-[195px]" }, [
-              currentLocale === "tr" ? sk.title_tr : sk.title_en,
-            ]),
-            el(
-              "span",
-              { class: "font-mono text-[10.5px] text-[var(--accent)] tabular-nums shrink-0" },
-              [formatNumber(sk.resource_count, currentLocale)]
-            ),
-          ]
-        );
-        pill.addEventListener("pointerenter", () => {
-          hoveredRepoName = key;
-          draw();
-        });
-        pill.addEventListener("pointerleave", () => {
-          if (hoveredRepoName === key) {
-            hoveredRepoName = null;
-            draw();
-          }
-        });
-        pill.addEventListener("click", () => callbacks.onOpenSkill(station.id, sk.id));
-        pillsWrap.appendChild(pill);
+    const trunkRect = currentTrunkEl.getBoundingClientRect();
+    const x1 = trunkRect.right - wrapRect.left;
+    const y1 = trunkRect.top + trunkRect.height / 2 - wrapRect.top;
+
+    // Draw inactive edges first, then mastered, then selected on top for clean overlap
+    const sorted = [...currentSkillEls].sort((a, b) => {
+      const rank = (item: typeof a) => (item.selected ? 2 : item.mastered ? 1 : 0);
+      return rank(a) - rank(b);
+    });
+
+    for (const item of sorted) {
+      const r = item.el.getBoundingClientRect();
+      const x2 = r.left - wrapRect.left;
+      const y2 = r.top + r.height / 2 - wrapRect.top;
+      const dx = Math.max(24, (x2 - x1) * 0.56);
+
+      const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+      const path = document.createElementNS(SVG_NS, "path");
+      path.setAttribute("d", d);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke-linecap", "round");
+
+      if (item.selected) {
+        // Solid subtle underlay + opt-in animated dashed active highlight
+        const under = document.createElementNS(SVG_NS, "path");
+        under.setAttribute("d", d);
+        under.setAttribute("fill", "none");
+        under.setAttribute("stroke", "var(--brass)");
+        under.setAttribute("stroke-opacity", "0.28");
+        under.setAttribute("stroke-width", "3.2");
+        svg.appendChild(under);
+
+        path.setAttribute("stroke", "var(--brass)");
+        path.setAttribute("stroke-width", "2.1");
+        path.setAttribute("class", "branch-edge-active");
+      } else if (item.mastered) {
+        path.setAttribute("stroke", "var(--accent)");
+        path.setAttribute("stroke-width", "1.9");
+        path.setAttribute("stroke-opacity", "0.9");
+      } else {
+        path.setAttribute("stroke", "var(--border)");
+        path.setAttribute("stroke-width", "1.35");
       }
-      if (overflow > 0) {
-        const moreBtn = el(
-          "button",
-          {
-            type: "button",
-            class: "repo-pill border-[var(--accent-border)] text-[var(--accent)]",
-          },
-          [`+${overflow} ${t.skillsUnit}`]
-        );
-        moreBtn.addEventListener("click", () => callbacks.onOpenStation(station, currentScope));
-        pillsWrap.appendChild(moreBtn);
-      }
-      return;
+      svg.appendChild(path);
+
+      const dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("cx", x2.toFixed(1));
+      dot.setAttribute("cy", y2.toFixed(1));
+      dot.setAttribute("r", item.selected ? "3.8" : "3");
+      dot.setAttribute(
+        "fill",
+        item.selected ? "var(--brass)" : item.mastered ? "var(--accent)" : "var(--panel-solid)"
+      );
+      dot.setAttribute(
+        "stroke",
+        item.selected ? "var(--brass)" : item.mastered ? "var(--accent)" : "var(--border)"
+      );
+      dot.setAttribute("stroke-width", "1.5");
+      svg.appendChild(dot);
     }
 
-    const maxVisible = stageW > 0 && stageW < 640 ? 4 : station.repos.length <= 8 ? 8 : 7;
-    const shown = station.repos.slice(0, maxVisible);
-    const overflow = Math.max(0, station.repos.length - shown.length);
+    // Trunk anchor pin
+    const trunkPin = document.createElementNS(SVG_NS, "circle");
+    trunkPin.setAttribute("cx", x1.toFixed(1));
+    trunkPin.setAttribute("cy", y1.toFixed(1));
+    trunkPin.setAttribute("r", "4");
+    trunkPin.setAttribute("fill", "var(--brass)");
+    svg.appendChild(trunkPin);
+  }
 
-    for (const r of shown) {
-      const isSelected = activeRepoName === r.full_name;
-      const isDone = currentExplored.has(r.full_name);
-      const hasNote = Boolean(getCuratorNote(r.full_name, r));
+  function disconnectObserver(): void {
+    ro?.disconnect();
+    ro = null;
+  }
 
-      const pill = el(
+  function renderTopBar(): void {
+    const t = I18N[currentLocale];
+    const modeItems: Array<[ArchScope, string]> = [
+      ["disciplines", t.modeTree],
+      ["allmap", t.modeAllMap],
+      ["layers", t.modeLayers],
+      ["orgs", t.modeOrgs],
+    ];
+
+    const modeGroup = el(
+      "div",
+      {
+        id: "atlas-mode-group",
+        role: "group",
+        "aria-label": t.scopeAria,
+        class: "inline-flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full py-0.5",
+      },
+      modeItems.map(([id, label]) => {
+        const active = currentScope === id;
+        const btn = el(
+          "button",
+          {
+            type: "button",
+            id: `scope-${id}-btn`,
+            "aria-pressed": String(active),
+            class: [
+              "px-2.5 py-1 min-h-[1.875rem] rounded-[6px] text-xs font-medium border cursor-pointer transition-colors whitespace-nowrap shrink-0",
+              active
+                ? "bg-[var(--accent-soft)] text-[var(--accent)] border-[var(--accent-border)] font-semibold"
+                : "bg-transparent text-[var(--muted)] border-transparent hover:text-[var(--ink)] hover:border-[var(--border-subtle)]",
+            ].join(" "),
+          },
+          [label]
+        );
+        btn.addEventListener("click", () => {
+          if (currentScope === id) return;
+          currentScope = id;
+          renderAll();
+        });
+        return btn;
+      })
+    );
+
+    const mastered = countMasteredAll();
+    const pct = totalSkillsCount > 0 ? Math.round((mastered / totalSkillsCount) * 100) : 0;
+
+    const resetBtn =
+      mastered > 0
+        ? el(
+            "button",
+            {
+              type: "button",
+              class:
+                "px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-transparent text-[10.5px] font-mono text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer",
+              "aria-label": t.resetExploredAria,
+            },
+            [t.resetExplored]
+          )
+        : null;
+    resetBtn?.addEventListener("click", callbacks.onClearExplored);
+
+    const summary = el(
+      "div",
+      { class: "flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-mono tabular-nums" },
+      [
+        el("span", { class: "text-[var(--muted)]" }, [
+          `${manifest.stats.disciplines} ${t.disciplinesUnit} · ${manifest.stats.skills} ${t.skillsUnit} · ${formatNumber(manifest.stats.resources, currentLocale)} ${t.resourcesUnit}`,
+        ]),
+        el("div", { class: "inline-flex items-center gap-2" }, [
+          el("div", { class: "w-16 h-1.5 rounded-full bg-[var(--subtle)] overflow-hidden", "aria-hidden": "true" }, [
+            el("div", {
+              class: "h-full bg-[var(--accent)] transition-all",
+              style: `width:${pct}%`,
+            }),
+          ]),
+          el("span", { class: mastered > 0 ? "text-[var(--accent)]" : "text-[var(--mid)]" }, [
+            `${mastered}/${totalSkillsCount} ${t.masteredLabel}`,
+          ]),
+          resetBtn,
+        ]),
+      ]
+    );
+
+    clearChildren(topBar);
+    topBar.append(modeGroup, summary);
+  }
+
+  let skillTreeHost: HTMLElement | null = null;
+  let ecoStripHost: HTMLElement | null = null;
+
+  function renderSkillTreeSection(disc: DisciplineManifest): void {
+    if (!skillTreeHost) return;
+    disconnectObserver();
+    const t = I18N[currentLocale];
+    const discIdx = (discOrderIndex.get(disc.id) ?? 0) + 1;
+    const discNum = pad2(discIdx);
+    const done = countMasteredInDiscipline(disc);
+
+    const trunkEl = el(
+      "div",
+      {
+        class:
+          "relative z-10 rounded-[8px] border border-[var(--border)] bg-[var(--card)] p-3.5 space-y-3",
+      },
+      [
+        el("div", { class: "space-y-1" }, [
+          el("div", { class: "flex items-center justify-between text-[10.5px] font-mono text-[var(--brass)]" }, [
+            el("span", {}, [`INDEX ${discNum}`]),
+            el("span", { class: "tabular-nums text-[var(--accent)]" }, [`${done}/${disc.skills.length}`]),
+          ]),
+          el("div", { class: "text-sm font-semibold text-[var(--ink)] leading-snug" }, [
+            currentLocale === "tr" ? disc.title_tr : disc.title_en,
+          ]),
+          el("div", { class: "text-[11px] font-mono text-[var(--muted)] tabular-nums" }, [
+            `${formatNumber(disc.resource_count, currentLocale)} ${t.resourcesUnit}`,
+          ]),
+        ]),
+        el("div", { class: "h-1 w-full rounded-full bg-[var(--subtle)] overflow-hidden", "aria-hidden": "true" }, [
+          el("div", {
+            class: "h-full bg-[var(--accent)] transition-all",
+            style: `width:${disc.skills.length ? Math.round((done / disc.skills.length) * 100) : 0}%`,
+          }),
+        ]),
+        // Resource kind legend key (WCAG 1.4.1 text + color swatch)
+        el(
+          "div",
+          { class: "flex flex-wrap gap-x-2.5 gap-y-1 pt-2 border-t border-[var(--border-subtle)] text-[10px] font-mono text-[var(--muted)]" },
+          KIND_ORDER.map((k) =>
+            el("span", { class: "inline-flex items-center gap-1" }, [
+              el("span", {
+                class: "w-2 h-2 rounded-[2px] shrink-0",
+                style: `background:${KIND_VAR[k]}`,
+                "aria-hidden": "true",
+              }),
+              makeKindLabel(k, currentLocale),
+            ])
+          )
+        ),
+        disc.links.length > 0
+          ? el("div", { class: "space-y-1.5 pt-2 border-t border-[var(--border-subtle)]" }, [
+              el("div", { class: "text-[10px] font-mono uppercase tracking-[0.06em] text-[var(--muted)]" }, [
+                t.transferRoutes,
+              ]),
+              el(
+                "div",
+                { class: "flex flex-wrap gap-1" },
+                disc.links.map((lid) => {
+                  const target = discMap.get(lid);
+                  if (!target) return null;
+                  const b = el(
+                    "button",
+                    {
+                      type: "button",
+                      class:
+                        "px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg)] text-[10.5px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--brass-border)] cursor-pointer transition-colors",
+                    },
+                    [`→ ${currentLocale === "tr" ? target.short_tr : target.short_en}`]
+                  );
+                  b.addEventListener("click", () => setActiveDiscipline(target.id));
+                  return b;
+                })
+              ),
+            ])
+          : null,
+      ]
+    );
+
+    const skillRefs: Array<{ id: string; el: HTMLElement; mastered: boolean; selected: boolean }> = [];
+    const skillsCol = el("div", { class: "relative z-10 flex flex-col gap-2.5 min-w-0" });
+
+    disc.skills.forEach((skill, sIdx) => {
+      const code = `${discNum}.${sIdx + 1}`;
+      const skillKey = `skill:${skill.id}`;
+      const isMastered = currentExplored.has(skillKey);
+      const isSelected = skill.id === activeSkillId;
+      const skillTitle = currentLocale === "tr" ? skill.title_tr : skill.title_en;
+      const skillDesc = currentLocale === "tr" ? skill.desc_tr : skill.desc_en;
+      const ecoCount =
+        ecoFilter === "all" ? skill.resource_count : (skill.ecosystems[ecoFilter] ?? 0);
+      const { bar, caption } = buildKindBreakdownBar(skill, currentLocale);
+
+      const checkBtn = el(
         "button",
         {
           type: "button",
-          "data-repo": r.full_name,
-          class: `repo-pill${isSelected ? " is-active" : ""}`,
+          "aria-pressed": String(isMastered),
+          "aria-label": `${skillTitle}: ${isMastered ? t.masteredDone : t.markMastered}`,
+          class: [
+            "inline-flex items-center justify-center w-7 h-7 rounded-[6px] border text-xs cursor-pointer transition-colors shrink-0",
+            isMastered
+              ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+              : "border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--accent-border)]",
+          ].join(" "),
+        },
+        [isMastered ? "✓" : "○"]
+      );
+      checkBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        currentExplored = callbacks.onToggleExplored(skillKey);
+      });
+
+      const selectBtn = el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": String(isSelected),
+          class:
+            "flex-1 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer space-y-1.5",
         },
         [
-          isDone
-            ? el("span", { class: "text-[var(--accent)] text-[10px]", "aria-hidden": "true" }, ["✓"])
-            : null,
-          el("span", { class: "truncate max-w-[165px]" }, [r.name]),
-          el(
-            "span",
-            { class: "font-mono text-[10.5px] text-[var(--accent)] tabular-nums shrink-0" },
-            [formatCompact(r.stars, currentLocale)]
-          ),
-          hasNote
-            ? el("span", {
-                class: "w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0 opacity-85",
-                "aria-hidden": "true",
-                title: t.curatorDotLegend,
-              })
+          el("div", { class: "flex items-center justify-between gap-2 min-w-0" }, [
+            el("div", { class: "flex items-center gap-2 min-w-0" }, [
+              el("span", { class: "text-[11px] font-mono text-[var(--brass)] shrink-0" }, [code]),
+              el("span", { class: "text-[13.5px] font-semibold text-[var(--ink)] truncate" }, [skillTitle]),
+            ]),
+            el(
+              "span",
+              {
+                class: [
+                  "px-1.5 py-0.5 rounded text-[11px] font-mono tabular-nums shrink-0",
+                  isSelected
+                    ? "bg-[var(--brass-soft)] text-[var(--brass)] border border-[var(--brass-border)]"
+                    : "bg-[var(--subtle)] text-[var(--mid)]",
+                ].join(" "),
+              },
+              [String(ecoCount)]
+            ),
+          ]),
+          el("p", { class: "text-xs text-[var(--muted)] m-0 line-clamp-1" }, [skillDesc]),
+          bar,
+          caption
+            ? el("div", { class: "text-[10.5px] font-mono text-[var(--muted)]" }, [caption])
             : null,
         ]
       );
+      selectBtn.addEventListener("click", () => setActiveSkill(skill.id));
 
-      pill.addEventListener("pointerenter", () => {
-        hoveredRepoName = r.full_name;
-        draw();
+      const node = el(
+        "div",
+        {
+          "data-skill-node": skill.id,
+          class: [
+            "skill-branch-node p-3 flex items-start gap-2.5",
+            isSelected ? "is-selected" : "",
+            isMastered ? "is-mastered" : "",
+            ecoFilter !== "all" && ecoCount === 0 ? "opacity-45" : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+        },
+        [checkBtn, selectBtn]
+      );
+      skillsCol.appendChild(node);
+      skillRefs.push({ id: skill.id, el: node, mastered: isMastered, selected: isSelected });
+    });
+
+    const svgEl = document.createElementNS(SVG_NS, "svg");
+    svgEl.setAttribute("class", "tree-svg-layer absolute inset-0 w-full h-full pointer-events-none");
+    svgEl.setAttribute("aria-hidden", "true");
+
+    const diagramWrap = el("div", { class: "relative tree-diagram-layout" }, [svgEl, trunkEl, skillsCol]);
+
+    const surface = el("div", { class: "drafting-surface p-3.5 sm:p-5 space-y-2.5" }, [
+      el("div", { class: "flex flex-wrap items-center justify-between gap-2 text-[10.5px] font-mono text-[var(--muted)]" }, [
+        el("span", {}, [t.selectSkillHint]),
+        el("span", { class: "uppercase tracking-[0.06em]" }, [`${disc.skills.length} ${t.skillsUnit}`]),
+      ]),
+      diagramWrap,
+    ]);
+
+    clearChildren(skillTreeHost);
+    skillTreeHost.appendChild(surface);
+
+    currentDiagramWrap = diagramWrap;
+    currentSvg = svgEl;
+    currentTrunkEl = trunkEl;
+    currentSkillEls = skillRefs;
+
+    if (typeof ResizeObserver !== "undefined") {
+      ro = new ResizeObserver(() => scheduleSvgDraw());
+      ro.observe(diagramWrap);
+    }
+    scheduleSvgDraw();
+  }
+
+  function renderEcoStrip(disc: DisciplineManifest): void {
+    if (!ecoStripHost) return;
+    const t = I18N[currentLocale];
+    const items: Array<[EcosystemId | "all", string, number]> = [
+      ["all", t.allEcosystems, disc.resource_count],
+      ["google", t.ecoGoogle, disc.ecosystems.google ?? 0],
+      ["claude", t.ecoClaude, disc.ecosystems.claude ?? 0],
+      ["openai", t.ecoOpenai, disc.ecosystems.openai ?? 0],
+      ["open", t.ecoOpen, disc.ecosystems.open ?? 0],
+    ];
+    clearChildren(ecoStripHost);
+    for (const [id, lbl, cnt] of items) {
+      const active = ecoFilter === id;
+      const b = el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": String(active),
+          class: [
+            "inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[1.875rem] rounded-[6px] text-xs border cursor-pointer transition-colors whitespace-nowrap shrink-0",
+            active
+              ? "bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] font-semibold"
+              : "bg-[var(--card)] text-[var(--mid)] border-[var(--border-subtle)] hover:text-[var(--ink)] hover:border-[var(--border)]",
+          ].join(" "),
+        },
+        [lbl, el("span", { class: "font-mono text-[10.5px] opacity-80 tabular-nums" }, [String(cnt)])]
+      );
+      b.addEventListener("click", () => {
+        ecoFilter = id;
+        shownCount = PAGE_SIZE;
+        renderEcoStrip(disc);
+        renderSkillTreeSection(disc);
+        void loadAndRenderResourceDeck(false);
       });
-      pill.addEventListener("pointerleave", () => {
-        if (hoveredRepoName === r.full_name) {
-          hoveredRepoName = null;
-          draw();
-        }
-      });
-      pill.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
-      pillsWrap.appendChild(pill);
+      ecoStripHost.appendChild(b);
+    }
+  }
+
+  function copyInstall(cmd: string, btn: HTMLButtonElement): void {
+    const t = I18N[currentLocale];
+    if (!navigator.clipboard?.writeText) {
+      callbacks.onStationAnnounce(t.copyFailed);
+      return;
+    }
+    void navigator.clipboard.writeText(cmd).then(
+      () => {
+        btn.textContent = t.rdCopied;
+        callbacks.onStationAnnounce(t.rdCopied);
+        setTimeout(() => {
+          btn.textContent = t.rdCopy;
+        }, 1300);
+      },
+      () => {
+        callbacks.onStationAnnounce(t.copyFailed);
+      }
+    );
+  }
+
+  async function loadAndRenderResourceDeck(scrollReset: boolean): Promise<void> {
+    const disc = discMap.get(activeDisciplineId);
+    const skillIdx = disc?.skills.findIndex((s) => s.id === activeSkillId) ?? -1;
+    const skill = skillIdx >= 0 && disc ? disc.skills[skillIdx] : undefined;
+    if (!disc || !skill) return;
+
+    const t = I18N[currentLocale];
+    const token = ++shardToken;
+    const discNum = pad2((discOrderIndex.get(disc.id) ?? 0) + 1);
+    const code = `${discNum}.${skillIdx + 1}`;
+    const skillTitle = currentLocale === "tr" ? skill.title_tr : skill.title_en;
+
+    inlineSearchInput.placeholder = t.searchResourcesShort;
+    inlineSearchInput.setAttribute("aria-label", t.searchResourcesShort);
+
+    const pinBtn = el(
+      "button",
+      {
+        type: "button",
+        class:
+          "inline-flex items-center gap-1 px-2.5 h-8 rounded-[7px] border border-[var(--border)] bg-transparent text-xs font-medium text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer whitespace-nowrap shrink-0",
+      },
+      [`${t.openInDrawer} ↗`]
+    );
+    pinBtn.addEventListener("click", () => callbacks.onOpenSkill(disc.id, skill.id));
+
+    clearChildren(deckListWrap);
+    deckListWrap.appendChild(
+      el("div", { class: "py-8 text-center text-xs font-mono text-[var(--muted)]", role: "status" }, [
+        t.loadingResources,
+      ])
+    );
+
+    let resources: CatalogResource[] = [];
+    try {
+      const shard = await loadDisciplineShard(disc.id);
+      if (token !== shardToken) return;
+      resources = shard.resources.filter((r) => r.skill_id === skill.id);
+    } catch {
+      if (token !== shardToken) return;
+      const retryBtn = el(
+        "button",
+        {
+          type: "button",
+          class:
+            "px-3 py-1.5 rounded-[7px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-medium text-[var(--accent)] cursor-pointer",
+        },
+        [t.retryBtn]
+      );
+      retryBtn.addEventListener("click", () => void loadAndRenderResourceDeck(false));
+      clearChildren(deckListWrap);
+      deckListWrap.appendChild(
+        el("div", { class: "py-8 text-center space-y-2.5" }, [
+          el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.loadResourcesError]),
+          retryBtn,
+        ])
+      );
+      return;
     }
 
-    if (overflow > 0) {
-      const overflowUnit =
-        currentLocale === "tr" ? t.reposLabel : overflow === 1 ? "repo" : t.reposLabel;
+    const q = foldSearch(skillQuery.trim());
+    const filtered = resources.filter((r) => {
+      if (kindFilter !== "all" && r.kind !== kindFilter) return false;
+      if (ecoFilter !== "all" && r.ecosystem !== ecoFilter) return false;
+      if (levelFilter !== "all" && r.level !== levelFilter) return false;
+      if (q) {
+        const hay = foldSearch(`${r.title} ${r.summary} ${r.provider} ${r.install ?? ""} ${(r.topics ?? []).join(" ")}`);
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const mkPill = (label: string, active: boolean, onClick: () => void) => {
+      const b = el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": String(active),
+          class: [
+            "px-2 py-0.5 min-h-[1.75rem] rounded-[6px] text-[11px] border cursor-pointer transition-colors whitespace-nowrap shrink-0",
+            active
+              ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)] font-semibold"
+              : "border-[var(--border-subtle)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)] hover:border-[var(--border)]",
+          ].join(" "),
+        },
+        [label]
+      );
+      b.addEventListener("click", onClick);
+      return b;
+    };
+
+    const kindRow = el("div", { class: "flex flex-wrap items-center gap-1" }, [
+      mkPill(t.kindAll, kindFilter === "all", () => {
+        kindFilter = "all";
+        shownCount = PAGE_SIZE;
+        void loadAndRenderResourceDeck(false);
+      }),
+      ...KIND_ORDER.filter((k) => (skill.kinds[k] ?? 0) > 0).map((k) =>
+        mkPill(`${makeKindLabel(k, currentLocale)} (${skill.kinds[k]})`, kindFilter === k, () => {
+          kindFilter = k;
+          shownCount = PAGE_SIZE;
+          void loadAndRenderResourceDeck(false);
+        })
+      ),
+    ]);
+
+    const levelRow = el("div", { class: "flex flex-wrap items-center gap-1" }, [
+      mkPill(t.levelAll, levelFilter === "all", () => {
+        levelFilter = "all";
+        shownCount = PAGE_SIZE;
+        void loadAndRenderResourceDeck(false);
+      }),
+      ...(["beginner", "intermediate", "advanced"] as SkillLevel[]).map((lv) =>
+        mkPill(makeLevelLabel(lv, currentLocale), levelFilter === lv, () => {
+          levelFilter = lv;
+          shownCount = PAGE_SIZE;
+          void loadAndRenderResourceDeck(false);
+        })
+      ),
+    ]);
+
+    const shown = filtered.slice(0, shownCount);
+
+    clearChildren(deckHeaderWrap);
+    deckHeaderWrap.append(
+      el("div", { class: "flex flex-col sm:flex-row sm:items-end justify-between gap-3" }, [
+        el("div", { class: "space-y-1 min-w-0" }, [
+          el("div", { class: "text-[11px] font-mono text-[var(--brass)]" }, [
+            `${code} · ${t.showingOf(shown.length, filtered.length)}`,
+          ]),
+          el("h2", { class: "font-editorial text-2xl sm:text-3xl text-[var(--ink)] m-0 leading-tight" }, [
+            skillTitle,
+          ]),
+        ]),
+        el("div", { class: "flex flex-wrap items-center gap-2 shrink-0" }, [inlineSearchInput, pinBtn]),
+      ]),
+      el("div", { class: "flex flex-wrap items-center justify-between gap-2" }, [kindRow, levelRow])
+    );
+
+    clearChildren(deckListWrap);
+    if (shown.length === 0) {
+      const reset = el(
+        "button",
+        {
+          type: "button",
+          class:
+            "px-3 py-1.5 rounded-[7px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-medium text-[var(--accent)] cursor-pointer",
+        },
+        [t.emptyFilterReset]
+      );
+      reset.addEventListener("click", () => {
+        kindFilter = "all";
+        ecoFilter = "all";
+        levelFilter = "all";
+        skillQuery = "";
+        inlineSearchInput.value = "";
+        shownCount = PAGE_SIZE;
+        renderEcoStrip(disc);
+        renderSkillTreeSection(disc);
+        void loadAndRenderResourceDeck(false);
+      });
+      deckListWrap.appendChild(
+        el("div", { class: "py-10 text-center space-y-2.5 matte-card" }, [
+          el("p", { class: "text-xs text-[var(--muted)] m-0" }, [t.emptyFilterTitle]),
+          reset,
+        ])
+      );
+      return;
+    }
+
+    const listEl = el("ul", {
+      role: "list",
+      class: "m-0 p-0 list-none rounded-[10px] border border-[var(--border)] bg-[var(--panel-solid)] divide-y divide-[var(--border-subtle)]",
+    });
+
+    shown.forEach((res, idx) => {
+      const done = currentExplored.has(res.id);
+      const toggleBtn = el(
+        "button",
+        {
+          type: "button",
+          "aria-pressed": String(done),
+          "aria-label": `${res.title}: ${done ? t.exploredDone : t.markExplored}`,
+          class: [
+            "inline-flex items-center justify-center w-6 h-6 mt-0.5 rounded border text-[11px] cursor-pointer transition-colors shrink-0",
+            done
+              ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]"
+              : "border-[var(--border)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)]",
+          ].join(" "),
+        },
+        [done ? "✓" : "○"]
+      );
+      toggleBtn.addEventListener("click", () => {
+        currentExplored = callbacks.onToggleExplored(res.id);
+      });
+
+      const copyBtn = res.install
+        ? el(
+            "button",
+            {
+              type: "button",
+              class:
+                "px-2 py-0.5 rounded border border-[var(--border)] bg-transparent text-[10.5px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer shrink-0",
+            },
+            [t.rdCopy]
+          )
+        : null;
+      if (copyBtn && res.install) {
+        copyBtn.addEventListener("click", () => copyInstall(res.install!, copyBtn));
+      }
+
+      const li = el(
+        "li",
+        {
+          class: [
+            "p-3 sm:px-4 flex items-start gap-3 hover:bg-[var(--subtle)] transition-colors",
+            idx >= 8 ? "deferred-resource-card" : "",
+          ]
+            .filter(Boolean)
+            .join(" "),
+        },
+        [
+          toggleBtn,
+          el("div", { class: "flex-1 min-w-0 space-y-1.5" }, [
+            el("div", { class: "flex flex-wrap items-center justify-between gap-2" }, [
+              el(
+                "a",
+                {
+                  href: safeExternalUrl(res.url),
+                  target: "_blank",
+                  rel: "noopener noreferrer",
+                  class: "text-[13.5px] font-semibold text-[var(--ink)] hover:text-[var(--accent)] hover:underline leading-snug min-w-0",
+                },
+                [`${res.title} ↗`]
+              ),
+              el("div", { class: "flex items-center gap-2 text-[11px] font-mono tabular-nums shrink-0" }, [
+                typeof res.stars === "number" && res.stars > 0
+                  ? el("span", { class: "text-[var(--brass)]" }, [`★ ${formatCompact(res.stars, currentLocale)}`])
+                  : el("span", { class: "text-[var(--muted)]" }, [res.provider]),
+              ]),
+            ]),
+            el("p", { class: "text-xs text-[var(--muted)] m-0 leading-relaxed line-clamp-2" }, [
+              res.summary,
+            ]),
+            el("div", { class: "flex flex-wrap items-center justify-between gap-2 pt-0.5" }, [
+              el("div", { class: "flex flex-wrap items-center gap-1.5 text-[10px] font-mono" }, [
+                el("span", { class: "inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--subtle)] text-[var(--mid)]" }, [
+                  el("span", {
+                    class: "w-1.5 h-1.5 rounded-[1px]",
+                    style: `background:${KIND_VAR[res.kind]}`,
+                    "aria-hidden": "true",
+                  }),
+                  makeKindLabel(res.kind, currentLocale),
+                ]),
+                el("span", { class: "px-1.5 py-0.5 rounded border border-[var(--border-subtle)] text-[var(--mid)]" }, [
+                  makeEcoLabel(res.ecosystem, currentLocale),
+                ]),
+                el("span", { class: "text-[var(--muted)]" }, [makeLevelLabel(res.level, currentLocale)]),
+              ]),
+              res.install
+                ? el("div", { class: "flex items-center gap-1.5 max-w-full min-w-0" }, [
+                    el("code", { class: "text-[10.5px] font-mono text-[var(--mid)] bg-[var(--bg)] border border-[var(--border-subtle)] px-2 py-0.5 rounded truncate max-w-[230px]" }, [
+                      res.install,
+                    ]),
+                    copyBtn,
+                  ])
+                : null,
+            ]),
+          ]),
+        ]
+      );
+      listEl.appendChild(li);
+    });
+
+    deckListWrap.appendChild(listEl);
+
+    if (filtered.length > shown.length) {
       const moreBtn = el(
         "button",
         {
           type: "button",
-          class: "repo-pill border-[var(--accent-border)] text-[var(--accent)]",
+          class:
+            "w-full py-2.5 mt-2 rounded-[8px] border border-[var(--border)] bg-[var(--card)] text-xs font-mono font-medium text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors",
         },
-        [`+${overflow} ${overflowUnit}`]
+        [t.loadMoreBtn(filtered.length - shown.length)]
       );
-      moreBtn.addEventListener("click", () => callbacks.onOpenStation(station, currentScope));
-      pillsWrap.appendChild(moreBtn);
-    }
-  }
-
-  function syncCornerCopy(): void {
-    const t = I18N[currentLocale];
-    canvas.setAttribute("aria-label", t.atlasCanvasAria);
-    prevBtn.setAttribute("aria-label", t.prevStation);
-    nextBtn.setAttribute("aria-label", t.nextStation);
-    taglineLine1.textContent = t.atlasTagline;
-    taglineLine2.textContent = t.atlasTaglineSub;
-    creditSponsor.textContent = t.sponsorShort;
-    creditData.textContent = t.footerDataShort;
-    creditDisclaimer.textContent = t.footerDisclaimerShort;
-
-    if (currentScope === "disciplines") {
-      const done = countMasteredSkills();
-      const total = manifest.stats.skills;
-      k1.lbl.textContent = t.disciplinesUnit;
-      k1.val.textContent = String(manifest.stats.disciplines);
-      k2.lbl.textContent = t.skillsUnit;
-      k2.val.textContent = String(total);
-      k3.lbl.textContent = t.resourcesUnit;
-      k3.val.textContent = formatNumber(manifest.stats.resources, currentLocale);
-      k4.lbl.textContent = t.masteredLabel;
-      k4.val.textContent = `${done}/${total}`;
-      progressFill.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
-    } else {
-      const done = countExploredRepos();
-      const total = index.dataset.repos.length;
-      k1.lbl.textContent = t.layersUnit;
-      k1.val.textContent = String(LAYERS.length);
-      k2.lbl.textContent = t.orgsUnit;
-      k2.val.textContent = String(index.allOrgs.length);
-      k3.lbl.textContent = t.reposLabel;
-      k3.val.textContent = String(total);
-      k4.lbl.textContent = t.exploredLabel;
-      k4.val.textContent = `${done}/${total}`;
-      progressFill.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
-    }
-  }
-
-  function measureCanvas(): void {
-    const rect = stageInner.getBoundingClientRect();
-    if (rect.width < 10 || rect.height < 10) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    stageW = rect.width;
-    stageH = rect.height;
-    const nw = Math.round(stageW * dpr);
-    const nh = Math.round(stageH * dpr);
-    if (canvas.width !== nw || canvas.height !== nh) {
-      canvas.width = nw;
-      canvas.height = nh;
-    }
-  }
-
-  function draw(): void {
-    if (stageW < 10 || stageH < 10) measureCanvas();
-    if (stageW < 10 || stageH < 10) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, stageW, stageH);
-
-    const pal = getCanvasPalette();
-    const dark = pal.dark;
-    const W = stageW;
-    const H = stageH;
-    const count = stations.length;
-    if (count === 0) return;
-
-    const isMobile = W < 640;
-    const stepAngle =
-      currentScope === "disciplines"
-        ? isMobile
-          ? 0.44
-          : 0.34
-        : currentScope === "layers"
-          ? isMobile
-            ? 0.62
-            : 0.49
-          : isMobile
-            ? 0.5
-            : 0.36;
-    const R = isMobile
-      ? Math.max(300, Math.min(W * 0.94, H * 0.56))
-      : Math.max(410, Math.min(W * 0.46, H * 0.72, 640));
-    const horizonTop = isMobile
-      ? Math.max(320, Math.min(H * 0.54, H - 290))
-      : Math.max(296, Math.min(H * 0.435, H - 375));
-    const cx = W * 0.5;
-    const cy = horizonTop + R;
-
-    // 1. Coral-rose atmospheric corona rising above the horizon rim (no ctx.filter!)
-    const corona = ctx.createRadialGradient(
-      cx,
-      horizonTop + 26,
-      R * 0.04,
-      cx,
-      horizonTop + 34,
-      R * 0.72
-    );
-    if (dark) {
-      corona.addColorStop(0, "rgba(167, 243, 208, 0.30)");
-      corona.addColorStop(0.24, "rgba(52, 211, 153, 0.22)");
-      corona.addColorStop(0.55, "rgba(13, 148, 136, 0.09)");
-      corona.addColorStop(1, "rgba(5, 10, 12, 0)");
-    } else {
-      corona.addColorStop(0, "rgba(13, 110, 82, 0.14)");
-      corona.addColorStop(0.35, "rgba(13, 110, 82, 0.06)");
-      corona.addColorStop(1, "rgba(245, 247, 244, 0)");
-    }
-    ctx.fillStyle = corona;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle concentric upper halo arcs
-    for (const [lw, al] of (dark
-      ? [
-          [26, 0.09],
-          [11, 0.2],
-        ]
-      : [
-          [18, 0.06],
-          [8, 0.1],
-        ]) as [number, number][]) {
-      ctx.beginPath();
-      ctx.arc(cx, cy, R + 2, ZENITH_ANGLE - 1.18, ZENITH_ANGLE + 1.18);
-      ctx.strokeStyle = dark ? `rgba(52, 211, 153, ${al})` : `rgba(13, 110, 82, ${al})`;
-      ctx.lineWidth = lw;
-      ctx.stroke();
-    }
-
-    // 2. Opaque cosmic dome interior clipped to wheel circle
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, 0, Math.PI * 2);
-    ctx.clip();
-
-    const domeGrad = ctx.createRadialGradient(cx, horizonTop + 18, 0, cx, cy, R * 1.05);
-    if (dark) {
-      domeGrad.addColorStop(0, "#0b2421");
-      domeGrad.addColorStop(0.18, "#071417");
-      domeGrad.addColorStop(0.45, "#050c0e");
-      domeGrad.addColorStop(1, "#030709");
-    } else {
-      domeGrad.addColorStop(0, "#f0faf6");
-      domeGrad.addColorStop(0.28, "#eef3ef");
-      domeGrad.addColorStop(1, "#e2ebe5");
-    }
-    ctx.fillStyle = domeGrad;
-    ctx.fillRect(cx - R - 2, horizonTop - 2, R * 2 + 4, H - horizonTop + R);
-
-    // Fine dome interior star dust texture
-    for (const p of domeDust) {
-      const dr = p.rNorm * R;
-      const dx = cx + Math.cos(p.a) * dr;
-      const dy = cy + Math.sin(p.a) * dr;
-      if (dy < horizonTop || dy > H + 10) continue;
-      ctx.fillStyle = dark ? "#dcfce7" : "#3a5049";
-      ctx.globalAlpha = dark ? p.al * 0.45 : p.al * 0.14;
-      ctx.fillRect(dx, dy, p.s, p.s);
-    }
-    ctx.globalAlpha = 1;
-
-    // Precompute visible station geometry
-    const labelR = R - (isMobile ? 20 : 25);
-    const numR = R - (isMobile ? 48 : 62);
-    const barOuterR = R - (isMobile ? 70 : 90);
-    const orbR = R - (isMobile ? 166 : Math.min(208, Math.max(170, R * 0.36)));
-    const barStep = isMobile ? 4.4 : 5.6;
-    const barThick = isMobile ? 2.1 : 2.5;
-    const barHalfW = isMobile ? 2.9 : 4.2;
-
-    const visibleMap = new Map<
-      number,
-      { angle: number; d: number; orbX: number; orbY: number; activeAmt: number }
-    >();
-    const activeNearest = modIndex(Math.round(wheelPos), count);
-
-    stationHits = [];
-    barHits = [];
-
-    for (let i = 0; i < count; i++) {
-      const d = wrappedDelta(i, wheelPos, count);
-      const angle = ZENITH_ANGLE + d * stepAngle;
-      if (Math.abs(angle - ZENITH_ANGLE) > 1.16) continue;
-      const orbX = cx + Math.cos(angle) * orbR;
-      const orbY = cy + Math.sin(angle) * orbR;
-      const activeAmt = Math.max(0, 1 - Math.abs(d) / 0.52);
-      visibleMap.set(i, { angle, d, orbX, orbY, activeAmt });
-      stationHits.push({
-        idx: i,
-        station: stations[i],
-        orbX,
-        orbY,
-        labelX: cx + Math.cos(angle) * (labelR + 6),
-        labelY: cy + Math.sin(angle) * (labelR + 6),
-        angle,
-        isActive: i === activeNearest,
+      moreBtn.addEventListener("click", () => {
+        shownCount += PAGE_SIZE;
+        void loadAndRenderResourceDeck(false);
       });
+      deckListWrap.appendChild(moreBtn);
     }
 
-    // Subtle circular orbital guide under the focal orbs
-    ctx.beginPath();
-    ctx.arc(cx, cy, orbR, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
-    ctx.strokeStyle = dark ? "rgba(220, 255, 244, 0.06)" : "rgba(12, 18, 16, 0.08)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // 3. Cross-sector root web filaments (ensemble_links) with live aurora photon pulses
-    const pullY = Math.min(H + 140, horizonTop + R * 0.72);
-    for (const link of stationLinks) {
-      const pa = visibleMap.get(link.a);
-      const pb = visibleMap.get(link.b);
-      if (!pa || !pb) continue;
-      const touchesActive = link.a === activeNearest || link.b === activeNearest;
-      const cpx = (pa.orbX + pb.orbX) * 0.5;
-      const cpy = (pa.orbY + pb.orbY) * 0.42 + pullY * 0.58;
-
-      ctx.beginPath();
-      ctx.moveTo(pa.orbX, pa.orbY);
-      ctx.quadraticCurveTo(cpx, cpy, pb.orbX, pb.orbY);
-      if (touchesActive) {
-        ctx.strokeStyle = dark
-          ? `rgba(52, 211, 153, ${(0.24 + Math.min(0.24, link.weight * 0.05)).toFixed(3)})`
-          : `rgba(13, 110, 82, ${(0.28 + Math.min(0.22, link.weight * 0.05)).toFixed(3)})`;
-        ctx.lineWidth = 1.05 + Math.min(0.8, link.weight * 0.14);
-      } else {
-        ctx.strokeStyle = dark ? "rgba(190, 224, 214, 0.075)" : "rgba(12, 18, 16, 0.08)";
-        ctx.lineWidth = 0.85;
-      }
-      ctx.stroke();
-
-      // Gentle travelling photon dot along active sector links
-      if (touchesActive && !reducedMotion && dark) {
-        const speed = 0.16 + ((link.a * 7 + link.b * 3) % 5) * 0.03;
-        const tRaw = (phase * speed + link.a * 0.31 + link.b * 0.17) % 1;
-        const t = link.a === activeNearest ? tRaw : 1 - tRaw;
-        const inv = 1 - t;
-        const qx = inv * inv * pa.orbX + 2 * inv * t * cpx + t * t * pb.orbX;
-        const qy = inv * inv * pa.orbY + 2 * inv * t * cpy + t * t * pb.orbY;
-        const pulseA = Math.sin(t * Math.PI);
-        ctx.fillStyle = "#a7f3d0";
-        ctx.globalAlpha = 0.72 * pulseA;
-        ctx.beginPath();
-        ctx.arc(qx, qy, 1.85, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-      }
-    }
-
-    // 4. Curved uppercase sector labels + 5. bold star totals + 6. segmented radial LED bars
-    for (const [i, v] of visibleMap.entries()) {
-      const station = stations[i];
-      const angleDiff = Math.abs(v.angle - ZENITH_ANGLE);
-      const distNorm = Math.min(1, angleDiff / 1.25);
-      const edgeFade = Math.max(0, 1 - Math.max(0, angleDiff - 0.9) / 0.25);
-      const alpha = Math.max(0.24, 1 - distNorm * 0.68) * edgeFade;
-      const isHoveredSt = hoveredStationIdx === i;
-      const isActiveSt = i === activeNearest;
-      const blend = Math.max(v.activeAmt, isHoveredSt ? 0.65 : 0);
-
-      // Curved sector title
-      ctx.save();
-      ctx.font = `600 ${isMobile ? 9 : 10.5}px "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const labelStr = station.shortTitle.toLocaleUpperCase(currentLocale === "tr" ? "tr-TR" : "en-US");
-      ctx.fillStyle = isActiveSt || isHoveredSt
-        ? dark
-          ? `rgba(52, 211, 153, ${Math.min(1, alpha + 0.14).toFixed(3)})`
-          : pal.accent
-        : dark
-          ? `rgba(220, 238, 232, ${(alpha * 0.76).toFixed(3)})`
-          : `rgba(41, 54, 50, ${(alpha * 0.8).toFixed(3)})`;
-      drawCurvedText(ctx, labelStr, cx, cy, labelR, v.angle, isMobile ? 1.0 : 1.55);
-      ctx.restore();
-
-      // Big bold star count curved just inside label
-      ctx.save();
-      const numSize = isMobile ? 17 : Math.round(Math.min(28, Math.max(21, R * 0.044)));
-      ctx.font = `600 ${numSize}px "Geist Variable", -apple-system, BlinkMacSystemFont, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      const numStr = isMobile
-        ? formatCompact(station.stars, currentLocale)
-        : formatNumber(station.stars, currentLocale);
-      ctx.fillStyle = isActiveSt
-        ? dark
-          ? "#34d399"
-          : pal.accent
-        : dark
-          ? `rgba(243, 250, 247, ${(alpha * 0.92).toFixed(3)})`
-          : `rgba(12, 18, 16, ${(alpha * 0.9).toFixed(3)})`;
-      drawCurvedText(ctx, numStr, cx, cy, numR, v.angle, -0.35);
-      ctx.restore();
-
-      // Segmented radial LED-bar equalizer columns (1 column per sub-skill or repo)
-      const isDiscMode = currentScope === "disciplines" && Boolean(station.skills);
-      const colItems = isDiscMode
-        ? (station.skills || []).map((skill) => ({
-            key: `skill:${skill.id}`,
-            bars: skillBarCount(skill.resource_count),
-            skill,
-            repo: undefined as RepoRecord | undefined,
-          }))
-        : station.repos.map((repo) => ({
-            key: repo.full_name,
-            bars: repoBarCount(repo.stars),
-            skill: undefined as SkillManifest | undefined,
-            repo,
-          }));
-      const colCount = colItems.length;
-      const colArcSpan = Math.min(stepAngle * 0.64, Math.max(0.06, (colCount - 1) * (isMobile ? 0.044 : 0.036)));
-
-      for (let ri = 0; ri < colCount; ri++) {
-        const item = colItems[ri];
-        const frac = colCount <= 1 ? 0 : ri / (colCount - 1) - 0.5;
-        const colAngle = v.angle + frac * colArcSpan;
-        const bars = item.bars;
-        const isRepoHi = hoveredRepoName === item.key || activeRepoName === item.key;
-
-        // Inner converging filament connecting active station bars into glowing focal orb
-        const innerMostR = barOuterR - (bars - 1) * barStep - 6;
-        if (blend > 0.15) {
-          const sx = cx + Math.cos(colAngle) * innerMostR;
-          const sy = cy + Math.sin(colAngle) * innerMostR;
-          const midR = (innerMostR + orbR) * 0.52;
-          const pullA = colAngle * 0.68 + v.angle * 0.32;
-          const fcx = cx + Math.cos(pullA) * midR;
-          const fcy = cy + Math.sin(pullA) * midR;
-          ctx.beginPath();
-          ctx.moveTo(sx, sy);
-          ctx.quadraticCurveTo(fcx, fcy, v.orbX, v.orbY);
-          ctx.strokeStyle = isRepoHi
-            ? dark
-              ? "rgba(236, 253, 245, 0.88)"
-              : pal.accent
-            : dark
-              ? `rgba(52, 211, 153, ${(0.22 * blend).toFixed(3)})`
-              : `rgba(13, 110, 82, ${(0.24 * blend).toFixed(3)})`;
-          ctx.lineWidth = isRepoHi ? 1.4 : 0.8;
-          ctx.stroke();
-        }
-
-        // Draw segmented rounded bars radially inward
-        for (let bi = 0; bi < bars; bi++) {
-          const br = barOuterR - bi * barStep;
-          const bx = cx + Math.cos(colAngle) * br;
-          const by = cy + Math.sin(colAngle) * br;
-          const barFalloff = 1 - (bi / Math.max(1, bars)) * 0.48;
-
-          ctx.save();
-          ctx.translate(bx, by);
-          ctx.rotate(colAngle + Math.PI / 2);
-
-          if (isRepoHi) {
-            ctx.fillStyle = dark ? "#ecfdf5" : pal.accent;
-            ctx.globalAlpha = 1;
-          } else if (isActiveSt) {
-            const gAlpha = Math.max(0.45, alpha * barFalloff);
-            ctx.fillStyle = dark
-              ? bi < 2
-                ? "#86efce"
-                : bi < 5
-                  ? "#34d399"
-                  : "#059669"
-              : pal.accent;
-            ctx.globalAlpha = gAlpha;
-          } else {
-            ctx.fillStyle = dark ? "#d8ebe5" : "#293632";
-            ctx.globalAlpha = alpha * 0.62 * barFalloff;
-          }
-
-          ctx.beginPath();
-          const w = isRepoHi ? barHalfW * 1.18 : barHalfW;
-          ctx.roundRect(-w, -barThick * 0.5, w * 2, barThick, 1.2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        if (isActiveSt || isHoveredSt) {
-          const midBarR = barOuterR - ((bars - 1) * barStep) * 0.5;
-          barHits.push({
-            repo: item.repo,
-            skill: item.skill,
-            disciplineId: isDiscMode ? station.id : undefined,
-            stationIdx: i,
-            x: cx + Math.cos(colAngle) * midBarR,
-            y: cy + Math.sin(colAngle) * midBarR,
-            angle: colAngle,
-            radius: midBarR,
-            barCount: bars,
-          });
-        }
-      }
-
-      // 7. Focal orb node per visible sector
-      if (isActiveSt) {
-        const pulse = reducedMotion ? 1 : 0.94 + Math.sin(phase * 2.2) * 0.08;
-        const glowR = 26 * pulse;
-        const og = ctx.createRadialGradient(v.orbX, v.orbY, 1, v.orbX, v.orbY, glowR);
-        og.addColorStop(0, dark ? "rgba(236, 253, 245, 0.92)" : "rgba(13, 110, 82, 0.42)");
-        og.addColorStop(0.32, dark ? "rgba(52, 211, 153, 0.46)" : "rgba(13, 110, 82, 0.16)");
-        og.addColorStop(1, "rgba(52, 211, 153, 0)");
-        ctx.fillStyle = og;
-        ctx.beginPath();
-        ctx.arc(v.orbX, v.orbY, glowR, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = dark ? "#6ee7b7" : pal.accent;
-        ctx.beginPath();
-        ctx.arc(v.orbX, v.orbY, isMobile ? 6.2 : 7.6, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = dark ? "#ecfdf5" : "#ffffff";
-        ctx.beginPath();
-        ctx.arc(v.orbX, v.orbY, isMobile ? 2.4 : 2.9, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        const orbGlow = ctx.createRadialGradient(v.orbX, v.orbY, 0, v.orbX, v.orbY, 11);
-        orbGlow.addColorStop(0, dark ? "rgba(243, 250, 247, 0.42)" : "rgba(12, 18, 16, 0.12)");
-        orbGlow.addColorStop(1, "rgba(243, 250, 247, 0)");
-        ctx.fillStyle = orbGlow;
-        ctx.beginPath();
-        ctx.arc(v.orbX, v.orbY, 11, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = dark
-          ? `rgba(243, 250, 247, ${(Math.max(0.5, alpha)).toFixed(3)})`
-          : `rgba(41, 54, 50, ${(Math.max(0.5, alpha)).toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(v.orbX, v.orbY, isMobile ? 3.5 : 4.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    }
-
-    ctx.restore(); // end dome clip
-
-    // 8. Multi-pass glowing emerald-aurora horizon rim
-    const rimGrad = ctx.createLinearGradient(cx - R * 0.9, horizonTop, cx + R * 0.9, horizonTop);
-    if (dark) {
-      rimGrad.addColorStop(0, "rgba(13, 148, 136, 0.08)");
-      rimGrad.addColorStop(0.22, "rgba(52, 211, 153, 0.45)");
-      rimGrad.addColorStop(0.5, "rgba(236, 253, 245, 0.98)");
-      rimGrad.addColorStop(0.78, "rgba(52, 211, 153, 0.45)");
-      rimGrad.addColorStop(1, "rgba(13, 148, 136, 0.08)");
-    } else {
-      rimGrad.addColorStop(0, "rgba(13, 110, 82, 0.06)");
-      rimGrad.addColorStop(0.26, "rgba(13, 110, 82, 0.34)");
-      rimGrad.addColorStop(0.5, "rgba(13, 110, 82, 0.85)");
-      rimGrad.addColorStop(0.74, "rgba(13, 110, 82, 0.34)");
-      rimGrad.addColorStop(1, "rgba(13, 110, 82, 0.06)");
-    }
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
-    ctx.strokeStyle = dark ? "rgba(52, 211, 153, 0.28)" : "rgba(13, 110, 82, 0.14)";
-    ctx.lineWidth = 5;
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.arc(cx, cy, R, ZENITH_ANGLE - 1.32, ZENITH_ANGLE + 1.32);
-    ctx.strokeStyle = rimGrad;
-    ctx.lineWidth = 1.65;
-    ctx.stroke();
-
-    // 4-point celestial zenith star flare sitting directly on the crest
-    const breathe = reducedMotion ? 1 : 0.94 + Math.sin(phase * 1.9) * 0.07;
-    const fx = cx;
-    const fy = horizonTop;
-    const horizSpan = (isMobile ? 68 : 124) * breathe;
-    const vertSpan = (isMobile ? 28 : 46) * breathe;
-
-    const flareHalo = ctx.createRadialGradient(fx, fy, 0, fx, fy, isMobile ? 34 : 58);
-    if (dark) {
-      flareHalo.addColorStop(0, "rgba(236, 253, 245, 0.95)");
-      flareHalo.addColorStop(0.18, "rgba(110, 231, 183, 0.56)");
-      flareHalo.addColorStop(0.52, "rgba(52, 211, 153, 0.16)");
-      flareHalo.addColorStop(1, "rgba(52, 211, 153, 0)");
-    } else {
-      flareHalo.addColorStop(0, "rgba(13, 110, 82, 0.45)");
-      flareHalo.addColorStop(0.45, "rgba(13, 110, 82, 0.10)");
-      flareHalo.addColorStop(1, "rgba(13, 110, 82, 0)");
-    }
-    ctx.fillStyle = flareHalo;
-    ctx.beginPath();
-    ctx.arc(fx, fy, isMobile ? 34 : 58, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Horizontal flare spike
-    const hg = ctx.createLinearGradient(fx - horizSpan, fy, fx + horizSpan, fy);
-    hg.addColorStop(0, dark ? "rgba(167, 243, 208, 0)" : "rgba(13, 110, 82, 0)");
-    hg.addColorStop(0.35, dark ? "rgba(110, 231, 183, 0.48)" : "rgba(13, 110, 82, 0.25)");
-    hg.addColorStop(0.5, dark ? "rgba(236, 253, 245, 0.98)" : "rgba(13, 110, 82, 0.8)");
-    hg.addColorStop(0.65, dark ? "rgba(110, 231, 183, 0.48)" : "rgba(13, 110, 82, 0.25)");
-    hg.addColorStop(1, dark ? "rgba(167, 243, 208, 0)" : "rgba(13, 110, 82, 0)");
-    ctx.fillStyle = hg;
-    ctx.beginPath();
-    ctx.moveTo(fx - horizSpan, fy);
-    ctx.quadraticCurveTo(fx, fy - 2.6, fx + horizSpan, fy);
-    ctx.quadraticCurveTo(fx, fy + 2.6, fx - horizSpan, fy);
-    ctx.fill();
-
-    // Vertical flare spike
-    const vg = ctx.createLinearGradient(fx, fy - vertSpan, fx, fy + vertSpan * 0.85);
-    vg.addColorStop(0, dark ? "rgba(167, 243, 208, 0)" : "rgba(13, 110, 82, 0)");
-    vg.addColorStop(0.45, dark ? "rgba(209, 250, 229, 0.86)" : "rgba(13, 110, 82, 0.65)");
-    vg.addColorStop(0.55, dark ? "rgba(236, 253, 245, 0.98)" : "rgba(13, 110, 82, 0.8)");
-    vg.addColorStop(1, dark ? "rgba(110, 231, 183, 0)" : "rgba(13, 110, 82, 0)");
-    ctx.fillStyle = vg;
-    ctx.beginPath();
-    ctx.moveTo(fx, fy - vertSpan);
-    ctx.quadraticCurveTo(fx + 2.2, fy, fx, fy + vertSpan * 0.85);
-    ctx.quadraticCurveTo(fx - 2.2, fy, fx, fy - vertSpan);
-    ctx.fill();
-
-    ctx.restore();
-  }
-
-  function step(now: number): void {
-    rafId = 0;
-    if (document.hidden || panel.hidden) {
-      lastTs = 0;
-      return;
-    }
-    const dt = lastTs ? Math.min(0.05, Math.max(0.004, (now - lastTs) / 1000)) : 0.016;
-    lastTs = now;
-    if (!reducedMotion) {
-      phase += dt;
-    }
-
-    if (!isDragging) {
-      // Smooth spring snap toward targetPos + gentle momentum decay
-      const diff = targetPos - wheelPos;
-      if (Math.abs(velocity) > 0.02) {
-        wheelPos += velocity * dt;
-        velocity *= Math.pow(0.08, dt);
-        if (Math.abs(velocity) <= 0.14) {
-          velocity = 0;
-          targetPos = Math.round(wheelPos);
-        }
-      } else if (Math.abs(diff) > 0.001) {
-        const lerp = reducedMotion ? 1 : 1 - Math.exp(-10 * dt);
-        wheelPos += diff * lerp;
-        if (Math.abs(targetPos - wheelPos) <= 0.001) wheelPos = targetPos;
-      }
-    }
-
-    const nextActive = modIndex(Math.round(wheelPos), stations.length);
-    if (nextActive !== activeIdx) {
-      activeIdx = nextActive;
-      renderHeroAndPills();
-    }
-
-    draw();
-
-    const animating =
-      !reducedMotion ||
-      isDragging ||
-      Math.abs(targetPos - wheelPos) > 0.001 ||
-      Math.abs(velocity) > 0.01;
-    if (animating) {
-      rafId = requestAnimationFrame(step);
-    } else {
-      lastTs = 0;
+    if (scrollReset) {
+      scheduleSvgDraw();
     }
   }
 
-  function ensureLoop(): void {
-    if (rafId || document.hidden || panel.hidden) return;
-    lastTs = 0;
-    rafId = requestAnimationFrame(step);
-  }
-
-  function stopLoop(): void {
-    if (rafId) {
-      cancelAnimationFrame(rafId);
-      rafId = 0;
+  function renderTreeMode(): void {
+    const t = I18N[currentLocale];
+    const disc = discMap.get(activeDisciplineId) ?? disciplines[0];
+    if (!disc) return;
+    if (!disc.skills.some((s) => s.id === activeSkillId)) {
+      activeSkillId = disc.skills[0]?.id ?? "";
     }
-    lastTs = 0;
-  }
 
-  function snapToStation(idx: number, announceMove = false): void {
-    const count = stations.length;
-    if (count === 0) return;
-    const norm = modIndex(idx, count);
-    const delta = wrappedDelta(norm, wheelPos, count);
-    targetPos = wheelPos + delta;
-    velocity = 0;
-    if (reducedMotion) {
-      wheelPos = targetPos;
-      activeIdx = norm;
-      renderHeroAndPills();
-      draw();
-    } else {
-      ensureLoop();
-    }
-    if (announceMove) {
-      callbacks.onStationAnnounce(stations[norm].title);
-    }
-  }
+    const discIdx = discOrderIndex.get(disc.id) ?? 0;
+    const trackIdx = getTrackIndex(disc.id);
 
-  function hitBar(mx: number, my: number): BarHit | null {
-    let best: BarHit | null = null;
-    let bestDist = 26;
-    for (const h of barHits) {
-      const d = Math.hypot(mx - h.x, my - h.y);
-      if (d < bestDist) {
-        bestDist = d;
-        best = h;
+    // Desktop Left Rail grouped by 4 Architectural Tracks
+    const railInner = el("div", { class: "space-y-4" });
+    TRACK_GROUPS.forEach((group, gIdx) => {
+      const groupWrap = el("div", { class: "space-y-1" }, [
+        el(
+          "div",
+          {
+            class:
+              "px-2.5 text-[10px] font-mono uppercase tracking-[0.09em] text-[var(--brass)]",
+          },
+          [t.trackLabels[gIdx]]
+        ),
+      ]);
+      for (const did of group) {
+        const d = discMap.get(did);
+        if (!d) continue;
+        const idx = (discOrderIndex.get(did) ?? 0) + 1;
+        const active = did === disc.id;
+        const done = countMasteredInDiscipline(d);
+        const pct = d.skills.length ? Math.round((done / d.skills.length) * 100) : 0;
+
+        const btn = el(
+          "button",
+          {
+            type: "button",
+            "aria-current": active ? "true" : "false",
+            class: [
+              "w-full text-left px-2.5 py-2 rounded-[7px] border cursor-pointer transition-colors space-y-1.5",
+              active
+                ? "bg-[var(--card-hover)] border-[var(--border)] shadow-[inset_3px_0_0_var(--accent)]"
+                : "bg-transparent border-transparent hover:bg-[var(--subtle)]",
+            ].join(" "),
+          },
+          [
+            el("div", { class: "flex items-center justify-between gap-2 min-w-0" }, [
+              el("div", { class: "flex items-center gap-2 min-w-0" }, [
+                el(
+                  "span",
+                  {
+                    class: [
+                      "text-[10.5px] font-mono shrink-0",
+                      active ? "text-[var(--brass)]" : "text-[var(--muted)]",
+                    ].join(" "),
+                  },
+                  [pad2(idx)]
+                ),
+                el(
+                  "span",
+                  {
+                    class: [
+                      "text-xs truncate",
+                      active ? "font-semibold text-[var(--ink)]" : "font-medium text-[var(--mid)]",
+                    ].join(" "),
+                  },
+                  [currentLocale === "tr" ? d.title_tr : d.title_en]
+                ),
+              ]),
+              el("span", { class: "text-[10.5px] font-mono text-[var(--muted)] tabular-nums shrink-0" }, [
+                String(d.resource_count),
+              ]),
+            ]),
+            el("div", { class: "h-[3px] w-full rounded-full bg-[var(--subtle)] overflow-hidden", "aria-hidden": "true" }, [
+              el("div", {
+                class: "h-full bg-[var(--accent)]",
+                style: `width:${pct}%`,
+              }),
+            ]),
+          ]
+        );
+        btn.addEventListener("click", () => setActiveDiscipline(d.id));
+        groupWrap.appendChild(btn);
       }
-    }
-    return best;
-  }
-
-  function hitStation(mx: number, my: number): StationHit | null {
-    for (const sh of stationHits) {
-      if (Math.hypot(mx - sh.orbX, my - sh.orbY) < (sh.isActive ? 26 : 20)) {
-        return sh;
-      }
-    }
-    for (const sh of stationHits) {
-      if (Math.hypot(mx - sh.labelX, my - sh.labelY) < 42) {
-        return sh;
-      }
-    }
-    return null;
-  }
-
-  // Event bindings
-  heroTitleBtn.addEventListener("click", () => {
-    const st = stations[activeIdx];
-    if (st) callbacks.onOpenStation(st, currentScope);
-  });
-
-  prevBtn.addEventListener("click", () => snapToStation(activeIdx - 1, true));
-  nextBtn.addEventListener("click", () => snapToStation(activeIdx + 1, true));
-
-  canvas.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0) return;
-    isDragging = true;
-    dragMoved = false;
-    dragStartX = e.clientX;
-    dragLastX = e.clientX;
-    dragLastTs = performance.now();
-    velocity = 0;
-    canvas.classList.add("is-dragging");
-    canvas.setPointerCapture(e.pointerId);
-    ensureLoop();
-  });
-
-  canvas.addEventListener("pointermove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
-    const my = e.clientY - rect.top;
-
-    if (isDragging) {
-      const dx = e.clientX - dragLastX;
-      if (Math.abs(e.clientX - dragStartX) > 6) dragMoved = true;
-      const now = performance.now();
-      const dt = Math.max(0.008, (now - dragLastTs) / 1000);
-      const pxPerSector = Math.max(115, Math.min(240, rect.width * 0.19));
-      const dIdx = -dx / pxPerSector;
-      wheelPos += dIdx;
-      targetPos = wheelPos;
-      velocity = dIdx / dt;
-      dragLastX = e.clientX;
-      dragLastTs = now;
-      callbacks.onHideTooltip?.();
-      draw();
-      return;
-    }
-
-    const bar = hitBar(mx, my);
-    if (bar) {
-      const t = I18N[currentLocale];
-      canvas.classList.add("is-hovering");
-      hoveredStationIdx = null;
-      if (bar.skill && bar.disciplineId) {
-        hoveredRepoName = `skill:${bar.skill.id}`;
-        callbacks.onShowTooltip?.(e.clientX, e.clientY, [
-          el("div", { class: "font-medium" }, [
-            currentLocale === "tr" ? bar.skill.title_tr : bar.skill.title_en,
-          ]),
-          el("div", { class: "font-mono text-[11px] text-[var(--accent)] tabular-nums mt-0.5" }, [
-            `${formatNumber(bar.skill.resource_count, currentLocale)} ${t.resourcesUnit}`,
-          ]),
-        ]);
-      } else if (bar.repo) {
-        hoveredRepoName = bar.repo.full_name;
-        const dAgo = daysSince(bar.repo.pushed_at, index.dataset.snapshot_date);
-        callbacks.onShowTooltip?.(e.clientX, e.clientY, [
-          el("div", { class: "font-medium" }, [bar.repo.full_name]),
-          el("div", { class: "font-mono text-[11px] text-[var(--accent)] tabular-nums mt-0.5" }, [
-            `${formatNumber(bar.repo.stars, currentLocale)} ${t.starsUnit} · ${t.daysAgo(dAgo)}`,
-          ]),
-        ]);
-      }
-      draw();
-      return;
-    }
-
-    const sh = hitStation(mx, my);
-    if (hoveredRepoName !== null || hoveredStationIdx !== (sh?.idx ?? null)) {
-      hoveredRepoName = null;
-      hoveredStationIdx = sh?.idx ?? null;
-      draw();
-    }
-    if (sh) {
-      canvas.classList.add("is-hovering");
-      if (sh.isActive) {
-        const t = I18N[currentLocale];
-        callbacks.onShowTooltip?.(e.clientX, e.clientY, [
-          el("div", { class: "font-medium" }, [sh.station.title]),
-          el("div", { class: "text-[11px] text-[var(--accent)] mt-0.5" }, [
-            `${t.directoryOpenHint} →`,
-          ]),
-        ]);
-      } else {
-        callbacks.onHideTooltip?.();
-      }
-    } else {
-      canvas.classList.remove("is-hovering");
-      callbacks.onHideTooltip?.();
-    }
-  });
-
-  function finishDrag(e: PointerEvent): void {
-    if (!isDragging) return;
-    isDragging = false;
-    canvas.classList.remove("is-dragging");
-    if (canvas.hasPointerCapture(e.pointerId)) {
-      canvas.releasePointerCapture(e.pointerId);
-    }
-
-    if (!dragMoved) {
-      const rect = canvas.getBoundingClientRect();
-      const mx = e.clientX - rect.left;
-      const my = e.clientY - rect.top;
-      const bar = hitBar(mx, my);
-      if (bar) {
-        if (bar.skill && bar.disciplineId) {
-          callbacks.onOpenSkill(bar.disciplineId, bar.skill.id);
-        } else if (bar.repo) {
-          callbacks.onOpenRepo(bar.repo.full_name);
-        }
-        return;
-      }
-      const sh = hitStation(mx, my);
-      if (sh) {
-        if (sh.isActive) callbacks.onOpenStation(sh.station, currentScope);
-        else snapToStation(sh.idx, true);
-        return;
-      }
-      // Also allow clicking safe URL edge fallback
-      return;
-    }
-
-    if (Math.abs(velocity) < 0.3) {
-      velocity = 0;
-      targetPos = Math.round(wheelPos);
-    } else {
-      velocity = Math.max(-4.5, Math.min(4.5, velocity));
-    }
-    ensureLoop();
-  }
-
-  canvas.addEventListener("pointerup", finishDrag);
-  canvas.addEventListener("pointercancel", finishDrag);
-  canvas.addEventListener("pointerleave", () => {
-    hoveredRepoName = null;
-    hoveredStationIdx = null;
-    canvas.classList.remove("is-hovering");
-    callbacks.onHideTooltip?.();
-    draw();
-  });
-
-  canvas.addEventListener(
-    "wheel",
-    (e) => {
-      if (panel.hidden) return;
-      const absX = Math.abs(e.deltaX);
-      const absY = Math.abs(e.deltaY);
-      if (absX < 4 && absY < 4) return;
-      const now = performance.now();
-      if (now - lastWheelSnapAt < 180) {
-        e.preventDefault();
-        return;
-      }
-      e.preventDefault();
-      lastWheelSnapAt = now;
-      const delta = absX > absY ? e.deltaX : e.deltaY;
-      snapToStation(activeIdx + (delta > 0 ? 1 : -1), false);
-    },
-    { passive: false }
-  );
-
-  // Subtle resize observer keeps wheel centered when drawer docks/undocks or viewport changes
-  let ro: ResizeObserver | null = null;
-  if (typeof window !== "undefined" && "ResizeObserver" in window) {
-    ro = new ResizeObserver(() => {
-      measureCanvas();
-      renderHeroAndPills();
-      draw();
+      railInner.appendChild(groupWrap);
     });
-    ro.observe(stageInner);
+
+    const desktopRail = el(
+      "aside",
+      {
+        "aria-label": t.disciplinesUnit,
+        class:
+          "hidden lg:block w-[276px] shrink-0 sticky top-[70px] max-h-[calc(100dvh-88px)] overflow-y-auto pr-2 border-r border-[var(--border-subtle)]",
+      },
+      [railInner]
+    );
+
+    // Mobile/Tablet horizontal discipline selector
+    const mobileRail = el(
+      "nav",
+      {
+        "aria-label": t.disciplinesUnit,
+        class: "lg:hidden w-full flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-fade-x pb-1",
+      },
+      disciplines.map((d, idx) => {
+        const active = d.id === disc.id;
+        const b = el(
+          "button",
+          {
+            type: "button",
+            "aria-current": active ? "true" : "false",
+            class: [
+              "inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[2rem] rounded-[7px] text-xs border cursor-pointer whitespace-nowrap shrink-0",
+              active
+                ? "bg-[var(--card-hover)] border-[var(--accent-border)] text-[var(--ink)] font-semibold"
+                : "bg-[var(--card)] border-[var(--border-subtle)] text-[var(--mid)]",
+            ].join(" "),
+          },
+          [
+            el("span", { class: "font-mono text-[10px] text-[var(--brass)]" }, [pad2(idx + 1)]),
+            currentLocale === "tr" ? d.short_tr : d.short_en,
+          ]
+        );
+        b.addEventListener("click", () => setActiveDiscipline(d.id));
+        return b;
+      })
+    );
+
+    // Right Stage
+    const prevBtn = el(
+      "button",
+      {
+        type: "button",
+        "aria-label": t.prevStation,
+        class:
+          "inline-flex items-center justify-center w-8 h-8 rounded-[7px] border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer shrink-0",
+      },
+      [svgIcon("0 0 24 24", [{ d: "m15 18-6-6 6-6", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }], "w-4 h-4")]
+    );
+    const nextBtn = el(
+      "button",
+      {
+        type: "button",
+        "aria-label": t.nextStation,
+        class:
+          "inline-flex items-center justify-center w-8 h-8 rounded-[7px] border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer shrink-0",
+      },
+      [svgIcon("0 0 24 24", [{ d: "m9 18 6-6-6-6", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round" }], "w-4 h-4")]
+    );
+    prevBtn.addEventListener("click", () => {
+      const nextIdx = modIndex(discIdx - 1, disciplines.length);
+      setActiveDiscipline(disciplines[nextIdx].id);
+    });
+    nextBtn.addEventListener("click", () => {
+      const nextIdx = modIndex(discIdx + 1, disciplines.length);
+      setActiveDiscipline(disciplines[nextIdx].id);
+    });
+
+    const allSkillKeys = disc.skills.map((s) => `skill:${s.id}`);
+    const allDone = allSkillKeys.every((k) => currentExplored.has(k));
+    const batchBtn = el(
+      "button",
+      {
+        type: "button",
+        class:
+          "px-2.5 h-8 rounded-[7px] border border-[var(--border)] bg-transparent text-[11px] font-medium text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer whitespace-nowrap shrink-0",
+      },
+      [allDone ? t.unmarkAllSkillsMastered(disc.skills.length) : t.markAllSkillsMastered(disc.skills.length)]
+    );
+    batchBtn.addEventListener("click", () => {
+      for (const k of allSkillKeys) {
+        const has = currentExplored.has(k);
+        if (allDone ? has : !has) {
+          currentExplored = callbacks.onToggleExplored(k);
+        }
+      }
+    });
+
+    ecoStripHost = el("div", { class: "flex flex-wrap items-center gap-1.5" });
+    skillTreeHost = el("div", {});
+
+    const stage = el("div", { class: "atlas-stage w-full flex-1 min-w-0 space-y-6" }, [
+      el("div", { class: "space-y-3" }, [
+        el("div", { class: "flex flex-wrap items-start justify-between gap-3" }, [
+          el("div", { class: "space-y-1.5 min-w-0" }, [
+            el("div", { class: "text-[11px] font-mono uppercase tracking-[0.09em] text-[var(--brass)]" }, [
+              `${t.trackLabels[trackIdx]} · ${pad2(discIdx + 1)} / ${disciplines.length}`,
+            ]),
+            el("h1", { class: "font-editorial text-[clamp(2.1rem,1.4rem+2.2vw,3.15rem)] text-[var(--ink)] m-0 leading-[1.03]" }, [
+              currentLocale === "tr" ? disc.title_tr : disc.title_en,
+            ]),
+          ]),
+          el("div", { class: "flex items-center gap-1.5 shrink-0" }, [batchBtn, prevBtn, nextBtn]),
+        ]),
+        el("p", { class: "text-sm text-[var(--mid)] m-0 max-w-2xl leading-relaxed" }, [
+          currentLocale === "tr" ? disc.desc_tr : disc.desc_en,
+        ]),
+        ecoStripHost,
+      ]),
+      skillTreeHost,
+      el("div", { class: "space-y-3 pt-2" }, [deckHeaderWrap, deckListWrap]),
+    ]);
+
+    const shell = el("div", { class: "flex flex-col lg:flex-row gap-5 lg:gap-7 items-stretch lg:items-start" }, [
+      mobileRail,
+      desktopRail,
+      stage,
+    ]);
+
+    clearChildren(bodySlot);
+    bodySlot.appendChild(shell);
+
+    renderEcoStrip(disc);
+    renderSkillTreeSection(disc);
+    void loadAndRenderResourceDeck(false);
   }
 
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) stopLoop();
-    else if (!panel.hidden) ensureLoop();
-  });
+  function renderAllMapMode(): void {
+    disconnectObserver();
+    const t = I18N[currentLocale];
 
-  motionQuery?.addEventListener("change", (e) => {
-    reducedMotion = e.matches;
-    if (reducedMotion) {
-      stopLoop();
-      draw();
-    } else if (!panel.hidden) {
-      ensureLoop();
-    }
-  });
+    const ecoItems: Array<[EcosystemId | "all", string]> = [
+      ["all", t.allEcosystems],
+      ["google", t.ecoGoogle],
+      ["claude", t.ecoClaude],
+      ["openai", t.ecoOpenai],
+      ["open", t.ecoOpen],
+    ];
 
-  function applyDrawerChrome(): void {
-    panel.classList.toggle("has-drawer", drawerOpen);
-    yearLeft.classList.toggle("is-hidden", drawerOpen);
-    yearRight.classList.toggle("is-hidden", drawerOpen);
+    const filterRow = el(
+      "div",
+      { class: "flex flex-wrap items-center gap-1.5" },
+      ecoItems.map(([id, lbl]) => {
+        const active = allMapEco === id;
+        const b = el(
+          "button",
+          {
+            type: "button",
+            "aria-pressed": String(active),
+            class: [
+              "px-2.5 py-1 min-h-[1.875rem] rounded-[6px] text-xs border cursor-pointer transition-colors",
+              active
+                ? "bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent)] font-semibold"
+                : "bg-[var(--card)] text-[var(--mid)] border-[var(--border-subtle)] hover:text-[var(--ink)]",
+            ].join(" "),
+          },
+          [lbl]
+        );
+        b.addEventListener("click", () => {
+          allMapEco = id;
+          renderAllMapMode();
+        });
+        return b;
+      })
+    );
+
+    const cardEls = new Map<string, HTMLElement>();
+    const updateHoverHighlight = (hoverId: string | null) => {
+      allMapHoverId = hoverId;
+      const linked = new Set<string>(hoverId ? discMap.get(hoverId)?.links ?? [] : []);
+      for (const [id, node] of cardEls) {
+        if (!hoverId) {
+          node.classList.remove("opacity-40");
+          node.style.borderColor = "";
+        } else if (id === hoverId) {
+          node.classList.remove("opacity-40");
+          node.style.borderColor = "var(--brass)";
+        } else if (linked.has(id)) {
+          node.classList.remove("opacity-40");
+          node.style.borderColor = "var(--accent)";
+        } else {
+          node.classList.add("opacity-40");
+          node.style.borderColor = "";
+        }
+      }
+    };
+
+    const tracksWrap = el("div", { class: "space-y-6" });
+    TRACK_GROUPS.forEach((group, gIdx) => {
+      const grid = el("div", { class: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3" });
+      for (const did of group) {
+        const d = discMap.get(did);
+        if (!d) continue;
+        const idx = (discOrderIndex.get(did) ?? 0) + 1;
+        const ecoCount = allMapEco === "all" ? d.resource_count : (d.ecosystems[allMapEco] ?? 0);
+        const done = countMasteredInDiscipline(d);
+
+        const titleBtn = el(
+          "button",
+          {
+            type: "button",
+            class: "w-full text-left bg-transparent border-0 p-0 cursor-pointer space-y-1",
+          },
+          [
+            el("div", { class: "flex items-center justify-between text-[10.5px] font-mono" }, [
+              el("span", { class: "text-[var(--brass)]" }, [pad2(idx)]),
+              el("span", { class: "text-[var(--muted)] tabular-nums" }, [
+                `${done}/${d.skills.length} · ${ecoCount}`,
+              ]),
+            ]),
+            el("div", { class: "text-sm font-semibold text-[var(--ink)] leading-snug" }, [
+              currentLocale === "tr" ? d.title_tr : d.title_en,
+            ]),
+          ]
+        );
+        titleBtn.addEventListener("click", () => setActiveDiscipline(d.id));
+
+        const skillChips = el(
+          "div",
+          { class: "flex flex-wrap gap-1 pt-2 border-t border-[var(--border-subtle)]" },
+          d.skills.map((s) => {
+            const sCount = allMapEco === "all" ? s.resource_count : (s.ecosystems[allMapEco] ?? 0);
+            const isDone = currentExplored.has(`skill:${s.id}`);
+            const chip = el(
+              "button",
+              {
+                type: "button",
+                class: [
+                  "inline-flex items-center gap-1 px-2 py-0.5 rounded border text-[11px] cursor-pointer transition-colors",
+                  isDone
+                    ? "border-[var(--accent-border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg)] text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--brass-border)]",
+                  allMapEco !== "all" && sCount === 0 ? "opacity-35" : "",
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+              },
+              [
+                isDone ? el("span", { "aria-hidden": "true" }, ["✓"]) : null,
+                currentLocale === "tr" ? s.short_tr : s.short_en,
+                el("span", { class: "font-mono text-[9.5px] opacity-75 tabular-nums" }, [String(sCount)]),
+              ]
+            );
+            chip.addEventListener("click", () => setActiveDiscipline(d.id, s.id));
+            return chip;
+          })
+        );
+
+        const card = el(
+          "div",
+          {
+            class: "drafting-surface p-3.5 space-y-2.5 transition-all",
+          },
+          [titleBtn, skillChips]
+        );
+        card.addEventListener("pointerenter", () => updateHoverHighlight(d.id));
+        card.addEventListener("pointerleave", () => updateHoverHighlight(null));
+        if (allMapHoverId === d.id) card.style.borderColor = "var(--brass)";
+        cardEls.set(d.id, card);
+        grid.appendChild(card);
+      }
+
+      tracksWrap.appendChild(
+        el("div", { class: "space-y-2.5" }, [
+          el("div", { class: "text-[11px] font-mono uppercase tracking-[0.09em] text-[var(--brass)]" }, [
+            t.trackLabels[gIdx],
+          ]),
+          grid,
+        ])
+      );
+    });
+
+    clearChildren(bodySlot);
+    bodySlot.append(
+      el("div", { class: "space-y-5" }, [
+        el("div", { class: "flex flex-col sm:flex-row sm:items-end justify-between gap-3" }, [
+          el("div", { class: "space-y-1" }, [
+            el("h1", { class: "font-editorial text-[clamp(2rem,1.4rem+2vw,3rem)] text-[var(--ink)] m-0 leading-tight" }, [
+              t.allMapHeading,
+            ]),
+            el("p", { class: "text-sm text-[var(--mid)] m-0 max-w-2xl" }, [t.allMapSubtitle]),
+          ]),
+          filterRow,
+        ]),
+        tracksWrap,
+      ])
+    );
   }
 
-  function rebuildStations(nextScope: ArchScope, nextLocale: Locale, preserveId?: string): void {
-    const prevId = preserveId ?? stations[activeIdx]?.id;
-    currentScope = nextScope;
-    currentLocale = nextLocale;
-    stations =
-      nextScope === "disciplines"
-        ? buildDisciplineStations(manifest, nextLocale)
-        : nextScope === "layers"
-          ? buildLayerStations(index.dataset.repos, LAYERS, nextLocale)
-          : buildOrgStations(index.dataset.repos, index.allOrgs, nextLocale);
-    rebuildStationLinks();
+  function renderGoogleStationsMode(scope: "layers" | "orgs"): void {
+    disconnectObserver();
+    const t = I18N[currentLocale];
+    const stations =
+      scope === "layers"
+        ? buildLayerStations(index.dataset.repos, LAYERS, currentLocale)
+        : buildOrgStations(index.dataset.repos, index.dataset.orgs, currentLocale);
 
-    let nextIdx = prevId ? stations.findIndex((s) => s.id === prevId) : 0;
-    if (nextIdx < 0) nextIdx = 0;
-    activeIdx = nextIdx;
-    wheelPos = nextIdx;
-    targetPos = nextIdx;
-    velocity = 0;
+    const grid = el("div", { class: "grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3.5" });
+    stations.forEach((st, idx) => {
+      const repos = index.dataset.repos
+        .filter((r) => (scope === "layers" ? r.layer === st.id : r.org === st.id))
+        .sort((a, b) => b.stars - a.stars);
+
+      const openStationBtn = el(
+        "button",
+        {
+          type: "button",
+          class:
+            "px-2.5 py-1 rounded-[6px] border border-[var(--border)] bg-transparent text-[11px] font-mono text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer shrink-0",
+        },
+        [`${st.count} ${t.reposLabel} →`]
+      );
+      openStationBtn.addEventListener("click", () => callbacks.onOpenStation(st, scope));
+
+      grid.appendChild(
+        el("div", { class: "matte-card p-4 space-y-3" }, [
+          el("div", { class: "flex items-start justify-between gap-2" }, [
+            el("div", { class: "space-y-0.5 min-w-0" }, [
+              el("div", { class: "text-[10.5px] font-mono text-[var(--brass)]" }, [
+                `${pad2(idx + 1)} · ★ ${formatCompact(st.stars, currentLocale)}`,
+              ]),
+              el("h2", { class: "text-base font-semibold text-[var(--ink)] m-0 truncate" }, [st.title]),
+            ]),
+            openStationBtn,
+          ]),
+          el("p", { class: "text-xs text-[var(--muted)] m-0 line-clamp-2" }, [st.subtitle]),
+          el(
+            "div",
+            { class: "flex flex-wrap gap-1 pt-2 border-t border-[var(--border-subtle)]" },
+            repos.slice(0, 8).map((r) => {
+              const btn = el(
+                "button",
+                {
+                  type: "button",
+                  class:
+                    "px-2 py-0.5 rounded border border-[var(--border-subtle)] bg-[var(--bg)] text-[11px] font-mono text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer",
+                },
+                [r.name]
+              );
+              btn.addEventListener("click", () => callbacks.onOpenRepo(r.full_name));
+              return btn;
+            })
+          ),
+        ])
+      );
+    });
+
+    clearChildren(bodySlot);
+    bodySlot.append(
+      el("div", { class: "space-y-4" }, [
+        el("div", { class: "space-y-1" }, [
+          el("h1", { class: "font-editorial text-[clamp(2rem,1.4rem+2vw,3rem)] text-[var(--ink)] m-0 leading-tight" }, [
+            scope === "layers" ? t.modeLayers : t.modeOrgs,
+          ]),
+          el("p", { class: "text-sm text-[var(--mid)] m-0" }, [
+            `${index.dataset.repos.length} official Google repositories across ${index.allOrgs.length} organizations.`,
+          ]),
+        ]),
+        grid,
+      ])
+    );
   }
 
-  rebuildStationLinks();
-  syncCornerCopy();
+  function renderAll(): void {
+    renderTopBar();
+    if (currentScope === "disciplines") renderTreeMode();
+    else if (currentScope === "allmap") renderAllMapMode();
+    else renderGoogleStationsMode(currentScope);
+  }
 
   return {
     panel,
     render(state) {
-      const scopeChanged = state.scope !== currentScope;
-      const localeChanged = state.locale !== currentLocale;
+      currentLocale = state.locale;
+      currentScope = state.scope;
       currentExplored = state.explored;
-
-      if (scopeChanged || localeChanged) {
-        rebuildStations(state.scope, state.locale, scopeChanged ? undefined : stations[activeIdx]?.id);
-      }
-
-      syncCornerCopy();
-      measureCanvas();
-      renderHeroAndPills();
-      applyDrawerChrome();
-      draw();
-      if (!reducedMotion) ensureLoop();
+      renderAll();
     },
     redraw() {
-      measureCanvas();
-      renderHeroAndPills();
-      draw();
+      scheduleSvgDraw();
     },
     pause() {
-      stopLoop();
-      callbacks.onHideTooltip?.();
+      if (svgRaf) cancelAnimationFrame(svgRaf);
+      svgRaf = 0;
     },
     selectRepo(fullName, openDrawer = false) {
-      const repo = index.repoMap.get(fullName);
+      const repo = index.toolMap.get(fullName);
       if (!repo) return;
-      if (currentScope !== "disciplines") {
-        const targetId = currentScope === "layers" ? repo.layer : repo.org;
-        const idx = stations.findIndex((s) => s.id === targetId);
-        if (idx >= 0) snapToStation(idx, false);
-      }
-      activeRepoName = fullName;
-      hoveredRepoName = fullName;
-      renderHeroAndPills();
-      draw();
       if (openDrawer) callbacks.onOpenRepo(fullName);
     },
     selectDiscipline(disciplineId) {
-      if (currentScope !== "disciplines") rebuildStations("disciplines", currentLocale, disciplineId);
-      const idx = stations.findIndex((s) => s.id === disciplineId);
-      if (idx >= 0) snapToStation(idx, true);
+      setActiveDiscipline(disciplineId);
     },
     filterLayer(layer) {
       if (layer === "all") return;
-      if (currentScope !== "layers") rebuildStations("layers", currentLocale, layer);
-      const idx = stations.findIndex((s) => s.id === layer);
-      if (idx >= 0) snapToStation(idx, true);
+      currentScope = "layers";
+      renderAll();
     },
     filterOrg(org) {
-      if (currentScope !== "orgs") rebuildStations("orgs", currentLocale, org);
-      const idx = stations.findIndex((s) => s.id === org);
-      if (idx >= 0) snapToStation(idx, true);
+      if (!org || org === "all") return;
+      currentScope = "orgs";
+      renderAll();
     },
-    setDrawerState(open, activeRepo) {
-      drawerOpen = open;
-      activeRepoName = activeRepo;
-      applyDrawerChrome();
-      renderHeroAndPills();
-      draw();
+    setDrawerState(open) {
+      panel.classList.toggle("has-drawer", open);
+      scheduleSvgDraw();
     },
     goStep(delta) {
-      snapToStation(activeIdx + delta, true);
+      if (currentScope !== "disciplines" && currentScope !== "allmap") return;
+      const idx = discOrderIndex.get(activeDisciplineId) ?? 0;
+      const next = modIndex(idx + delta, disciplines.length);
+      setActiveDiscipline(disciplines[next].id);
     },
     goEdge(edge) {
-      snapToStation(edge === "first" ? 0 : stations.length - 1, true);
+      if (currentScope !== "disciplines" && currentScope !== "allmap") return;
+      const target = edge === "first" ? disciplines[0] : disciplines[disciplines.length - 1];
+      if (target) setActiveDiscipline(target.id);
     },
   };
 }

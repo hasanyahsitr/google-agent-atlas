@@ -35,7 +35,7 @@ export function createBuilderView(
   let lastLocale: Locale = "en";
 
   const headingEl = el("h1", {
-    class: "font-display text-[clamp(1.65rem,1.2rem+1.6vw,2.5rem)] text-[var(--ink)] m-0",
+    class: "font-editorial text-[clamp(2rem,1.4rem+2.2vw,3.15rem)] text-[var(--ink)] m-0 leading-[1.03]",
   });
   const subtitleEl = el("p", { class: "text-xs sm:text-sm text-[var(--muted)] m-0 max-w-2xl" });
   const copyUrlBtn = el(

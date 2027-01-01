@@ -23,7 +23,68 @@ export interface HeaderRefs {
   }) => void;
 }
 
+function createBrandMark(): SVGSVGElement {
+  return svgIcon(
+    "0 0 24 24",
+    [
+      {
+        d: "M5 12h4.5c2.2 0 2.6-6 5.2-6H19",
+        stroke: "var(--accent)",
+        strokeWidth: 2,
+        strokeLinecap: "round",
+      },
+      {
+        d: "M5 12h14",
+        stroke: "var(--accent)",
+        strokeWidth: 2,
+        strokeLinecap: "round",
+      },
+      {
+        d: "M5 12h4.5c2.2 0 2.6 6 5.2 6H19",
+        stroke: "var(--brass)",
+        strokeWidth: 2,
+        strokeLinecap: "round",
+      },
+      { cx: 5, cy: 12, r: 2.2, fill: "var(--brass)" },
+      { cx: 19, cy: 6, r: 2, fill: "var(--accent)" },
+      { cx: 19, cy: 12, r: 2, fill: "var(--panel-solid)", stroke: "var(--accent)", strokeWidth: 1.8 },
+      { cx: 19, cy: 18, r: 2, fill: "var(--brass)" },
+    ],
+    "w-5 h-5 shrink-0"
+  );
+}
+
 export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
+  const brandTitle = el(
+    "span",
+    { class: "hidden sm:inline font-editorial text-[23px] leading-none tracking-[-0.015em] text-[var(--ink)] whitespace-nowrap" },
+    ["AI Skill Atlas"]
+  );
+  const brandBtn = el(
+    "button",
+    {
+      type: "button",
+      id: "brand-home-btn",
+      "aria-label": "AI Skill Atlas",
+      class:
+        "inline-flex items-center gap-2 bg-transparent border-0 p-1 min-h-[2.25rem] cursor-pointer text-[var(--ink)] hover:opacity-85 transition-opacity shrink-0",
+    },
+    [createBrandMark(), brandTitle]
+  );
+  brandBtn.addEventListener("click", callbacks.onResetHome);
+
+  const authorLink = el(
+    "a",
+    {
+      href: "https://github.com/hasanyahsitr",
+      target: "_blank",
+      rel: "noopener noreferrer",
+      class:
+        "hidden xl:inline text-[11px] font-mono text-[var(--muted)] hover:text-[var(--ink)] border-l border-[var(--border-subtle)] pl-2.5 transition-colors whitespace-nowrap shrink-0",
+    },
+    ["@hasanyahsitr"]
+  );
+
   const tabDefs: ViewId[] = ["atlas", "stack", "builder", "pulse"];
   const tabs: HTMLButtonElement[] = tabDefs.map((id) =>
     el(
@@ -37,7 +98,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
         "aria-selected": String(id === "atlas"),
         tabindex: id === "atlas" ? "0" : "-1",
         class:
-          "px-2 min-[380px]:px-2.5 sm:px-3.5 py-1.5 min-h-[1.875rem] text-[10.5px] min-[380px]:text-[11.5px] sm:text-xs font-medium text-[var(--mid)] hover:text-[var(--ink)] cursor-pointer bg-transparent border-0 shrink-0",
+          "px-1.5 min-[380px]:px-2.5 sm:px-3.5 h-[54px] text-[10.5px] min-[380px]:text-[11.5px] sm:text-[13px] font-medium cursor-pointer shrink-0 whitespace-nowrap",
       },
       [id.charAt(0).toUpperCase() + id.slice(1)]
     )
@@ -49,63 +110,48 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "view-tablist",
       role: "tablist",
       "aria-label": I18N.en.tabLabel,
-      class: "pointer-events-auto whitespace-nowrap shrink-0",
+      class: "whitespace-nowrap shrink-0 h-[54px]",
     },
     tabs
   );
 
-  const centerCredit = el(
-    "button",
+  const searchBarText = el(
+    "span",
+    { class: "hidden md:inline text-xs text-[var(--muted)] truncate" },
+    ["Search 4,138 resources..."]
+  );
+  const findSrOnly = el("span", { class: "md:hidden sr-only" }, ["Find"]);
+  const kbdChip = el(
+    "kbd",
     {
-      type: "button",
       class:
-        "hidden lg:inline-flex items-center pointer-events-auto bg-transparent border-0 text-[13px] font-medium tracking-[-0.015em] text-[var(--ink)]/90 hover:text-[var(--ink)] cursor-pointer transition-colors whitespace-nowrap",
+        "hidden lg:inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-mono text-[var(--muted)] border border-[var(--border-subtle)] bg-[var(--bg)]",
     },
-    ["AI Skill Atlas"]
+    ["⌘K"]
   );
-  centerCredit.addEventListener("click", callbacks.onResetHome);
-
-  // 3-button segmented scope switcher (Tree | Layers | Orgs) — visible on Atlas view
-  const scopeDiscBtn = el("button", { type: "button", id: "scope-disciplines-btn", "aria-pressed": "true" }, ["Tree"]);
-  const scopeLayersBtn = el("button", { type: "button", id: "scope-layers-btn", "aria-pressed": "false" }, ["Layers"]);
-  const scopeOrgsBtn = el("button", { type: "button", id: "scope-orgs-btn", "aria-pressed": "false" }, ["Orgs"]);
-  scopeDiscBtn.addEventListener("click", () => callbacks.onSetScope("disciplines"));
-  scopeLayersBtn.addEventListener("click", () => callbacks.onSetScope("layers"));
-  scopeOrgsBtn.addEventListener("click", () => callbacks.onSetScope("orgs"));
-
-  const scopeGroup = el(
-    "div",
-    {
-      id: "arch-scope-group",
-      role: "group",
-      "aria-label": I18N.en.scopeAria,
-      class: "hidden md:inline-flex items-center p-[3px] rounded-[9px] glass-pill shrink-0",
-    },
-    [scopeDiscBtn, scopeLayersBtn, scopeOrgsBtn]
-  );
-
-  const findLabel = el("span", { class: "hidden sm:inline" }, ["Find"]);
-  const findSrOnly = el("span", { class: "sm:hidden sr-only" }, ["Find"]);
   const findBtn = el(
     "button",
     {
       type: "button",
       id: "find-btn",
-      title: `${I18N.en.findTitle} (F)`,
+      title: `${I18N.en.findTitle} (⌘K / F)`,
       class:
-        "inline-flex items-center justify-center gap-1.5 px-2 sm:px-3 min-h-[2.05rem] sm:min-h-[2.15rem] rounded-[9px] glass-pill text-xs font-medium text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors shrink-0",
+        "inline-flex items-center justify-center md:justify-between gap-2 px-2 md:px-2.5 w-8 md:w-auto md:min-w-[188px] lg:min-w-[216px] h-8 rounded-[7px] border border-[var(--border)] bg-[var(--bg)] text-xs text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors shrink-0",
     },
     [
-      svgIcon(
-        "0 0 24 24",
-        [
-          { cx: 11, cy: 11, r: 7, stroke: "currentColor", strokeWidth: 1.9 },
-          { d: "m20 20-3.5-3.5", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round" },
-        ],
-        "w-3.5 h-3.5 sm:hidden"
-      ),
-      findLabel,
-      findSrOnly,
+      el("span", { class: "inline-flex items-center gap-1.5 min-w-0" }, [
+        svgIcon(
+          "0 0 24 24",
+          [
+            { cx: 11, cy: 11, r: 7, stroke: "var(--muted)", strokeWidth: 1.9 },
+            { d: "m20 20-3.5-3.5", stroke: "var(--muted)", strokeWidth: 1.9, strokeLinecap: "round" },
+          ],
+          "w-3.5 h-3.5 shrink-0"
+        ),
+        searchBarText,
+        findSrOnly,
+      ]),
+      kbdChip,
     ]
   );
   findBtn.addEventListener("click", callbacks.onOpenSearch);
@@ -117,7 +163,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       id: "lang-toggle",
       "aria-label": I18N.en.langToggleAria,
       class:
-        "px-1.5 sm:px-2 min-h-[2.05rem] sm:min-h-[2.15rem] rounded-[9px] glass-pill text-[10.5px] sm:text-[11px] font-mono font-medium text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors shrink-0",
+        "px-1.5 sm:px-2 h-8 rounded-[7px] border border-[var(--border)] bg-transparent text-[10.5px] sm:text-[11px] font-mono font-medium text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors shrink-0",
     },
     ["TR"]
   );
@@ -131,7 +177,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       type: "button",
       id: "theme-toggle",
       class:
-        "inline-flex items-center justify-center w-[2.05rem] sm:w-[2.15rem] min-h-[2.05rem] sm:min-h-[2.15rem] rounded-[9px] glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors shrink-0",
+        "inline-flex items-center justify-center w-8 h-8 rounded-[7px] border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] cursor-pointer transition-colors shrink-0",
     },
     [
       el("span", { class: "theme-icon-to-dark items-center justify-center" }, [
@@ -179,7 +225,7 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       "aria-label": I18N.en.githubRepoAria,
       title: "hasanyahsitr/google-agent-atlas",
       class:
-        "hidden lg:inline-flex items-center justify-center w-[2.15rem] min-h-[2.15rem] rounded-[9px] glass-pill text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] transition-colors shrink-0",
+        "hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-[7px] border border-[var(--border)] bg-transparent text-[var(--mid)] hover:text-[var(--ink)] hover:border-[var(--accent-border)] transition-colors shrink-0",
     },
     [
       svgIcon(
@@ -204,66 +250,47 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
       rel: "noopener noreferrer",
       "aria-label": "Sponsor — Sponsor on GitHub",
       class:
-        "hidden xl:inline-flex items-center px-2.5 min-h-[2.15rem] rounded-[9px] glass-pill text-xs font-medium text-[var(--accent)] hover:border-[var(--accent)] transition-colors whitespace-nowrap shrink-0",
+        "hidden xl:inline-flex items-center px-2.5 h-8 rounded-[7px] border border-[var(--accent-border)] bg-[var(--accent-soft)] text-xs font-medium text-[var(--accent)] hover:opacity-90 transition-opacity whitespace-nowrap shrink-0",
     },
     [sponsorText]
   );
 
-  const rightBar = el(
+  const inner = el(
     "div",
-    { class: "pointer-events-auto flex items-center gap-1 sm:gap-1.5 min-w-0 shrink-0" },
-    [scopeGroup, findBtn, langBtn, themeBtn, ghLink, sponsorLink]
+    {
+      class:
+        "max-w-[1440px] w-full mx-auto px-2 sm:px-6 h-[54px] flex items-center justify-between gap-1 sm:gap-4",
+    },
+    [
+      el("div", { class: "flex items-center gap-2.5 min-w-0 shrink-0" }, [brandBtn, authorLink]),
+      el("nav", { "aria-label": "Primary navigation", class: "flex items-center min-w-0 shrink-0" }, [tablist]),
+      el("div", { class: "flex items-center gap-1 sm:gap-1.5 min-w-0 shrink-0" }, [
+        findBtn,
+        langBtn,
+        themeBtn,
+        ghLink,
+        sponsorLink,
+      ]),
+    ]
   );
 
   const root = el(
     "header",
     {
       class:
-        "fixed top-0 inset-x-0 px-2 sm:px-6 py-2.5 sm:py-3 z-30 pointer-events-none stage-split-shift header-floating flex items-center justify-between gap-1.5 sm:gap-2",
+        "sticky top-0 z-30 w-full border-b border-[var(--border)] bg-[var(--panel)] backdrop-blur-md stage-split-shift",
     },
-    [
-      el("div", { class: "flex items-center min-w-0 shrink-0" }, [tablist]),
-      el("div", { class: "header-center-brand hidden lg:flex flex-1 justify-center min-w-0" }, [
-        centerCredit,
-      ]),
-      rightBar,
-    ]
+    [inner]
   );
-
-  let drawerOpen = false;
-
-  const applyScopeStyles = (active: ArchScope) => {
-    const activeCls =
-      "px-2 min-h-[1.75rem] py-0.5 text-[11px] font-semibold rounded-[6px] border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0 bg-[var(--accent-soft)] text-[var(--accent)]";
-    const idleCls =
-      "px-2 min-h-[1.75rem] py-0.5 text-[11px] font-medium rounded-[6px] border-0 cursor-pointer transition-colors whitespace-nowrap shrink-0 bg-transparent text-[var(--muted)] hover:text-[var(--ink)]";
-    scopeDiscBtn.className = active === "disciplines" ? activeCls : idleCls;
-    scopeLayersBtn.className = active === "layers" ? activeCls : idleCls;
-    scopeOrgsBtn.className = active === "orgs" ? activeCls : idleCls;
-    scopeDiscBtn.setAttribute("aria-pressed", String(active === "disciplines"));
-    scopeLayersBtn.setAttribute("aria-pressed", String(active === "layers"));
-    scopeOrgsBtn.setAttribute("aria-pressed", String(active === "orgs"));
-  };
 
   return {
     root,
     tabs,
     setDrawerOpen(open) {
-      drawerOpen = open;
       root.classList.toggle("has-drawer", open);
     },
-    update({ locale, view, scope, transparent = false }) {
+    update({ locale, view }) {
       const t = I18N[locale];
-      const isAtlas = view === "atlas";
-
-      root.className = [
-        "fixed top-0 inset-x-0 px-2 sm:px-6 py-2.5 sm:py-3 z-30 pointer-events-none stage-split-shift flex items-center justify-between gap-1.5 sm:gap-2",
-        transparent ? "header-floating" : "header-docked",
-        drawerOpen ? "has-drawer" : "",
-      ]
-        .filter(Boolean)
-        .join(" ");
-
       tablist.setAttribute("aria-label", t.tabLabel);
       tabs.forEach((tab) => {
         const id = tab.dataset.view as ViewId;
@@ -272,17 +299,10 @@ export function createHeader(callbacks: HeaderCallbacks): HeaderRefs {
         tab.tabIndex = id === view ? 0 : -1;
       });
 
-      scopeGroup.hidden = !isAtlas;
-      scopeGroup.style.display = isAtlas ? "" : "none";
-      scopeGroup.setAttribute("aria-label", t.scopeAria);
-      scopeDiscBtn.textContent = t.scopeDisciplines;
-      scopeLayersBtn.textContent = t.scopeLayers;
-      scopeOrgsBtn.textContent = t.scopeOrgs;
-      applyScopeStyles(scope);
-
-      findLabel.textContent = t.findBtn;
+      searchBarText.textContent =
+        locale === "tr" ? "4.138 kaynakta ara..." : "Search 4,138 resources...";
       findSrOnly.textContent = t.findBtn;
-      findBtn.title = `${t.findTitle} (F)`;
+      findBtn.title = `${t.findTitle} (⌘K / F)`;
       langBtn.textContent = t.langToggleLabel;
       langBtn.setAttribute("aria-label", t.langToggleAria);
       langBtn.title = locale === "en" ? "Türkçeye geç" : "Switch to English";
