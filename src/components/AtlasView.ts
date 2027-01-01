@@ -99,7 +99,6 @@ export function createAtlasView(
   const subOrgLink = el(
     "a",
     {
-      hidden: true,
       target: "_blank",
       rel: "noopener noreferrer",
       class:
@@ -114,7 +113,7 @@ export function createAtlasView(
       class:
         "text-[13.5px] sm:text-[16.5px] leading-[1.45] text-[var(--mid)] text-center max-w-[560px] m-0 text-balance px-4",
     },
-    [subTextEl, subOrgLink]
+    [subTextEl]
   );
 
   const chipsWrap = el("div", {
@@ -274,11 +273,11 @@ export function createAtlasView(
     subTextEl.textContent = st.subtitle;
 
     if (st.orgUrl) {
-      subOrgLink.hidden = false;
       subOrgLink.href = st.orgUrl;
       subOrgLink.textContent = `github.com/${st.id} ↗`;
+      subEl.replaceChildren(subTextEl, subOrgLink);
     } else {
-      subOrgLink.hidden = true;
+      subEl.replaceChildren(subTextEl);
     }
 
     navHint.textContent = t.navHint(idx + 1, stations.length);
