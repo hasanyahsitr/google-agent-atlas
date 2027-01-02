@@ -1,10 +1,10 @@
 {
-  "snapshot_date": "2027-01-01",
-  "generated_at": "2027-01-01T18:12:12.497Z",
+  "snapshot_date": "2027-01-02",
+  "generated_at": "2027-01-02T06:16:17.299Z",
   "stats": {
     "repos": 56,
-    "stars": 452395,
-    "forks": 59228,
+    "stars": 452956,
+    "forks": 59281,
     "orgs": 12
   },
   "orgs": [
@@ -29,9 +29,9 @@
       "layer": "skills",
       "desc_tr": "Resmi Google ürün ve teknoloji Agent Skills kütüphanesi",
       "desc_en": "Agent Skills for Google products and technologies",
-      "stars": 28067,
-      "forks": 2329,
-      "issues": 63,
+      "stars": 28081,
+      "forks": 2330,
+      "issues": 62,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -58,7 +58,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 14,
       "delta_stars_30d": null
     },
     {
@@ -68,9 +68,9 @@
       "layer": "skills",
       "desc_tr": "Gemini API, SDK ve ajan etkileşim skill'leri",
       "desc_en": "Skills for the Gemini API, SDK and model/agent interactions",
-      "stars": 8954,
-      "forks": 864,
-      "issues": 30,
+      "stars": 8999,
+      "forks": 868,
+      "issues": 31,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-18",
@@ -97,7 +97,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 45,
       "delta_stars_30d": null
     },
     {
@@ -107,7 +107,7 @@
       "layer": "skills",
       "desc_tr": "Kodlama ajanları için kalıcı tasarım sistemi (DESIGN.md) standardı",
       "desc_en": "A format specification for describing a visual identity to coding agents. DESIGN.md gives agents a persistent, structured understanding of a design system.",
-      "stars": 30460,
+      "stars": 30472,
       "forks": 2382,
       "issues": 50,
       "lang": "TypeScript",
@@ -137,7 +137,7 @@
         "published_at": "2026-07-27",
         "url": "https://github.com/google-labs-code/design.md/releases/tag/0.4.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 12,
       "delta_stars_30d": null
     },
     {
@@ -147,8 +147,8 @@
       "layer": "skills",
       "desc_tr": "Google Stitch MCP ile tasarım-kod Agent Skills kütüphanesi",
       "desc_en": "A library of Agent Skills designed to work with the Stitch MCP server. Each skill follows the Agent Skills open standard, for compatibility with coding agents such as Antigravity, Gemini CLI, Claude Code, Cursor.",
-      "stars": 19275,
-      "forks": 1672,
+      "stars": 19300,
+      "forks": 1673,
       "issues": 24,
       "lang": "TypeScript",
       "license": "Apache-2.0",
@@ -177,7 +177,7 @@
         "published_at": "2026-05-18",
         "url": "https://github.com/google-labs-code/stitch-skills/releases/tag/v1.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 25,
       "delta_stars_30d": null
     },
     {
@@ -212,7 +212,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -222,7 +222,7 @@
       "layer": "skills",
       "desc_tr": "Antigravity ve CLI için Spec-Driven Development eklentisi",
       "desc_en": "A plugin for AI coding agents (Antigravity, Claude Code) enabling Spec-Driven Development to specify, plan, and implement software features.",
-      "stars": 3933,
+      "stars": 3935,
       "forks": 309,
       "issues": 79,
       "lang": "Python",
@@ -259,7 +259,7 @@
         "published_at": "2026-03-11",
         "url": "https://github.com/gemini-cli-extensions/conductor/releases/tag/conductor-v0.4.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 2,
       "delta_stars_30d": null
     },
     {
@@ -299,7 +299,7 @@
         "published_at": "2026-05-04",
         "url": "https://github.com/gemini-cli-extensions/workspace/releases/tag/v0.0.8"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -309,9 +309,9 @@
       "layer": "skills",
       "desc_tr": "Google Workspace API'leri için açık kaynak CLI & 40+ skill",
       "desc_en": "Community CLI for Google Workspace APIs.",
-      "stars": 32990,
-      "forks": 2077,
-      "issues": 139,
+      "stars": 32991,
+      "forks": 2075,
+      "issues": 138,
       "lang": "Rust",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-15",
@@ -348,7 +348,7 @@
         "published_at": "2026-03-31",
         "url": "https://github.com/googleworkspace/cli/releases/tag/v0.22.5"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -358,9 +358,9 @@
       "layer": "foundation",
       "desc_tr": "Antigravity akıl yürütme ve orkestrasyon motoru CLI",
       "desc_en": "Antigravity CLI brings the reasoning, execution, and orchestration capabilities of Antigravity agent harness directly into your terminal.",
-      "stars": 3995,
-      "forks": 350,
-      "issues": 1652,
+      "stars": 4001,
+      "forks": 352,
+      "issues": 1638,
       "lang": "Multi",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -388,7 +388,7 @@
         "published_at": "2026-12-31",
         "url": "https://github.com/google-antigravity/antigravity-cli/releases/tag/1.6.7"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 6,
       "delta_stars_30d": null
     },
     {
@@ -398,8 +398,8 @@
       "layer": "foundation",
       "desc_tr": "Google Antigravity Python Agent SDK",
       "desc_en": "A Python library for building AI agents that leverage the full power of Google Antigravity.",
-      "stars": 4894,
-      "forks": 1868,
+      "stars": 4898,
+      "forks": 1871,
       "issues": 51,
       "lang": "Python",
       "license": "Apache-2.0",
@@ -432,7 +432,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 4,
       "delta_stars_30d": null
     },
     {
@@ -442,12 +442,12 @@
       "layer": "foundation",
       "desc_tr": "Terminalde açık kaynak Gemini AI kodlama ajanı",
       "desc_en": "An open-source AI agent that brings the power of Gemini directly into your terminal.",
-      "stars": 110514,
-      "forks": 15291,
-      "issues": 954,
+      "stars": 110528,
+      "forks": 15296,
+      "issues": 950,
       "lang": "TypeScript",
       "license": "Apache-2.0",
-      "pushed_at": "2027-01-01",
+      "pushed_at": "2027-01-02",
       "created_at": "2025-04-17",
       "archived": false,
       "topics": [
@@ -480,7 +480,7 @@
         "published_at": "2026-12-17",
         "url": "https://github.com/google-gemini/gemini-cli/releases/tag/v0.74.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 14,
       "delta_stars_30d": null
     },
     {
@@ -490,9 +490,9 @@
       "layer": "foundation",
       "desc_tr": "Code-first Python Agent Development Kit (ADK)",
       "desc_en": "An open-source, code-first Python toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
-      "stars": 22905,
-      "forks": 4683,
-      "issues": 919,
+      "stars": 22913,
+      "forks": 4687,
+      "issues": 925,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -529,7 +529,7 @@
         "published_at": "2026-12-17",
         "url": "https://github.com/google/adk-python/releases/tag/v2.17.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 8,
       "delta_stars_30d": null
     },
     {
@@ -539,9 +539,9 @@
       "layer": "foundation",
       "desc_tr": "TypeScript / JavaScript Agent Development Kit (ADK)",
       "desc_en": "An open-source, code-first Typescript toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
-      "stars": 1596,
-      "forks": 332,
-      "issues": 240,
+      "stars": 1597,
+      "forks": 333,
+      "issues": 242,
       "lang": "TypeScript",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-30",
@@ -578,7 +578,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/google/adk-js/releases/tag/integrations-v2.7.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -588,9 +588,9 @@
       "layer": "foundation",
       "desc_tr": "Go için Agent Development Kit (ADK)",
       "desc_en": "An open-source, code-first Go toolkit for building, evaluating, and deploying sophisticated AI agents with flexibility and control.",
-      "stars": 9154,
-      "forks": 1034,
-      "issues": 459,
+      "stars": 9155,
+      "forks": 1039,
+      "issues": 467,
       "lang": "Go",
       "license": "Apache-2.0",
       "pushed_at": "2027-01-01",
@@ -627,7 +627,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/google/adk-go/releases/tag/v2.11.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -676,7 +676,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/google/adk-java/releases/tag/v2.0.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -686,7 +686,7 @@
       "layer": "foundation",
       "desc_tr": "Tip güvenli çok dilli (JS/Go/Python/Dart) ajan çatısı",
       "desc_en": "Open-source framework for building agentic apps in JavaScript, Go, Dart, and Python, built and used in production by Google",
-      "stars": 6767,
+      "stars": 6768,
       "forks": 917,
       "issues": 461,
       "lang": "TypeScript",
@@ -725,7 +725,7 @@
         "published_at": "2026-12-14",
         "url": "https://github.com/genkit-ai/genkit/releases/tag/go/v1.15.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -735,7 +735,7 @@
       "layer": "foundation",
       "desc_tr": "Ajanlar arası iletişim açık protokolü (Agent2Agent)",
       "desc_en": "Agent2Agent (A2A) is an open protocol enabling communication and interoperability between opaque agentic applications.",
-      "stars": 27149,
+      "stars": 27154,
       "forks": 2805,
       "issues": 451,
       "lang": "Shell",
@@ -773,7 +773,7 @@
         "published_at": "2026-05-28",
         "url": "https://github.com/a2aproject/A2A/releases/tag/v1.0.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 5,
       "delta_stars_30d": null
     },
     {
@@ -822,7 +822,7 @@
         "published_at": "2026-11-15",
         "url": "https://github.com/GoogleCloudPlatform/agent-starter-pack/releases/tag/v1.0.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -857,7 +857,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -867,9 +867,9 @@
       "layer": "infra",
       "desc_tr": "Resmi Google Gen AI Python SDK (Gemini & Vertex AI)",
       "desc_en": "Google Gen AI Python SDK provides an interface for developers to integrate Google's generative models into their Python applications.",
-      "stars": 4179,
-      "forks": 1111,
-      "issues": 458,
+      "stars": 4180,
+      "forks": 1112,
+      "issues": 459,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-30",
@@ -897,7 +897,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/googleapis/python-genai/releases/tag/v3.12.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -937,7 +937,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/googleapis/js-genai/releases/tag/v3.12.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -977,7 +977,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/googleapis/go-genai/releases/tag/v1.85.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -989,7 +989,7 @@
       "desc_en": "Google Gen AI Java SDK provides an interface for developers to integrate Google's generative models into their Java applications.",
       "stars": 402,
       "forks": 127,
-      "issues": 47,
+      "issues": 46,
       "lang": "Java",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-23",
@@ -1017,7 +1017,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/googleapis/java-genai/releases/tag/v2.12.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -1027,9 +1027,9 @@
       "layer": "infra",
       "desc_tr": "Postgres, Cloud SQL, BigQuery ve Firestore için resmi MCP Toolbox",
       "desc_en": "MCP Toolbox for Databases is an open source MCP server for databases.",
-      "stars": 17409,
-      "forks": 1885,
-      "issues": 493,
+      "stars": 17414,
+      "forks": 1886,
+      "issues": 497,
       "lang": "Go",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-31",
@@ -1066,7 +1066,7 @@
         "published_at": "2026-12-18",
         "url": "https://github.com/googleapis/mcp-toolbox/releases/tag/v1.21.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 5,
       "delta_stars_30d": null
     },
     {
@@ -1076,8 +1076,8 @@
       "layer": "infra",
       "desc_tr": "Gemini API medya, analiz ve derin araştırma CLI aracı",
       "desc_en": "An (experimental) CLI for the Gemini API",
-      "stars": 6420,
-      "forks": 480,
+      "stars": 6470,
+      "forks": 485,
       "issues": 72,
       "lang": "Go",
       "license": "Apache-2.0",
@@ -1109,7 +1109,7 @@
         "published_at": "2026-12-17",
         "url": "https://github.com/google-gemini/gemini-api-cli/releases/tag/v0.8.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 50,
       "delta_stars_30d": null
     },
     {
@@ -1158,7 +1158,7 @@
         "published_at": "2026-03-10",
         "url": "https://github.com/google-gemini/genai-processors/releases/tag/v2.0.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -1169,8 +1169,8 @@
       "desc_tr": "Agent2Agent (A2A) protokolü resmi Python SDK",
       "desc_en": "Official Python SDK for the Agent2Agent (A2A) Protocol",
       "stars": 2310,
-      "forks": 627,
-      "issues": 216,
+      "forks": 628,
+      "issues": 223,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2027-01-01",
@@ -1207,7 +1207,7 @@
         "published_at": "2026-12-08",
         "url": "https://github.com/a2aproject/a2a-python/releases/tag/v1.4.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -1217,7 +1217,7 @@
       "layer": "security",
       "desc_tr": "GitHub Actions içinde Gemini CLI çalıştıran resmi CI/CD aksiyonu",
       "desc_en": "A GitHub Action invoking the Gemini CLI.",
-      "stars": 2178,
+      "stars": 2179,
       "forks": 297,
       "issues": 89,
       "lang": "TypeScript",
@@ -1256,7 +1256,7 @@
         "published_at": "2026-04-24",
         "url": "https://github.com/google-github-actions/run-gemini-cli/releases/tag/v0.1.22"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -1266,12 +1266,12 @@
       "layer": "security",
       "desc_tr": "AI kodlama ajanları için otonom zafiyet bulma, çoğaltma ve yama aracı",
       "desc_en": "A modular, stack-agnostic toolkit for AI coding agents to autonomously find, reproduce, and patch vulnerabilities.",
-      "stars": 3063,
-      "forks": 287,
-      "issues": 37,
+      "stars": 3065,
+      "forks": 289,
+      "issues": 42,
       "lang": "Python",
       "license": "Apache-2.0",
-      "pushed_at": "2027-01-01",
+      "pushed_at": "2027-01-02",
       "created_at": "2026-06-15",
       "archived": false,
       "topics": [
@@ -1292,7 +1292,7 @@
         },
         {
           "login": "moezdil",
-          "commits": 139
+          "commits": 142
         },
         {
           "login": "Siddhant-K-code",
@@ -1300,7 +1300,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 2,
       "delta_stars_30d": null
     },
     {
@@ -1310,12 +1310,12 @@
       "layer": "security",
       "desc_tr": "OSV veritabanı ile açık kaynak bağımlılık zafiyet tarayıcısı",
       "desc_en": "Vulnerability scanner written in Go which uses the data provided by https://osv.dev",
-      "stars": 12505,
-      "forks": 972,
-      "issues": 122,
+      "stars": 12726,
+      "forks": 983,
+      "issues": 123,
       "lang": "Go",
       "license": "Apache-2.0",
-      "pushed_at": "2026-12-31",
+      "pushed_at": "2027-01-01",
       "created_at": "2022-11-14",
       "archived": false,
       "topics": [
@@ -1339,7 +1339,7 @@
         },
         {
           "login": "osv-robot",
-          "commits": 238
+          "commits": 240
         }
       ],
       "latest_release": {
@@ -1348,7 +1348,7 @@
         "published_at": "2026-12-22",
         "url": "https://github.com/google/osv-scanner/releases/tag/v2.8.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 221,
       "delta_stars_30d": null
     },
     {
@@ -1387,7 +1387,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -1397,7 +1397,7 @@
       "layer": "security",
       "desc_tr": "Kod değişiklikleri ve PR'lar için güvenlik zafiyeti inceleme eklentisi",
       "desc_en": "Google's Security extension for the Gemini CLI that finds vulnerabilities in your code changes and pull requests.",
-      "stars": 804,
+      "stars": 805,
       "forks": 66,
       "issues": 73,
       "lang": "TypeScript",
@@ -1433,7 +1433,7 @@
         "published_at": "2026-04-01",
         "url": "https://github.com/gemini-cli-extensions/security/releases/tag/v0.5.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -1444,7 +1444,7 @@
       "desc_tr": "Kod değişikliklerini inceleyen resmi Code Review eklentisi",
       "desc_en": "Google's Code Review extension for the Gemini CLI that reviews your code changes",
       "stars": 539,
-      "forks": 45,
+      "forks": 46,
       "issues": 11,
       "lang": "Multi",
       "license": "Apache-2.0",
@@ -1472,7 +1472,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -1482,7 +1482,7 @@
       "layer": "kits",
       "desc_tr": "Gemini API ve ajan mimarisi için resmi rehber ve tarifler",
       "desc_en": "Examples and guides for using the Gemini API",
-      "stars": 18363,
+      "stars": 18368,
       "forks": 2892,
       "issues": 36,
       "lang": "Jupyter Notebook",
@@ -1510,7 +1510,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 5,
       "delta_stars_30d": null
     },
     {
@@ -1520,8 +1520,8 @@
       "layer": "kits",
       "desc_tr": "Gemini model demoları için skill, prompt ve yeniden üretim betikleri",
       "desc_en": "Skills, prompts, and scripts used to build and reproduce Gemini model demos",
-      "stars": 12408,
-      "forks": 762,
+      "stars": 12525,
+      "forks": 767,
       "issues": 15,
       "lang": "JavaScript",
       "license": "Apache-2.0",
@@ -1545,7 +1545,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 117,
       "delta_stars_30d": null
     },
     {
@@ -1555,8 +1555,8 @@
       "layer": "kits",
       "desc_tr": "ADK ajan reçeteleri, referans kalıpları ve dikey eklentiler",
       "desc_en": "A collection of agent recipes, reference patterns, and vertical plugins built with Agent Development Kit (ADK)",
-      "stars": 10859,
-      "forks": 3021,
+      "stars": 10860,
+      "forks": 3022,
       "issues": 46,
       "lang": "Python",
       "license": "Apache-2.0",
@@ -1584,7 +1584,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -1594,8 +1594,8 @@
       "layer": "kits",
       "desc_tr": "Gemini + LangGraph ile tam yığın ajan hızlı başlangıç şablonu",
       "desc_en": "Get started with building Fullstack Agents using Gemini 2.5 and LangGraph",
-      "stars": 18455,
-      "forks": 3059,
+      "stars": 18457,
+      "forks": 3058,
       "issues": 80,
       "lang": "Jupyter Notebook",
       "license": "Apache-2.0",
@@ -1622,7 +1622,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 2,
       "delta_stars_30d": null
     },
     {
@@ -1632,7 +1632,7 @@
       "layer": "kits",
       "desc_tr": "Gemini Computer Use ajan önizleme ve referans uygulaması",
       "desc_en": "Gemini Computer Use agent preview and reference implementation",
-      "stars": 3371,
+      "stars": 3370,
       "forks": 416,
       "issues": 38,
       "lang": "Python",
@@ -1657,7 +1657,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": -1,
       "delta_stars_30d": null
     },
     {
@@ -1667,7 +1667,7 @@
       "layer": "kits",
       "desc_tr": "Gemini Live API gerçek zamanlı ses/video web konsolu",
       "desc_en": "A react-based starter app for using the Live API over websockets with Gemini",
-      "stars": 2589,
+      "stars": 2590,
       "forks": 732,
       "issues": 77,
       "lang": "TypeScript",
@@ -1695,7 +1695,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -1705,7 +1705,7 @@
       "layer": "kits",
       "desc_tr": "Çok modlu gerçek zamanlı ses/görüntü ajan örnekleri",
       "desc_en": "Gemini Live provides multimodal realtime agent capabilities. Build voice agents that can process vision and text in realtime.",
-      "stars": 639,
+      "stars": 641,
       "forks": 228,
       "issues": 29,
       "lang": "JavaScript",
@@ -1730,7 +1730,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 2,
       "delta_stars_30d": null
     },
     {
@@ -1740,7 +1740,7 @@
       "layer": "kits",
       "desc_tr": "Metin istemlerinden programatik UI ekranı ve HTML üretme SDK'sı",
       "desc_en": "Generate UI screens from text prompts and extract their HTML and screenshots programmatically.",
-      "stars": 1896,
+      "stars": 1897,
       "forks": 147,
       "issues": 19,
       "lang": "TypeScript",
@@ -1770,7 +1770,7 @@
         "published_at": "2026-04-27",
         "url": "https://github.com/google-labs-code/stitch-sdk/releases/tag/v0.1.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -1813,7 +1813,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -1859,7 +1859,7 @@
         "published_at": "2025-10-29",
         "url": "https://github.com/gemini-cli-extensions/jules/releases/tag/v0.1.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -1869,7 +1869,7 @@
       "layer": "kits",
       "desc_tr": "Uzun soluklu yinelemeli Ralph döngüsü ajan eklentisi",
       "desc_en": "Gemini CLI extension for Ralph loops",
-      "stars": 339,
+      "stars": 340,
       "forks": 27,
       "issues": 7,
       "lang": "Shell",
@@ -1906,7 +1906,7 @@
         "published_at": "2026-02-02",
         "url": "https://github.com/gemini-cli-extensions/ralph/releases/tag/v1.0.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 1,
       "delta_stars_30d": null
     },
     {
@@ -1916,9 +1916,9 @@
       "layer": "skills",
       "desc_tr": "Kodlama ajanları için kalıcı yerel bellek: sunum, PDF, doküman ve sohbetleri OKF v0.3 Markdown wiki ve 3D WebGL grafiğine derler.",
       "desc_en": "Persistent local memory for AI coding agents: compiles decks, PDFs, docs, and chats into an OKF v0.3 Markdown wiki and 3D WebGL graph.",
-      "stars": 1225,
+      "stars": 1237,
       "forks": 77,
-      "issues": 9,
+      "issues": 10,
       "lang": "Python",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-29",
@@ -1955,7 +1955,7 @@
         "published_at": "2026-12-27",
         "url": "https://github.com/GoogleCloudPlatform/knowledge-compiler/releases/tag/v1.4.7"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 12,
       "delta_stars_30d": null
     },
     {
@@ -1966,8 +1966,8 @@
       "desc_tr": "Agent2Agent (A2A) protokolü resmi JavaScript / TypeScript SDK.",
       "desc_en": "Official JavaScript / TypeScript SDK for the Agent2Agent (A2A) Protocol.",
       "stars": 670,
-      "forks": 213,
-      "issues": 153,
+      "forks": 214,
+      "issues": 154,
       "lang": "TypeScript",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-30",
@@ -1995,7 +1995,7 @@
         "published_at": "2026-09-29",
         "url": "https://github.com/a2aproject/a2a-js/releases/tag/v1.3.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2006,7 +2006,7 @@
       "desc_tr": "Gemini 3.5 Transcribe tabanlı akıllı macOS dikte demosu — tuşa bas, konuş ve yazsın.",
       "desc_en": "Smart macOS dictation demo powered by Gemini 3.5 Transcribe — hold a key, speak, and it types.",
       "stars": 564,
-      "forks": 64,
+      "forks": 63,
       "issues": 13,
       "lang": "Swift",
       "license": "Apache-2.0",
@@ -2031,7 +2031,7 @@
         "published_at": "2026-08-27",
         "url": "https://github.com/google-gemini/jot-gemini-transcribe-macOS/releases/tag/v0.4.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2042,7 +2042,7 @@
       "desc_tr": "Agent2Agent (A2A) protokolü resmi Go SDK.",
       "desc_en": "Official Go SDK for the Agent2Agent (A2A) Protocol.",
       "stars": 537,
-      "forks": 138,
+      "forks": 139,
       "issues": 45,
       "lang": "Go",
       "license": "Apache-2.0",
@@ -2080,7 +2080,7 @@
         "published_at": "2026-11-17",
         "url": "https://github.com/a2aproject/a2a-go/releases/tag/v2.9.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2095,7 +2095,7 @@
       "issues": 108,
       "lang": "Java",
       "license": "Apache-2.0",
-      "pushed_at": "2026-12-28",
+      "pushed_at": "2027-01-01",
       "created_at": "2025-05-02",
       "archived": false,
       "topics": [
@@ -2129,7 +2129,7 @@
         "published_at": "2026-12-17",
         "url": "https://github.com/a2aproject/a2a-java/releases/tag/v1.6.0.Final"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2169,7 +2169,7 @@
         "published_at": "2026-10-27",
         "url": "https://github.com/a2aproject/a2a-inspector/releases/tag/v0.2.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2181,10 +2181,10 @@
       "desc_en": "Official C# / .NET SDK for the Agent2Agent (A2A) Protocol.",
       "stars": 276,
       "forks": 77,
-      "issues": 30,
+      "issues": 39,
       "lang": "C#",
       "license": "Apache-2.0",
-      "pushed_at": "2026-12-28",
+      "pushed_at": "2027-01-02",
       "created_at": "2025-05-29",
       "archived": false,
       "topics": [],
@@ -2204,7 +2204,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2244,7 +2244,7 @@
         "published_at": "2026-11-19",
         "url": "https://github.com/a2aproject/a2a-cli/releases/tag/v0.5.0"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2284,7 +2284,7 @@
         "published_at": "2026-11-19",
         "url": "https://github.com/genkit-ai/genkit-dart/releases/tag/genkit-v1.0.3"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2319,7 +2319,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2359,7 +2359,7 @@
         "published_at": "2026-12-17",
         "url": "https://github.com/a2aproject/a2a-rs/releases/tag/a2a-cli-v0.5.1"
       },
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     },
     {
@@ -2370,8 +2370,8 @@
       "desc_tr": "Gemini Live API ve LiveKit tabanlı gerçek zamanlı yayın çevirisi uygulaması.",
       "desc_en": "Real-time broadcast translation powered by the Gemini Live API and LiveKit.",
       "stars": 75,
-      "forks": 31,
-      "issues": 7,
+      "forks": 32,
+      "issues": 9,
       "lang": "TypeScript",
       "license": "Apache-2.0",
       "pushed_at": "2026-12-30",
@@ -2394,7 +2394,7 @@
         }
       ],
       "latest_release": null,
-      "delta_stars_7d": null,
+      "delta_stars_7d": 0,
       "delta_stars_30d": null
     }
   ],
@@ -2672,7 +2672,7 @@
       "org": "a2aproject",
       "name": "agentbridge",
       "description": "General-purpose agent interconnect over A2A",
-      "stars": 38,
+      "stars": 39,
       "lang": "Rust",
       "pushed_at": "2026-12-23",
       "created_at": "2026-11-19",
@@ -2779,14 +2779,285 @@
     }
   ],
   "pulse": {
-    "has_7d_history": false,
+    "has_7d_history": true,
     "has_30d_history": false,
-    "baseline_7d_date": null,
+    "baseline_7d_date": "2027-01-01",
     "baseline_30d_date": null,
-    "baseline_7d_days": null,
+    "baseline_7d_days": 1,
     "baseline_30d_days": null,
-    "history_count": 1,
-    "rising_7d": [],
+    "history_count": 2,
+    "rising_7d": [
+      {
+        "full_name": "google/osv-scanner",
+        "org": "google",
+        "name": "osv-scanner",
+        "layer": "security",
+        "stars": 12726,
+        "delta": 221,
+        "pushed_at": "2027-01-01"
+      },
+      {
+        "full_name": "google-gemini/demolab",
+        "org": "google-gemini",
+        "name": "demolab",
+        "layer": "kits",
+        "stars": 12525,
+        "delta": 117,
+        "pushed_at": "2026-12-24"
+      },
+      {
+        "full_name": "google-gemini/gemini-api-cli",
+        "org": "google-gemini",
+        "name": "gemini-api-cli",
+        "layer": "infra",
+        "stars": 6470,
+        "delta": 50,
+        "pushed_at": "2026-12-23"
+      },
+      {
+        "full_name": "google-gemini/gemini-skills",
+        "org": "google-gemini",
+        "name": "gemini-skills",
+        "layer": "skills",
+        "stars": 8999,
+        "delta": 45,
+        "pushed_at": "2026-12-18"
+      },
+      {
+        "full_name": "google-labs-code/stitch-skills",
+        "org": "google-labs-code",
+        "name": "stitch-skills",
+        "layer": "skills",
+        "stars": 19300,
+        "delta": 25,
+        "pushed_at": "2026-12-22"
+      },
+      {
+        "full_name": "google-gemini/gemini-cli",
+        "org": "google-gemini",
+        "name": "gemini-cli",
+        "layer": "foundation",
+        "stars": 110528,
+        "delta": 14,
+        "pushed_at": "2027-01-02"
+      },
+      {
+        "full_name": "google/skills",
+        "org": "google",
+        "name": "skills",
+        "layer": "skills",
+        "stars": 28081,
+        "delta": 14,
+        "pushed_at": "2026-12-31"
+      },
+      {
+        "full_name": "google-labs-code/design.md",
+        "org": "google-labs-code",
+        "name": "design.md",
+        "layer": "skills",
+        "stars": 30472,
+        "delta": 12,
+        "pushed_at": "2026-12-10"
+      },
+      {
+        "full_name": "GoogleCloudPlatform/knowledge-compiler",
+        "org": "GoogleCloudPlatform",
+        "name": "knowledge-compiler",
+        "layer": "skills",
+        "stars": 1237,
+        "delta": 12,
+        "pushed_at": "2026-12-29"
+      },
+      {
+        "full_name": "google/adk-python",
+        "org": "google",
+        "name": "adk-python",
+        "layer": "foundation",
+        "stars": 22913,
+        "delta": 8,
+        "pushed_at": "2026-12-31"
+      },
+      {
+        "full_name": "google-antigravity/antigravity-cli",
+        "org": "google-antigravity",
+        "name": "antigravity-cli",
+        "layer": "foundation",
+        "stars": 4001,
+        "delta": 6,
+        "pushed_at": "2026-12-31"
+      },
+      {
+        "full_name": "a2aproject/A2A",
+        "org": "a2aproject",
+        "name": "A2A",
+        "layer": "foundation",
+        "stars": 27154,
+        "delta": 5,
+        "pushed_at": "2027-01-01"
+      },
+      {
+        "full_name": "google-gemini/cookbook",
+        "org": "google-gemini",
+        "name": "cookbook",
+        "layer": "kits",
+        "stars": 18368,
+        "delta": 5,
+        "pushed_at": "2026-12-25"
+      },
+      {
+        "full_name": "googleapis/mcp-toolbox",
+        "org": "googleapis",
+        "name": "mcp-toolbox",
+        "layer": "infra",
+        "stars": 17414,
+        "delta": 5,
+        "pushed_at": "2026-12-31"
+      },
+      {
+        "full_name": "google-antigravity/antigravity-sdk-python",
+        "org": "google-antigravity",
+        "name": "antigravity-sdk-python",
+        "layer": "foundation",
+        "stars": 4898,
+        "delta": 4,
+        "pushed_at": "2026-11-19"
+      },
+      {
+        "full_name": "google-gemini/gemini-fullstack-langgraph-quickstart",
+        "org": "google-gemini",
+        "name": "gemini-fullstack-langgraph-quickstart",
+        "layer": "kits",
+        "stars": 18457,
+        "delta": 2,
+        "pushed_at": "2026-06-14"
+      },
+      {
+        "full_name": "gemini-cli-extensions/conductor",
+        "org": "gemini-cli-extensions",
+        "name": "conductor",
+        "layer": "skills",
+        "stars": 3935,
+        "delta": 2,
+        "pushed_at": "2026-09-01"
+      },
+      {
+        "full_name": "google/mantis",
+        "org": "google",
+        "name": "mantis",
+        "layer": "security",
+        "stars": 3065,
+        "delta": 2,
+        "pushed_at": "2027-01-02"
+      },
+      {
+        "full_name": "google-gemini/gemini-live-api-examples",
+        "org": "google-gemini",
+        "name": "gemini-live-api-examples",
+        "layer": "kits",
+        "stars": 641,
+        "delta": 2,
+        "pushed_at": "2026-12-25"
+      },
+      {
+        "full_name": "googleworkspace/cli",
+        "org": "googleworkspace",
+        "name": "cli",
+        "layer": "skills",
+        "stars": 32991,
+        "delta": 1,
+        "pushed_at": "2026-12-15"
+      },
+      {
+        "full_name": "google/adk-recipes",
+        "org": "google",
+        "name": "adk-recipes",
+        "layer": "kits",
+        "stars": 10860,
+        "delta": 1,
+        "pushed_at": "2026-12-30"
+      },
+      {
+        "full_name": "google/adk-go",
+        "org": "google",
+        "name": "adk-go",
+        "layer": "foundation",
+        "stars": 9155,
+        "delta": 1,
+        "pushed_at": "2027-01-01"
+      },
+      {
+        "full_name": "genkit-ai/genkit",
+        "org": "genkit-ai",
+        "name": "genkit",
+        "layer": "foundation",
+        "stars": 6768,
+        "delta": 1,
+        "pushed_at": "2027-01-01"
+      },
+      {
+        "full_name": "googleapis/python-genai",
+        "org": "googleapis",
+        "name": "python-genai",
+        "layer": "infra",
+        "stars": 4180,
+        "delta": 1,
+        "pushed_at": "2026-12-30"
+      },
+      {
+        "full_name": "google-gemini/live-api-web-console",
+        "org": "google-gemini",
+        "name": "live-api-web-console",
+        "layer": "kits",
+        "stars": 2590,
+        "delta": 1,
+        "pushed_at": "2026-06-21"
+      },
+      {
+        "full_name": "google-github-actions/run-gemini-cli",
+        "org": "google-github-actions",
+        "name": "run-gemini-cli",
+        "layer": "security",
+        "stars": 2179,
+        "delta": 1,
+        "pushed_at": "2026-12-18"
+      },
+      {
+        "full_name": "google-labs-code/stitch-sdk",
+        "org": "google-labs-code",
+        "name": "stitch-sdk",
+        "layer": "kits",
+        "stars": 1897,
+        "delta": 1,
+        "pushed_at": "2026-12-16"
+      },
+      {
+        "full_name": "google/adk-js",
+        "org": "google",
+        "name": "adk-js",
+        "layer": "foundation",
+        "stars": 1597,
+        "delta": 1,
+        "pushed_at": "2026-12-30"
+      },
+      {
+        "full_name": "gemini-cli-extensions/security",
+        "org": "gemini-cli-extensions",
+        "name": "security",
+        "layer": "security",
+        "stars": 805,
+        "delta": 1,
+        "pushed_at": "2026-07-25"
+      },
+      {
+        "full_name": "gemini-cli-extensions/ralph",
+        "org": "gemini-cli-extensions",
+        "name": "ralph",
+        "layer": "kits",
+        "stars": 340,
+        "delta": 1,
+        "pushed_at": "2026-02-02"
+      }
+    ],
     "rising_30d": [],
     "latest_releases": [
       {
